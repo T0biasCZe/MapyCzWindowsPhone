@@ -1,0 +1,345 @@
+{
+  "poi": {
+    "anonymized": false,
+    "description": "Prodej potravin - uzenin, lahůdek, pečiva, zákusků, ovoce a zeleniny, nealkoholických a alkoholických nápojů, drogerie, spotřebního zboží, tabákových výrobků.",
+    "descriptionLang": "cs",
+    "enabled": true,
+    "extend": {
+      "address": {
+        "_entityType": "poi",
+        "city": "Háj ve Slezsku",
+        "country": "Česko",
+        "country_iso": "203",
+        "districts": [
+          "okres Opava"
+        ],
+        "house_num": "9",
+        "poi": "TEMPO, obchodní družstvo TUTY",
+        "regions": [
+          "Moravskoslezský kraj"
+        ],
+        "street": "Antonína Vaška",
+        "subregions": [
+          "Háj ve Slezsku"
+        ],
+        "uniqueLevel": 0,
+        "zip": "74792"
+      },
+      "contact": {
+        "email": {
+          "label": "E-mail",
+          "value": [
+            "pj467@odtempo.cz"
+          ]
+        },
+        "phone": {
+          "label": "Telefon",
+          "value": [
+            {
+              "countrycode": "+420",
+              "number": "553773327",
+              "type": "Telefon"
+            }
+          ]
+        },
+        "www": {
+          "label": "Web",
+          "value": [
+            {
+              "text": "www.odtempo.cz",
+              "type": "Web",
+              "url": "https://www.odtempo.cz?utm_source=mapy.com&utm_medium=ppd&utm_campaign=firmy.cz-13315474"
+            }
+          ]
+        }
+      },
+      "link": {
+        "label": "Další odkazy",
+        "value": [
+          {
+            "text": "www.firmy.cz",
+            "url": "https://www.firmy.cz/detail/13315474-tempo-obchodni-druzstvo-tuty-haj-ve-slezsku.html"
+          }
+        ]
+      },
+      "opening": {
+        "actual": "otevírá zítra od 7",
+        "actualSeason": 0,
+        "actualState": "closed",
+        "actualStateCaption": "Zavřeno",
+        "label": "Otevřeno",
+        "lang": "cs",
+        "seasons": [
+          {
+            "active": 4,
+            "days": {
+              "1": {
+                "date": "2026-09-07",
+                "interval": [
+                  [
+                    [
+                      7,
+                      0
+                    ],
+                    [
+                      18,
+                      0
+                    ]
+                  ]
+                ],
+                "specificationId": "open",
+                "specificationText": "Otevřeno"
+              },
+              "2": {
+                "date": "2026-09-08",
+                "interval": [
+                  [
+                    [
+                      7,
+                      0
+                    ],
+                    [
+                      18,
+                      0
+                    ]
+                  ]
+                ],
+                "specificationId": "open",
+                "specificationText": "Otevřeno"
+              },
+              "3": {
+                "date": "2026-09-09",
+                "interval": [
+                  [
+                    [
+                      7,
+                      0
+                    ],
+                    [
+                      18,
+                      0
+                    ]
+                  ]
+                ],
+                "specificationId": "open",
+                "specificationText": "Otevřeno"
+              },
+              "4": {
+                "date": "2026-09-03",
+                "interval": [
+                  [
+                    [
+                      7,
+                      0
+                    ],
+                    [
+                      18,
+                      0
+                    ]
+                  ]
+                ],
+                "specificationId": "open",
+                "specificationText": "Otevřeno"
+              },
+              "5": {
+                "date": "2026-09-04",
+                "interval": [
+                  [
+                    [
+                      7,
+                      0
+                    ],
+                    [
+                      18,
+                      0
+                    ]
+                  ]
+                ],
+                "specificationId": "open",
+                "specificationText": "Otevřeno"
+              },
+              "6": {
+                "date": "2026-09-05",
+                "interval": [
+                  [
+                    [
+                      7,
+                      0
+                    ],
+                    [
+                      12,
+                      0
+                    ]
+                  ]
+                ],
+                "specificationId": "open",
+                "specificationText": "Otevřeno"
+              },
+              "7": {
+                "date": "2026-09-06",
+                "specificationId": "closed",
+                "specificationText": "Zavřeno"
+              }
+            },
+            "end": 1231,
+            "label": "1. ledna – 31. prosince",
+            "start": 101
+          }
+        ],
+        "timezone": 7200
+      },
+      "partner": {
+        "label": "Partneři",
+        "value": [
+          {
+            "image": "//d48-a.sdn.cz/d_48/c_img_QR_z/5g8D0.png?fl=res,70,70,1,ffffff",
+            "name": "COOP",
+            "url": "https://www.firmy.cz/detail/451482-coop-praha-zizkov.html"
+          },
+          {
+            "image": "//d48-a.sdn.cz/d_48/c_img_QO_s/D1BJs.png?fl=res,70,70,1,ffffff",
+            "name": "Mastercard Europe SA",
+            "url": "https://www.firmy.cz/detail/611910-mastercard-europe-sa-praha-nove-mesto.html"
+          },
+          {
+            "image": "//d48-a.sdn.cz/d_48/c_img_QQ_n/KBZBZT.png?fl=res,70,70,1,ffffff",
+            "name": "Potraviny CBA",
+            "url": "https://www.firmy.cz/detail/13320737-potraviny-cba-zlate-hory.html"
+          },
+          {
+            "image": "//d48-a.sdn.cz/d_48/c_img_QQ_n/KBZBZT.png?fl=res,70,70,1,ffffff",
+            "name": "Potraviny CBA",
+            "url": "https://www.firmy.cz/detail/13970442-potraviny-cba-zlate-hory.html"
+          }
+        ]
+      },
+      "poi": {
+        "keyval_tags": [
+          {
+            "icon": "tag_payment_card",
+            "state": "yes",
+            "tag": "yes",
+            "text": "Platba kartou"
+          }
+        ]
+      }
+    },
+    "filtersSeo": [
+      "cashback",
+      "platba-kartou",
+      "stravenky",
+      "elektronicka-stravenka"
+    ],
+    "fulltextPopularity": 0.27946600317955,
+    "fulltextPopularityBrand": 0.265096008777618,
+    "gallery": [
+      {
+        "media": [
+          {
+            "urls": {
+              "16x9": "https://d48-a.sdn.cz/d_48/c_img_QR_p/m6PP3b.jpeg?fl=res,{width},{height},3",
+              "1x1": "https://d48-a.sdn.cz/d_48/c_img_QR_p/m6PP3b.jpeg?fl=res,{width},{height},3",
+              "default": "https://d48-a.sdn.cz/d_48/c_img_QR_p/m6PP3b.jpeg?fl=res,{width},{height},1"
+            }
+          }
+        ],
+        "sequence": 0,
+        "total": 9,
+        "type": "default"
+      }
+    ],
+    "gallery_count": 4,
+    "hasAuction": false,
+    "hasMenu": false,
+    "hasPricelist": false,
+    "id": 13315474,
+    "inactive": false,
+    "isCenter": false,
+    "mark": {
+      "lat": 49.8995328903139,
+      "lon": 18.0935039781211
+    },
+    "multiTitle": [
+      "TEMPO, obchodní družstvo TUTY",
+      "Antonína Vaška 9",
+      "74792 Háj ve Slezsku",
+      "Česko"
+    ],
+    "offers": {
+      "result": [],
+      "totalMatches": 0
+    },
+    "popularity": 0.313089996576309,
+    "popularityBrand": 0.303945988416672,
+    "review": {
+      "agingDailyMultiplier": 0.99937,
+      "averageReviewPercentage": 92.624,
+      "badge": "gray",
+      "badgeType": "gray",
+      "best_review": null,
+      "caption": "Hodnocení",
+      "hasWithPhotos": false,
+      "label": "Hodnocení",
+      "own_review": null,
+      "penalized": false,
+      "reviewAgingSpeed": "středně stárnoucí",
+      "reviewCount": 5,
+      "reviewCountWeighted": 3.16966553325201,
+      "reviewLabel": "Výborné",
+      "review_rating": 92,
+      "review_rating_caption": "Výborné",
+      "review_rating_stars": 4.6,
+      "review_tier": "středně stárnoucí",
+      "review_tier_threshold": 3,
+      "review_weight": 3.16966553325201,
+      "stars": 4.6,
+      "structured_rating": [],
+      "target_stars": 4,
+      "total": 5,
+      "type": "firm",
+      "url": "https://www.firmy.cz/detail/13315474-tempo-obchodni-druzstvo-tuty-haj-ve-slezsku.html#hodnoceni-vice",
+      "useReviews": true,
+      "useReviewsThreshold": 3,
+      "use_rating": true,
+      "use_total": true
+    },
+    "reviews_summary": null,
+    "rusCanReview": true,
+    "rus_admin": false,
+    "rus_valid_agreement": false,
+    "source": "firm",
+    "stats": {
+      "isPaid": false,
+      "query": "",
+      "subjectId": 2019466
+    },
+    "subjectIcFormatted": "00032417",
+    "title": "TEMPO, obchodní družstvo TUTY",
+    "titleVars": {
+      "locationMain1": "Antonína Vaška 9, Háj ve Slezsku, Česko",
+      "locationMain2": [
+        "Antonína Vaška 9",
+        "Háj ve Slezsku, Česko"
+      ],
+      "locationMain3": [
+        "Antonína Vaška 9",
+        "74792 Háj ve Slezsku",
+        "Česko"
+      ],
+      "locationSub1": "",
+      "locationSub2": [],
+      "locationSub3": [],
+      "specification": "Prodej potravin, smíšené zboží",
+      "titleMain": "TEMPO, obchodní družstvo TUTY",
+      "titleMapMain": "TEMPO, obchodní družstvo TUTY",
+      "titleMapSub": "",
+      "titleSmartMain": "TEMPO, obchodní družstvo TUTY",
+      "titleSmartSub": "",
+      "titleSub": ""
+    },
+    "typeId": 5628,
+    "typeName": "Prodej potravin, smíšené zboží"
+  },
+  "status": 200,
+  "statusMessage": "Ok"
+}

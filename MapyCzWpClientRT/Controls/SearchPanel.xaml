@@ -1,0 +1,107 @@
+<UserControl
+    x:Class="MapyCzWpClientRT.Controls.SearchPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <!--
+    PHONE-SEARCH-UI-PLAN.md - everything that appears once a search starts, other than the
+    TopBar search TextBox itself (owned by MapView.xaml, which forwards into this control's
+    OnQueryChanged/SubmitSearch/Clear). Hosted as the LAST child of MapView's RootGrid (see that
+    file), so it draws over the map/chrome the same way MenuOverlay does. No Background is set
+    on this control's own root Grid, so empty space passes taps through to the map underneath -
+    only the three surfaces below (each its own Visibility-toggled child) actually intercept
+    anything, and only while shown.
+
+    Three mutually exclusive surfaces, matching the plan's state machine:
+      SuggestOverlay - state 2 (typing, not yet submitted)
+      DrawerPanel    - state 3 (submitted, showing every result)
+      CardPanel      - state 4 (one result selected)
+    All manual child-building in code-behind (SearchPanel.xaml.cs), not ItemTemplate/binding -
+    matches this app's existing convention (PoiModule.ShowChooser is the precedent).
+    -->
+    <!-- Tapped="RootPanel_Tapped" swallows every tap that lands on one of the three surfaces
+         below (SuggestOverlay/DrawerPanel/CardPanel - the only hit-testable parts of this Grid,
+         since the Grid itself has no Background) before it can bubble any further up the visual
+         tree into MapView's own RootGrid_Tapped, which does its own geometric POI/pin hit test
+         independently of XAML's hit-testing. Without this, a tap on the drawer/card that happens
+         to land over a POI icon's screen position fired BOTH this control's own row/button
+         handler AND that icon's tap, per RootPanel_Tapped's own doc comment. A tap on genuinely
+         empty space around these surfaces never reaches this handler at all (nothing hit-testable
+         there to originate the event), so the "empty space passes through to the map" behaviour
+         this Grid's own doc comment describes is unaffected. -->
+    <Grid x:Name="RootPanel" Tapped="RootPanel_Tapped">
+
+        <!-- ===================== State 2: suggestion dropdown ===================== -->
+        <Grid x:Name="SuggestOverlay" Visibility="Collapsed">
+            <!-- Full-screen scrim, same #66 as MenuOverlay's - tap outside the dropdown to
+                 dismiss without submitting anything. -->
+            <Rectangle Fill="#66000000" Tapped="SuggestScrim_Tapped"/>
+
+            <Border VerticalAlignment="Top" Margin="0,56,0,0" Background="#FFFFFFFF">
+                <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="SuggestListPanel"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ===================== State 3: results drawer ===================== -->
+        <!-- MaxHeight is set in code-behind (DrawerTallHeight/DrawerShortHeight - see
+             ApplyDrawerHeight) rather than fixed here, toggled by DrawerToggleHandle's tap - the
+             short size was an explicit request ("it should be smaller... maybe have a button to
+             make it just 2 rows tall") since a full-height drawer hides most of the map behind
+             the very results a tap is meant to locate on it. #EE (a touch more opaque than
+             MenuOverlay's #CC) - this panel is the main content while it's open, not a transient
+             dropdown. -->
+        <Border x:Name="DrawerPanel" Visibility="Collapsed" VerticalAlignment="Bottom"
+                Background="#EE000000">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Drag-handle-style toggle - a short bar plus a chevron, same "primitives, not
+                     an icon font" convention as every other chrome glyph in this app (see
+                     MapView.xaml's search glyph comment). Tapping anywhere in this row flips
+                     tall/short (ApplyDrawerHeight). -->
+                <Grid x:Name="DrawerToggleHandle" Grid.Row="0" Height="28" Background="Transparent"
+                      Tapped="DrawerToggleHandle_Tapped">
+                    <Rectangle Width="36" Height="4" RadiusX="2" RadiusY="2" Fill="#66FFFFFF"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+
+                <TextBlock x:Name="DrawerStatusText" Grid.Row="1" Foreground="Gray" FontSize="15"
+                           Margin="16,0,16,4" Visibility="Collapsed"/>
+
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="ResultsListPanel"/>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- ===================== State 4: selected-place card ===================== -->
+        <Border x:Name="CardPanel" Visibility="Collapsed" VerticalAlignment="Bottom"
+                Background="#EE000000">
+            <StackPanel Margin="0,8,0,0">
+                <!-- Filled by ShowCard - same 3-column row template as a drawer row (icon |
+                     title+secondRow | distance), so the selected item visually "lifts" out of
+                     the list it came from. -->
+                <Grid x:Name="CardRowHost" Margin="16,4,16,4"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,16">
+                    <Button x:Name="CardBackButton" Content="Zpět" Width="140" Height="52"
+                            Background="#33FFFFFF" Foreground="White" BorderThickness="1"
+                            BorderBrush="#66FFFFFF" Margin="0,0,12,0" Click="CardBackButton_Click"/>
+                    <Button x:Name="CardDetailButton" Content="Detail" Width="140" Height="52"
+                            Background="#FFE81123" Foreground="White" BorderThickness="0"
+                            Click="CardDetailButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

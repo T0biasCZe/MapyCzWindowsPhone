@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    English overrides for this app's Czech UI - br4-research/PHONE-LOCALIZATION-PLAN.md.
+
+    The CONTENT is British English by explicit request, and it is not only spelling: the
+    public-transport register genuinely differs. "Alight at" (not "get off"), "stand" (not
+    "bay"/"gate"), "changes" (not "transfers"), "towards" (not "toward") are the terms National
+    Rail/TfL actually use, and they happen to map more directly onto the Czech originals than the
+    American equivalents do.
+
+    The FOLDER is the neutral "en" qualifier, not "en-GB", so that en-US/en-CA/en-AU/en-NZ/...
+    match it exactly at the language level instead of depending on MRM's region-fallback scoring.
+    British wording on an American phone is the intended trade - the alternative is no translation
+    at all there. An en-US-specific override, if ever wanted, is a sibling Strings\en-US\ folder
+    that layers on top of this one.
+
+    There is deliberately NO cs resw: Czech lives inline in the XAML (as each element's own literal)
+    and in the code-behind (as Loc.S's second argument), which is what keeps both readable.
+
+    Nothing here is reached via x:Uid - that was the first attempt and it crashed, because MRM
+    demands a default-language candidate for every named resource and the Czech side has none by
+    design (MakePRI warning 0xdef01051 -> XamlParseException on device). Platform/Loc.cs decides
+    the language itself from GlobalizationPreferences and only looks in here when the answer is
+    English, so these are consumed exclusively through Loc.S / Loc.ApplyText / Loc.ApplyContent.
+    That is also why DefaultLanguage in the csproj is en (neutral, matching this folder): it makes THIS the default candidate
+    set so the package is well-formed, while Loc.cs keeps Czech correct independently.
+
+    Key naming: <Area>_<Thing>, no property suffix (the .Text/.Content form is an x:Uid
+    convention and does not apply here). Loc.Plural expects a <Key>_One / <Key>_Many pair.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- ===== MapView (top bar + hamburger menu) ===== -->
+  <data name="MapView_SearchHint" xml:space="preserve">
+    <value>Search for a place or address</value>
+  </data>
+  <data name="MapView_MenuBackpack" xml:space="preserve">
+    <value>Backpack</value>
+  </data>
+  <data name="MapView_MenuSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+
+  <!-- ===== Shared across more than one page ===== -->
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Common_Unnamed" xml:space="preserve">
+    <value>(unnamed)</value>
+    <comment>Stand-in title for a place the data has no name for. Keep the brackets.</comment>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Common_Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+
+  <!-- ===== Baťůžek (backpack) - br4-research plan, 2026-09-13 ===== -->
+  <data name="Backpack_Title" xml:space="preserve">
+    <value>Backpack</value>
+  </data>
+  <data name="Backpack_SectionFavorites" xml:space="preserve">
+    <value>favourites</value>
+    <comment>Hub section header - rendered lower-case by the Hub's own style, matching the Czech "oblíbené" as it appears.</comment>
+  </data>
+  <data name="Backpack_AddToBackpack" xml:space="preserve">
+    <value>Add to backpack</value>
+  </data>
+  <data name="Backpack_RemoveFromBackpack" xml:space="preserve">
+    <value>Remove from backpack</value>
+  </data>
+  <data name="Backpack_Empty" xml:space="preserve">
+    <value>No favourite places yet. Open a place on the map and add it to your backpack.</value>
+  </data>
+  <data name="Backpack_RemoveTitle" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Backpack_RemoveConfirm" xml:space="preserve">
+    <value>Remove "{0}" from favourites?</value>
+    <comment>{0} = the place's title. Keep the placeholder.</comment>
+  </data>
+  <data name="Backpack_RemoveYes" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+
+  <!-- ===== Weekday abbreviations (PlacePage's opening-hours table) =====
+       The column is a fixed 36px, so these must stay two characters. -->
+  <data name="Weekday_Mon" xml:space="preserve">
+    <value>Mo</value>
+  </data>
+  <data name="Weekday_Tue" xml:space="preserve">
+    <value>Tu</value>
+  </data>
+  <data name="Weekday_Wed" xml:space="preserve">
+    <value>We</value>
+  </data>
+  <data name="Weekday_Thu" xml:space="preserve">
+    <value>Th</value>
+  </data>
+  <data name="Weekday_Fri" xml:space="preserve">
+    <value>Fr</value>
+  </data>
+  <data name="Weekday_Sat" xml:space="preserve">
+    <value>Sa</value>
+  </data>
+  <data name="Weekday_Sun" xml:space="preserve">
+    <value>Su</value>
+  </data>
+
+  <!-- ===== SearchPanel ===== -->
+  <data name="Search_Searching" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+
+  <!-- ===== PlacePage ===== -->
+  <data name="Place_CannotLoad" xml:space="preserve">
+    <value>Details for this place cannot be loaded.</value>
+  </data>
+  <data name="Place_LoadFailed" xml:space="preserve">
+    <value>The details for this place could not be loaded.</value>
+  </data>
+  <data name="Place_Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="Place_Review_One" xml:space="preserve">
+    <value>review</value>
+  </data>
+  <data name="Place_Review_Many" xml:space="preserve">
+    <value>reviews</value>
+  </data>
+  <data name="Place_Call" xml:space="preserve">
+    <value>Call</value>
+  </data>
+  <data name="Place_RouteButton" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="Place_FromThisStop" xml:space="preserve">
+    <value>FROM THIS STAND</value>
+  </data>
+  <data name="Place_FromOtherStops" xml:space="preserve">
+    <value>FROM OTHER STANDS</value>
+  </data>
+
+  <!-- ===== ConnectionPage (full timetable) ===== -->
+  <data name="Connection_StopsHeader" xml:space="preserve">
+    <value>STOPS ON THE ROUTE</value>
+  </data>
+  <data name="Connection_DeparturesHeader" xml:space="preserve">
+    <value>DEPARTURES</value>
+  </data>
+  <data name="Connection_ShowStops" xml:space="preserve">
+    <value>Show stands</value>
+  </data>
+  <data name="Connection_CannotLoad" xml:space="preserve">
+    <value>The timetable cannot be loaded.</value>
+  </data>
+  <data name="Connection_LoadFailed" xml:space="preserve">
+    <value>The timetable could not be loaded.</value>
+  </data>
+  <data name="Connection_ValidUntil" xml:space="preserve">
+    <value>Valid until </value>
+    <comment>Trailing space intentional - a date follows.</comment>
+  </data>
+  <data name="Connection_UntilShort" xml:space="preserve">
+    <value>until </value>
+    <comment>Tab label prefix, trailing space intentional - a date follows.</comment>
+  </data>
+  <data name="Connection_DateShort" xml:space="preserve">
+    <value>{0}/{1}</value>
+    <comment>{0} = day, {1} = month. British day/month order, same order as the Czech "{0}. {1}." - only the separators differ. Do NOT reorder to month-first.</comment>
+  </data>
+  <data name="Connection_Operator" xml:space="preserve">
+    <value>Operator: </value>
+    <comment>Trailing space intentional - operator names follow.</comment>
+  </data>
+
+  <!-- ===== PlaceGalleryPage ===== -->
+  <data name="Gallery_CannotLoad" xml:space="preserve">
+    <value>The photos cannot be loaded.</value>
+  </data>
+  <data name="Gallery_NoPhotos" xml:space="preserve">
+    <value>No photos.</value>
+  </data>
+  <data name="Gallery_View_One" xml:space="preserve">
+    <value>view</value>
+  </data>
+  <data name="Gallery_View_Many" xml:space="preserve">
+    <value>views</value>
+  </data>
+  <data name="Gallery_Likes" xml:space="preserve">
+    <value>Likes: </value>
+    <comment>Trailing space intentional - the count follows, matching the Czech "Líbí se N" word order.</comment>
+  </data>
+
+  <!-- ===== SettingsPage ===== -->
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_SectionGeneral" xml:space="preserve">
+    <value>general</value>
+    <comment>Hub section headers on this platform are rendered lower-case by the Hub's own style, matching the Czech "Obecné" as it appears.</comment>
+  </data>
+  <data name="Settings_TileScaleHeading" xml:space="preserve">
+    <value>Map tile size</value>
+  </data>
+  <data name="Settings_TileScaleHint" xml:space="preserve">
+    <value>Larger tiles = sharper text and lines, but more demanding on performance.</value>
+  </data>
+  <data name="Settings_TileScale10" xml:space="preserve">
+    <value>1.0x (default size)</value>
+  </data>
+  <data name="Settings_TileScale15" xml:space="preserve">
+    <value>1.5x (recommended)</value>
+  </data>
+  <data name="Settings_TileScale20" xml:space="preserve">
+    <value>2.0x (sharpest)</value>
+  </data>
+  <data name="Settings_RenderedCacheHeading" xml:space="preserve">
+    <value>Rendered tile cache</value>
+  </data>
+  <data name="Settings_ClearRenderedCache" xml:space="preserve">
+    <value>Clear rendered tiles</value>
+  </data>
+  <data name="Settings_SourceCacheHeading" xml:space="preserve">
+    <value>Source data cache (.br4)</value>
+  </data>
+  <data name="Settings_ClearSourceCache" xml:space="preserve">
+    <value>Clear source data</value>
+  </data>
+  <data name="Settings_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Settings_Clearing" xml:space="preserve">
+    <value>Clearing…</value>
+  </data>
+  <data name="Settings_CacheEmpty" xml:space="preserve">
+    <value>The cache is empty.</value>
+  </data>
+  <data name="Settings_CacheStatsOne" xml:space="preserve">
+    <value>{0} tile stored ({1} MB).</value>
+    <comment>{0} = tile count, {1} = size in MB. Keep both placeholders.</comment>
+  </data>
+  <data name="Settings_CacheStatsMany" xml:space="preserve">
+    <value>{0} tiles stored ({1} MB).</value>
+    <comment>{0} = tile count, {1} = size in MB. Keep both placeholders.</comment>
+  </data>
+  <data name="Settings_Hillshade" xml:space="preserve">
+    <value>Terrain shading (hillshade)</value>
+  </data>
+  <data name="Settings_StopMapLabels" xml:space="preserve">
+    <value>Street labels on the stop map</value>
+  </data>
+  <data name="Settings_Terrain3D" xml:space="preserve">
+    <value>3D terrain (test)</value>
+  </data>
+  <data name="Settings_GpsSmoothing" xml:space="preserve">
+    <value>GPS position smoothing</value>
+  </data>
+  <data name="Settings_GpsSmoothingHint" xml:space="preserve">
+    <value>Predicts movement between readings so the marker glides. Turn off to show raw GPS positions.</value>
+  </data>
+  <data name="Settings_ProxyHeading" xml:space="preserve">
+    <value>Proxy for map downloads</value>
+  </data>
+  <data name="Settings_ProxyHint" xml:space="preserve">
+    <value>Leave empty to connect directly. For example http://server.cz/mapyczproxy/</value>
+  </data>
+
+  <!-- ===== RoutePlanPage (the plan form and its results) =====
+       Units (" min", " h ", " m", " km") are deliberately absent: they are spelled identically in
+       Czech and English, so the inline defaults already serve both. -->
+  <data name="Route_Title" xml:space="preserve">
+    <value>Plan a route</value>
+  </data>
+  <data name="Route_FromLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Route_ToLabel" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Route_TransportLabel" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="Route_DepartureLabel" xml:space="preserve">
+    <value>Departure</value>
+  </data>
+  <data name="Route_DepartureNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="Route_MyLocation" xml:space="preserve">
+    <value>My location</value>
+  </data>
+  <data name="Route_EnterPlace" xml:space="preserve">
+    <value>Enter a place…</value>
+  </data>
+  <data name="Route_SuggestPlaceholder" xml:space="preserve">
+    <value>Search for a place…</value>
+  </data>
+  <data name="Route_SearchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Route_EditButton" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Route_ModeWalk" xml:space="preserve">
+    <value>On foot</value>
+  </data>
+  <data name="Route_ModeBike" xml:space="preserve">
+    <value>By bike</value>
+  </data>
+  <data name="Route_WalkTouristOption" xml:space="preserve">
+    <value>Tourist route (waymarked trails)</value>
+    <comment>Checkbox shown only for walking. Ticked = criterion 132 (trails), unticked = 131 (fastest). "Waymarked" is the British term for a marked trail.</comment>
+  </data>
+  <data name="Route_WalkTourist" xml:space="preserve">
+    <value>tourist</value>
+    <comment>Appended after the mode name on the results header, e.g. "On foot · tourist".</comment>
+  </data>
+  <data name="Route_WalkFast" xml:space="preserve">
+    <value>fastest</value>
+  </data>
+  <data name="Route_ModeCar" xml:space="preserve">
+    <value>By car</value>
+  </data>
+  <data name="Route_ModePublicTransport" xml:space="preserve">
+    <value>Public transport</value>
+    <comment>Czech "MHD". British English has no equally short everyday abbreviation - "public transport" is the standard term.</comment>
+  </data>
+  <data name="Route_ModeBoat" xml:space="preserve">
+    <value>By boat</value>
+  </data>
+  <data name="Route_NeedStart" xml:space="preserve">
+    <value>Enter where you are setting off from.</value>
+  </data>
+  <data name="Route_Searching" xml:space="preserve">
+    <value>Searching for a route…</value>
+  </data>
+  <data name="Route_PlanFailed" xml:space="preserve">
+    <value>The route could not be planned.</value>
+  </data>
+  <data name="Route_ConnectionNotFound" xml:space="preserve">
+    <value>No connection could be found.</value>
+  </data>
+  <data name="Route_PreviousConnection" xml:space="preserve">
+    <value>‹ Earlier</value>
+    <comment>Pager button, shares its row with Route_NextConnection - both must stay short enough for half the screen width.</comment>
+  </data>
+  <data name="Route_NextConnection" xml:space="preserve">
+    <value>Later ›</value>
+  </data>
+  <data name="Route_ArriveAtDestinationIn" xml:space="preserve">
+    <value>arrive at destination in</value>
+  </data>
+  <data name="Route_WalkTo" xml:space="preserve">
+    <value>walk to </value>
+    <comment>Trailing space intentional - a stop name is appended.</comment>
+  </data>
+  <data name="Route_NextStop" xml:space="preserve">
+    <value>the next stop</value>
+  </data>
+  <data name="Route_Headsign" xml:space="preserve">
+    <value>towards </value>
+    <comment>Trailing space intentional - the headsign is appended.</comment>
+  </data>
+  <data name="Route_Stand" xml:space="preserve">
+    <value>stand </value>
+    <comment>Trailing space intentional. "Stand" is the British term for a bus/coach boarding position (not "bay" or "gate").</comment>
+  </data>
+  <data name="Route_Transfer_One" xml:space="preserve">
+    <value>change</value>
+    <comment>British transport register: you make a "change", not a "transfer".</comment>
+  </data>
+  <data name="Route_Transfer_Many" xml:space="preserve">
+    <value>changes</value>
+  </data>
+  <data name="Route_CurrencyCzk" xml:space="preserve">
+    <value> CZK</value>
+    <comment>Leading space intentional - follows the amount. The fare is in Czech koruna either way; nothing is converted.</comment>
+  </data>
+  <data name="Route_GoButton" xml:space="preserve">
+    <value>Take this route</value>
+  </data>
+
+  <!-- ===== NavigationPanel (bottom overlay while a route is active) ===== -->
+  <data name="Nav_OffRoute" xml:space="preserve">
+    <value>off route</value>
+  </data>
+  <data name="Nav_EndButton" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Nav_ItineraryToggle" xml:space="preserve">
+    <value>Stops and changes</value>
+  </data>
+  <data name="Nav_ArrivalDestination" xml:space="preserve">
+    <value>dest.</value>
+  </data>
+  <data name="Nav_ArrivalTime" xml:space="preserve">
+    <value>arrival</value>
+  </data>
+  <data name="Nav_Direction" xml:space="preserve">
+    <value>  towards </value>
+  </data>
+  <data name="Nav_BoardAt" xml:space="preserve">
+    <value>Board at: </value>
+  </data>
+  <data name="Nav_Stand" xml:space="preserve">
+    <value>, stand </value>
+  </data>
+  <data name="Nav_GetOff" xml:space="preserve">
+    <value>Alight at: </value>
+  </data>
+  <data name="Nav_InStopsPrefix" xml:space="preserve">
+    <value>in </value>
+  </data>
+  <data name="Nav_Stop_One" xml:space="preserve">
+    <value>stop</value>
+  </data>
+  <data name="Nav_Stop_Many" xml:space="preserve">
+    <value>stops</value>
+  </data>
+  <data name="Nav_WalkTo" xml:space="preserve">
+    <value>walk to </value>
+  </data>
+  <data name="Nav_WalkToNextStop" xml:space="preserve">
+    <value>the next stop</value>
+  </data>
+  <data name="Nav_WalkArrival" xml:space="preserve">
+    <value>arrive </value>
+  </data>
+  <data name="Nav_Then" xml:space="preserve">
+    <value>then </value>
+  </data>
+  <data name="Nav_ThenDirection" xml:space="preserve">
+    <value> towards </value>
+  </data>
+  <data name="Nav_ThenStand" xml:space="preserve">
+    <value>, stand </value>
+  </data>
+  <data name="Nav_UnitMinutes" xml:space="preserve">
+    <value> min</value>
+  </data>
+  <data name="Nav_UnitHours" xml:space="preserve">
+    <value> h </value>
+  </data>
+  <data name="Nav_UnitMeters" xml:space="preserve">
+    <value> m</value>
+  </data>
+  <data name="Nav_UnitKilometers" xml:space="preserve">
+    <value> km</value>
+  </data>
+  <data name="MapStyle_tourist" xml:space="preserve">
+    <value>Outdoor</value>
+  </data>
+  <data name="MapStyle_winter" xml:space="preserve">
+    <value>Winter</value>
+  </data>
+  <data name="MapLayers_3D" xml:space="preserve">
+    <value>3D view</value>
+  </data>
+  <data name="MapLayers_Downloading" xml:space="preserve">
+    <value>Downloading the style...</value>
+  </data>
+  <data name="MapLayers_Failed" xml:space="preserve">
+    <value>The style could not be downloaded.</value>
+  </data>
+</root>

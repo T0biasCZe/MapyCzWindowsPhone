@@ -1,0 +1,70 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.BackpackPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Pages"
+    xmlns:controls="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White">
+
+    <!--
+    Baťůžek - br4-research plan (2026-09-13), reworked FOUR times the same day from real
+    on-device feedback. See PageHeaderBand.xaml's own comment for the Caption+Hub header shape,
+    and the Hub element's own comment below for why it overlaps the header band instead of
+    starting where it ends.
+
+    NO Domov/Práce as a separate concept any more (the user's own correction, round 3): the old
+    mapy.cz app didn't have one either - EVERY row here is an ordinary favourite, and "Domov"/
+    "Práce" are just favourites the user RENAMED via the pencil icon (see BackpackPage.xaml.cs's
+    BuildFavoriteRow - the same pencil, same rename mechanism, on every row, not a special one for
+    two slots). This is why BackpackPage no longer has its own search/suggest UI at all - adding a
+    NEW favourite happens from PlacePage's backpack button, same as any other place; this page only
+    lists and renames/removes what's already saved.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:PageHeaderBand x:Name="HeaderBand" Grid.Row="0"/>
+
+        <!--
+        Hub OVERLAPS the header band (Grid.Row="0" + RowSpan="2"), rather than starting where the
+        band ends - the user's own fix (2026-09-13, replacing two rounds of negative-Margin/
+        RenderTransform tuning that fought Hub's own layout/clip system and kept breaking). Hub is
+        declared AFTER PageHeaderBand, so in a Grid - which paints children in document order,
+        with no Panel.ZIndex needed - it draws on top automatically; its own native header then
+        renders wherever ITS layout naturally puts it, inside its own bounds, with nothing to
+        reclip against on a later layout pass. Background="Transparent" so PageHeaderBand's own
+        backdrop.png still shows through behind Hub's header text, same visual as before.
+        -->
+        <Hub Grid.Row="0" Grid.RowSpan="2" Background="Transparent">
+            <HubSection x:Name="FavoritesSection" Header="oblíbené">
+                <HubSection.HeaderTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" FontSize="52" FontWeight="SemiLight" Foreground="#FF202020" Margin="0,20,0,0"/>
+                    </DataTemplate>
+                </HubSection.HeaderTemplate>
+                <DataTemplate>
+                    <!--
+                    Elements inside a HubSection's DataTemplate get NO code-behind field - a
+                    template can be instantiated more than once, so the XAML compiler can't wire a
+                    single field to it (same gotcha SettingsPage's own comment documents).
+                    FavoritesPanel_Loaded walks this StackPanel via FindName once it's actually in
+                    the tree.
+                    -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <!-- Plain positive margin again - the overlap restructuring changes the
+                             whole vertical rhythm below Hub's own (now correctly positioned)
+                             header, so the old negative-margin tuning no longer applies. Starting
+                             point only; expect this to need a real on-device look. -->
+                        <StackPanel x:Name="FavoritesListPanel" Margin="0,20,0,12" Loaded="FavoritesPanel_Loaded"/>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
+        </Hub>
+    </Grid>
+</Page>

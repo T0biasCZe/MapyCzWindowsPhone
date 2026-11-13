@@ -1,0 +1,2 @@
+magic: ca 11 02 01
+resp tag: 0x70

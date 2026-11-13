@@ -1,0 +1,15 @@
+Êhsettings.setXPtitle routing_web_default_criteriondataPvalue8type numbertype settings
+yhECAXBQAwJpZFgBUAMCaWQgGDY3MGZkMTg4ZWFmYWE3ZDFkNzVkZjIzNwZzdGF0dXM4yA1zdGF0dXNNZXNzYWdlIAJPSwZzdGF0dXM4yA1zdGF0dXNNZXNzYWdlIAJPSw==
+
+https://mapy.com/api/tplanner
+Êh
+alterRouteXPid:7%Æsource firmgeometry 
+9gzjpxXsXH
+descParamsP
+fetchPhotoratiosX 3x2langX cs sk en	wikimediarouteParamsP	criterion8	departurePid:ÏÌsource firmgeometry 
+9gz1uxXrkc
+descParamsP
+fetchPhotoratiosX 3x2langX cs sk en	wikimediaPtollExcludeCountriesX
+useTrafficalteravoidFerries
+isPlanablepublicPlanable
+clientVersion8

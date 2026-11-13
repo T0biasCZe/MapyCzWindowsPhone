@@ -1,0 +1,36 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.MapPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Pages"
+    xmlns:map="using:MapyCzWpClientRT.Map"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    NavigationCacheMode="Required"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <!--
+    Real entry page - see PHONE-APP-PLAN.md's staging table, Stage 0/1. Hosts MapView + module
+    UI, composes only, TARGET: under 200 lines in the code-behind (see MapView.xaml.cs's own
+    comment for why the module contract, not this file, is where module logic lives).
+
+    NavigationCacheMode="Required" - this page's own constructor is genuinely expensive (module
+    array, RTTileStore, etc. - real device measurement: >2s, see App.xaml.cs's own
+    HardwareButtons_BackPressed doc comment) and was re-running on EVERY GoBack() back to this
+    page (no caching = a fresh instance every time), which had two real symptoms: the slow
+    reconstruction itself, AND the map always resetting to DefaultLat/DefaultLon/DefaultZoom
+    instead of wherever the user had actually panned/zoomed to (reported bug - "go back and it
+    opens on the default spawn position"). Required (App.xaml.cs's rootFrame.CacheSize is
+    already 1, more than enough for a single always-cached root page) makes Frame reuse the SAME
+    MapPage/MapView instance on GoBack instead of constructing a new one - the constructor then
+    only runs ONCE per app session (first launch), and MapView's own live pan/zoom/rotation state
+    is simply never touched again after that, fixing both problems for free with no manual
+    view-state save/restore code needed.
+    -->
+    <Grid>
+        <!-- The old floating "spikes" debug shortcut is gone - MapView's hamburger menu ("Spike"
+             row) is the real settings/debug entry point it was waiting for. -->
+        <map:MapView x:Name="Map"/>
+    </Grid>
+</Page>

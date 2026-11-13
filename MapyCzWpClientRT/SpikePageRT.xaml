@@ -1,0 +1,141 @@
+<Page
+    x:Class="MapyCzWpClientRT.SpikePageRT"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <!--
+    Phase P spike harness, WinRT/wpa81 flavor - see br4-research/PHONE-APP-PLAN.md. Sibling of
+    MapyCzWpClient's Silverlight SpikePage; this one additionally carries the real S6/S7 DirectX
+    test now that SharpDX actually installs into this project type. Throwaway by design.
+
+    LAYOUT FIX 2026-08-31: this page used to give the button list and preview strip their own
+    fixed-height ScrollViewers (280px/320px) stacked above a THIRD region (S6/S7 D3D area +
+    log) sized "*" in the outer Grid - a total that assumed the emulator's 1920x1080 canvas.
+    On the real Lumia 1020 (1280x768, and this page runs portrait so the SHORT edge is what
+    matters) that stack alone exceeds the screen height before the D3D area is even reached,
+    and a Grid row sized "*" simply collapses/clips rather than becoming reachable some other
+    way - there is no way to scroll down to it. Confirmed (user, real device in hand): the
+    S6/S7 SwapChainPanel was never actually visible on real hardware, so its "PASS" in
+    PHONE-SPIKE-RESULTS.md was never visually verified there at all - see
+    PHONE-GPU-RENDERER-PLAN.md's Stage 0 for why this matters (the entire GPU-conversion plan's
+    gating spike depends on being able to actually SEE this area on a real device).
+
+    Fix: one outer ScrollViewer wraps everything below the title (buttons, previews, the S6/S7
+    D3D area, the log) instead of three separately-scrolling fixed-height regions competing for
+    a bounded page height. Every section keeps a fixed/intrinsic height (the D3D area still
+    needs one - SwapChainPanel measures its own ActualWidth/ActualHeight to size the swap
+    chain, and "*" has no meaning inside a ScrollViewer's infinite-height content anyway), but
+    now the WHOLE page can be scrolled to reach any of them regardless of physical screen size,
+    on 1280x768 or otherwise. LogScroller is now that single outer ScrollViewer (renamed in
+    role, not in x:Name, so AppendLog's existing ChangeView-to-bottom autoscroll still works
+    unchanged) rather than a separate scroller around just the log text.
+    -->
+    <Grid x:Name="LayoutRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="12,17,0,8">
+            <!-- No named theme styles here on purpose - a truly blank WinRT template has no
+                 Common/StandardStyles.xaml merged into App.xaml, so TitleTextBlockStyle etc.
+                 don't exist and throw XamlParseException at page-construction time. Plain
+                 property values instead rather than adding that merge just for a throwaway
+                 spike page. -->
+            <TextBlock Text="PHASE P SPIKES (RT / wpa81)" FontSize="24" FontWeight="SemiLight" Margin="12,0"/>
+            <TextBlock Text="tap each test; results append below - scroll for everything" FontSize="14" Foreground="Gray" Margin="9,-4,0,0"/>
+        </StackPanel>
+
+        <!-- Single outer scroll region for EVERYTHING below the title - see the layout-fix
+             note above for why this replaced three separately-bounded regions. -->
+        <ScrollViewer x:Name="LogScroller" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <StackPanel Margin="12,0" x:Name="ButtonPanel">
+                    <Button x:Name="RunAllButton" Content="RUN ALL (except S6/S7 - start that separately)" Click="RunAllButton_Click"/>
+                    <Button x:Name="S1Button" Content="S1  network / FRPC poiagg" Click="S1Button_Click"/>
+                    <Button x:Name="S2Button" Content="S2  text measurement" Click="S2Button_Click"/>
+                    <Button x:Name="S3Button" Content="S3  bundled font" Click="S3Button_Click"/>
+                    <Button x:Name="S4Button" Content="S4  WriteableBitmap blit" Click="S4Button_Click"/>
+                    <Button x:Name="S5Button" Content="S5  memory ceiling" Click="S5Button_Click"/>
+                    <Button x:Name="S67StartButton" Content="S6/S7  START real DirectX hillshade + XAML overlay" Click="S67StartButton_Click"/>
+                    <Button x:Name="CubeStartButton" Content="S6/S7  START rotating lit cube demo" Click="CubeStartButton_Click"/>
+                    <Button x:Name="S67StopButton" Content="S6/S7  stop (either demo)" Click="S67StopButton_Click" IsEnabled="False"/>
+                    <Button x:Name="D2DTileButton" Content="GPU-plan Stage 0  Direct2D real-tile draw + readback" Click="D2DTileButton_Click"/>
+                    <Button x:Name="S8Button" Content="S8  cheap checks" Click="S8Button_Click"/>
+                    <Button x:Name="S9Button" Content="S9  DirectWrite rasterization (main thread)" Click="S9Button_Click"/>
+                    <Button x:Name="S9OffThreadButton" Content="S9.6  DirectWrite off UI thread" Click="S9OffThreadButton_Click"/>
+                    <Button x:Name="S9SamplesButton" Content="S9  fonts / halo / colour samples" Click="S9SamplesButton_Click"/>
+                    <Button x:Name="S10Button" Content="S10  tile cache compression (JPEG vs RLE)" Click="S10Button_Click"/>
+                    <Button x:Name="S11Button" Content="S11  tile cache disk I/O (raw/RLE/JPEG write+read)" Click="S11Button_Click"/>
+                    <Button x:Name="ClearButton" Content="clear log" Click="ClearButton_Click"/>
+                </StackPanel>
+
+                <!-- S3/S4/S9 previews - a matching measured width or a correct hex byte readback
+                     isn't proof anything actually looks right; this is somewhere to actually
+                     look. Stacked VERTICALLY (one full-width row per sample) rather than
+                     side-by-side columns - a horizontal strip wider than the phone screen turned
+                     out to not reliably pan into view; a vertical list scales cleanly as more
+                     samples (per-font / halo / colour) are added below. No longer its own
+                     ScrollViewer (see layout-fix note above) - the outer one covers it. -->
+                <StackPanel Margin="12,10,12,0" x:Name="PreviewPanel">
+                    <StackPanel>
+                        <TextBlock Text="S3 bundled font (top) vs system font (bottom):" FontSize="12" Foreground="Gray" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="FontPreviewBundled" Text="0123 Dohnálkův" FontSize="24" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="FontPreviewSystem" Text="0123 Dohnálkův" FontSize="24" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,0,0">
+                        <TextBlock Text="S4 WriteableBitmap (should show red / green quadrants):" FontSize="12" Foreground="Gray" TextWrapping="Wrap"/>
+                        <Border BorderBrush="Gray" BorderThickness="1" Width="96" Height="96" Margin="0,2,0,0" HorizontalAlignment="Left">
+                            <Image x:Name="BitmapPreviewImage" Stretch="Fill"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,0,0">
+                        <TextBlock Text="S9.4 Aliased1x1 (hard edges expected):" FontSize="12" Foreground="Gray" TextWrapping="Wrap"/>
+                        <Border BorderBrush="Gray" BorderThickness="1" Background="Black" Margin="0,2,0,0" Padding="4" HorizontalAlignment="Left">
+                            <Image x:Name="AliasedGlyphPreviewImage" Stretch="None"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,0,0">
+                        <TextBlock Text="S9.5 Cleartype3x1 averaged (grayscale AA expected):" FontSize="12" Foreground="Gray" TextWrapping="Wrap"/>
+                        <Border BorderBrush="Gray" BorderThickness="1" Background="Black" Margin="0,2,0,0" Padding="4" HorizontalAlignment="Left">
+                            <Image x:Name="ClearTypeGlyphPreviewImage" Stretch="None"/>
+                        </Border>
+                    </StackPanel>
+                    <!-- S9 fonts/halo/colour samples get appended here at runtime by
+                         S9SamplesButton_Click - see BuildSampleRow in the code-behind. -->
+                </StackPanel>
+
+                <!-- S6/S7 live area: the SwapChainPanel is the actual D3D-composited surface (see
+                     DirectXSpike.cs); the TextBlock in the SAME Grid cell, drawn after it in
+                     markup order, is the compositing check itself - if this text is visibly on
+                     top of the moving hillshade quad while it's running, S6 passed. No
+                     DrawingSurface hack needed here, unlike the Silverlight host - this IS the
+                     difference WinRT buys.
+
+                     Fixed Height (not "*") is required here regardless of the outer-scroll fix:
+                     a ScrollViewer gives its content infinite available height, so "*" has no
+                     meaning inside one - and SwapChainPanel needs a real, nonzero
+                     ActualWidth/ActualHeight to size its swap chain against (see
+                     StartDxDemo/DxPanel.ActualWidth in the code-behind). 240px comfortably fits
+                     even the real 1020's 768px-tall screen alongside the title bar above and
+                     without requiring the user to scroll far to reach it. -->
+                <Grid Height="240" Margin="12,10,12,0" Background="Black">
+                    <SwapChainPanel x:Name="DxPanel"/>
+                    <TextBlock Text="XAML text over live D3D content — if you can read this while the panel below is animating, S6 passed"
+                               TextWrapping="Wrap" Foreground="White" FontSize="16" Margin="8"
+                               VerticalAlignment="Top"/>
+                </Grid>
+
+                <TextBlock x:Name="LogText" Margin="12,10,12,12" TextWrapping="Wrap" FontFamily="Consolas" FontSize="16"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Off-screen host the S2/S3/S8 spikes measure/render into without showing it. -->
+        <Canvas x:Name="SpikeSurface" Opacity="0" IsHitTestVisible="False" Width="1" Height="1"/>
+    </Grid>
+</Page>

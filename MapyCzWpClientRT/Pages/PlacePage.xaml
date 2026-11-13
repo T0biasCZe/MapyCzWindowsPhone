@@ -1,0 +1,128 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.PlacePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Pages"
+    xmlns:controls="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White">
+
+    <!--
+    PHONE-POI-PLAN follow-on - reached by tapping a POI icon on the map (single hit) or
+    choosing one from PoiModule's chooser popup (multiple hits) - see MapView.xaml.cs's
+    OpenPlaceRequested subscription. Same PageHeaderBand chrome as SettingsPage, but with the
+    RED accent line the reference screenshots showed for a place page (SettingsPage keeps the
+    default green - AccentBrush exists on PageHeaderBand specifically for this).
+
+    Title comes from the tapped POI's own name immediately (already known at tap time, no
+    network round trip needed for it) - everything below the header is populated once the real
+    /poiagg "detail" FRPC call (see MapRender.Poi.PoiDetailProtocol, reverse-engineered per
+    br4-research/poidata/POI-DETAIL-PROTOCOL.md) comes back, in PlacePage.xaml.cs's
+    LoadDetailAsync. Individual reviews are a SEPARATE REST fetch (PoiReviewsClient) - the
+    detail response's own "review" struct is aggregate-only, per that doc's own findings.
+
+    Bottom bar history: a bare, contentless AppBar/CommandBar both failed at runtime
+    (XamlParseException for AppBar, a harder native crash for CommandBar); a CommandBar WITH a
+    real AppBarButton child (Microsoft's own docs example) did not crash - kept here, now with
+    real content (Trasa is always shown, since a POI's own lat/lon is known immediately; Phone/
+    Email/Web are added in code-behind only once the detail fetch confirms that data exists).
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:PageHeaderBand x:Name="HeaderBand" Grid.Row="0">
+            <controls:PageHeaderBand.AccentBrush>
+                <SolidColorBrush Color="#FFE81123"/>
+            </controls:PageHeaderBand.AccentBrush>
+        </controls:PageHeaderBand>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="16,16,16,24">
+                <TextBlock x:Name="StatusText" Text="Načítání…" FontSize="18" Foreground="Gray" Margin="0,0,0,12"/>
+
+                <!-- Preview photo - the ONE image the detail response itself embeds (a preview
+                     of the full gallery, per PoiDetail.GalleryPreviewUrlTemplate's own doc
+                     comment). Tapping it opens PlaceGalleryPage for the rest. Positioned before
+                     TransitPanel (not just before the normal address/description block below)
+                     so a transit stop's own photo, when it has one, renders in the same "on top"
+                     spot every other place uses - same shared element/ApplyPreviewPhoto helper
+                     either way, see PlacePage.xaml.cs. -->
+                <Image x:Name="PhotoImage" Height="200" Stretch="UniformToFill"
+                       HorizontalAlignment="Stretch" Visibility="Collapsed"
+                       Tapped="PhotoImage_Tapped" Margin="0,0,0,16"/>
+
+                <!-- Transit stop (Source == "pubt") variant - TRANSIT-UI-PLAN.md Screen 1.
+                     Replaces every block below (photo/address/description/opening/facts/review
+                     are all skipped for a stop - see PlacePage.xaml.cs's ApplyDetail). Populated
+                     entirely in code-behind (ApplyTransitDetail), same convention FactsPanel/
+                     ReviewsPanel already use below. -->
+                <StackPanel x:Name="TransitPanel" Visibility="Collapsed">
+                    <TextBlock x:Name="TransitSubtitleText" FontSize="16" Foreground="Gray"
+                               TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,12"/>
+
+                    <!-- Inert for now - StopMapPage/StopSignsModule don't exist yet
+                         (TRANSIT-UI-PLAN.md build step 3). Wire ShowStopsButton_Click once they do. -->
+                    <Button x:Name="ShowStopsButton" Content="Zobrazit stanoviště"
+                            HorizontalAlignment="Stretch" Margin="0,0,0,20"
+                            Click="ShowStopsButton_Click"/>
+
+                    <!-- Mode tabs (Tramvaje / Autobusy / ...) - one per PoiDetail.TransportLines
+                         group; the Primary one (relevant to the tapped sign) opens by default. -->
+                    <StackPanel x:Name="ModeTabsPanel" Orientation="Horizontal" Margin="0,0,0,20"/>
+
+                    <TextBlock x:Name="FromThisStopHeader" Text="Z TOHOTO STANOVIŠTĚ" FontSize="14"
+                               FontWeight="SemiBold" Foreground="Gray" Margin="0,0,0,10" Visibility="Collapsed"/>
+                    <StackPanel x:Name="FromThisStopPanel" Margin="0,0,0,20"/>
+
+                    <TextBlock x:Name="FromOtherStopsHeader" Text="Z JINÝCH STANOVIŠŤ" FontSize="14"
+                               FontWeight="SemiBold" Foreground="Gray" Margin="0,0,0,10" Visibility="Collapsed"/>
+                    <StackPanel x:Name="FromOtherStopsPanel"/>
+                </StackPanel>
+
+                <TextBlock x:Name="AddressText" FontSize="16" Foreground="Gray"
+                           TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,12"/>
+
+                <TextBlock x:Name="DescriptionText" FontSize="18" Foreground="#FF202020"
+                           TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,16"/>
+
+                <StackPanel x:Name="OpeningPanel" Visibility="Collapsed" Margin="0,0,0,16">
+                    <TextBlock x:Name="OpeningStateText" FontSize="18" FontWeight="SemiBold" Foreground="#FF202020"/>
+                    <TextBlock x:Name="OpeningActualDetailText" FontSize="14" Foreground="Gray"
+                               TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    <!-- Full weekly schedule (PoiDetail.OpeningWeek) - one row per weekday,
+                         populated in code-behind since the row count/content is entirely data-
+                         driven. Collapsed when a place's opening data has no structured
+                         schedule, only the summary state/text above. -->
+                    <StackPanel x:Name="OpeningHoursPanel" Margin="0,10,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <!-- Facts - "Platba kartou" etc (firm) or ad-hoc keyval facts like elevation
+                     (base) - see PoiDetail.Facts' own doc comment. Populated with one TextBlock
+                     per fact in code-behind, not a fixed count of slots here. -->
+                <StackPanel x:Name="FactsPanel" Visibility="Collapsed" Margin="0,0,0,16"/>
+
+                <Rectangle x:Name="ReviewsDivider" Height="1" Fill="#FFDDDDDD"
+                           Visibility="Collapsed" Margin="0,0,0,16"/>
+
+                <StackPanel x:Name="ReviewSummaryPanel" Visibility="Collapsed" Margin="0,0,0,16">
+                    <TextBlock x:Name="ReviewSummaryText" FontSize="20" FontWeight="SemiBold" Foreground="#FF202020"/>
+                </StackPanel>
+
+                <!-- Individual reviews - populated once PoiReviewsClient's own separate fetch
+                     completes (see this file's own top comment), one block per review. -->
+                <StackPanel x:Name="ReviewsPanel"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+
+    <Page.BottomAppBar>
+        <CommandBar x:Name="PlaceAppBar">
+            <AppBarButton x:Name="RouteButton" Icon="Directions" Label="Trasa" Click="RouteButton_Click"/>
+        </CommandBar>
+    </Page.BottomAppBar>
+</Page>

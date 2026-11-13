@@ -1,0 +1,20 @@
+﻿<Application
+    x:Class="MapyCzWpClientRT.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT"
+    RequestedTheme="Light">
+
+    <!--
+    RequestedTheme forces every default WP8.1 theme brush (RadioButton/CheckBox/etc. glyphs,
+    default text color, ...) to resolve as if the device's OWN system theme were Light,
+    regardless of what the user actually has it set to on the phone - this is
+    Windows.UI.Xaml.Application.RequestedTheme, which has existed since Windows 8 WinRT (NOT
+    the per-element FrameworkElement.RequestedTheme, which needs Windows 10/UWP and isn't
+    available on this wpa81 target). Every page in this app (backdrop.png white/black text,
+    PageHeaderBand, SettingsPage) was designed against a light background from the start - see
+    br4-research/PHONE-PAGE-CHROME-PLAN.md - so this makes that the actual, permanent app
+    behaviour instead of something that only looks right by accident of the device's own
+    setting.
+    -->
+</Application>

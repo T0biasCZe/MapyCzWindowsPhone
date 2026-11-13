@@ -1,0 +1,2178 @@
+magic: ca 11 02 01
+resp tag: 0x70
+{
+  "poi": {
+    "extend": {
+      "address": {
+        "_entityType": "pubtran",
+        "city": "Ostrava",
+        "country": "Česko",
+        "country_iso": "203",
+        "districts": [
+          "okres Ostrava-město"
+        ],
+        "house_num": "1234",
+        "pubtran": "Svinov mosty H1 ♿",
+        "regions": [
+          "Moravskoslezský kraj"
+        ],
+        "street": "Bílovecká",
+        "street_num": "2",
+        "subregions": [
+          "Svinov",
+          "Svinov"
+        ],
+        "uniqueLevel": 0,
+        "zip": "721 00"
+      },
+      "link": {
+        "label": "Další odkazy",
+        "value": [
+          {
+            "text": "Vyhledání spojení Ostrava",
+            "url": "https://www.seznam.cz/jizdnirady/ostrava"
+          }
+        ]
+      },
+      "poi": {
+        "country_id": 112,
+        "description": null,
+        "is_muni": true
+      },
+      "signs": [
+        {
+          "id": 15201811,
+          "mark": {
+            "x": 18.2093589953,
+            "y": 49.8244288709
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6000
+        },
+        {
+          "id": 15201812,
+          "mark": {
+            "x": 18.2103884136499,
+            "y": 49.8241686164855
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6000
+        },
+        {
+          "id": 15202839,
+          "mark": {
+            "x": 18.2101982832,
+            "y": 49.8240478799
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        },
+        {
+          "id": 15210098,
+          "mark": {
+            "x": 18.2104825974,
+            "y": 49.8234854991
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        },
+        {
+          "id": 15312938,
+          "mark": {
+            "x": 18.2112175226,
+            "y": 49.8248369324
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        },
+        {
+          "id": 17545819,
+          "mark": {
+            "x": 18.2098168012998,
+            "y": 49.824102247279
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        },
+        {
+          "id": 32394841,
+          "mark": {
+            "x": 18.20992,
+            "y": 49.824471
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        },
+        {
+          "id": 32394842,
+          "mark": {
+            "x": 18.210837,
+            "y": 49.824002
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        },
+        {
+          "id": 32394843,
+          "mark": {
+            "x": 18.211027,
+            "y": 49.824309
+          },
+          "source": "pubt",
+          "title": "Svinov mosty H1 ♿",
+          "typeId": 6001
+        }
+      ],
+      "station": 15202739,
+      "transportlines": [
+        {
+          "label": "Tramvaje",
+          "lines": [
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Zábřeh",
+                  "times": [
+                    {
+                      "time": "2026-09-04T02:25+02:00",
+                      "trip": 3624896511
+                    },
+                    {
+                      "time": "2026-09-04T04:12+02:00",
+                      "trip": 3624896465
+                    },
+                    {
+                      "time": "2026-09-04T04:41+02:00",
+                      "trip": 3624896473
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Poruba vozovna",
+                  "times": [
+                    {
+                      "time": "2026-09-04T03:22+02:00",
+                      "trip": 3624896512
+                    },
+                    {
+                      "time": "2026-09-04T04:23+02:00",
+                      "trip": 3624896513
+                    },
+                    {
+                      "time": "2026-09-04T04:54+02:00",
+                      "trip": 3624896485
+                    }
+                  ]
+                }
+              ],
+              "id": "L11D1",
+              "night": false,
+              "title": "11"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Dubina",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:13+02:00",
+                      "trip": 3624899938
+                    },
+                    {
+                      "time": "2026-09-04T04:20+02:00",
+                      "trip": 3624900114
+                    },
+                    {
+                      "time": "2026-09-04T04:26+02:00",
+                      "trip": 3624899940
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Poruba, Vřesinská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:00+02:00",
+                      "trip": 3624900115
+                    },
+                    {
+                      "time": "2026-09-04T05:15+02:00",
+                      "trip": 3624900108
+                    },
+                    {
+                      "time": "2026-09-04T05:25+02:00",
+                      "trip": 3624899932
+                    }
+                  ]
+                }
+              ],
+              "id": "L17D1",
+              "night": false,
+              "title": "17"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Dubina",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:00+02:00",
+                      "trip": 3624901579
+                    },
+                    {
+                      "time": "2026-09-04T02:00+02:00",
+                      "trip": 3624901586
+                    },
+                    {
+                      "time": "2026-09-04T03:00+02:00",
+                      "trip": 3624901581
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Martinov",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:16+02:00",
+                      "trip": 3624901585
+                    },
+                    {
+                      "time": "2026-09-04T02:16+02:00",
+                      "trip": 3624901580
+                    },
+                    {
+                      "time": "2026-09-04T03:16+02:00",
+                      "trip": 3624901587
+                    }
+                  ]
+                }
+              ],
+              "id": "L19D1",
+              "night": true,
+              "title": "19"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Dubina",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:45+02:00",
+                      "trip": 3624889616
+                    },
+                    {
+                      "time": "2026-09-04T05:05+02:00",
+                      "trip": 3624889580
+                    },
+                    {
+                      "time": "2026-09-04T05:25+02:00",
+                      "trip": 3624889584
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Poruba vozovna",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:18+02:00",
+                      "trip": 3624889603
+                    },
+                    {
+                      "time": "2026-09-04T05:38+02:00",
+                      "trip": 3624889602
+                    },
+                    {
+                      "time": "2026-09-04T05:58+02:00",
+                      "trip": 3624889617
+                    }
+                  ]
+                }
+              ],
+              "id": "L3D1",
+              "night": false,
+              "title": "3"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Martinov",
+                  "times": [
+                    {
+                      "time": "2026-09-04T00:41+02:00",
+                      "trip": 3624890068
+                    },
+                    {
+                      "time": "2026-09-04T01:41+02:00",
+                      "trip": 3624890060
+                    },
+                    {
+                      "time": "2026-09-04T02:41+02:00",
+                      "trip": 3624890070
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Hranečník",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:35+02:00",
+                      "trip": 3624890069
+                    },
+                    {
+                      "time": "2026-09-04T02:35+02:00",
+                      "trip": 3624890061
+                    },
+                    {
+                      "time": "2026-09-04T03:35+02:00",
+                      "trip": 3624890071
+                    }
+                  ]
+                }
+              ],
+              "id": "L4D1",
+              "night": false,
+              "title": "4"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Poruba, Vřesinská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T00:41+02:00",
+                      "trip": 3624892221
+                    },
+                    {
+                      "time": "2026-09-04T01:41+02:00",
+                      "trip": 3624892229
+                    },
+                    {
+                      "time": "2026-09-04T02:41+02:00",
+                      "trip": 3624892223
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Výškovice",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:35+02:00",
+                      "trip": 3624892222
+                    },
+                    {
+                      "time": "2026-09-04T02:35+02:00",
+                      "trip": 3624892230
+                    },
+                    {
+                      "time": "2026-09-04T03:35+02:00",
+                      "trip": 3624892081
+                    }
+                  ]
+                }
+              ],
+              "id": "L7D1",
+              "night": false,
+              "title": "7"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15201812
+                  ],
+                  "terminus": "Hlavní nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:00+02:00",
+                      "trip": 3624893839
+                    },
+                    {
+                      "time": "2026-09-04T02:00+02:00",
+                      "trip": 3624893835
+                    },
+                    {
+                      "time": "2026-09-04T03:00+02:00",
+                      "trip": 3624893841
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15201811
+                  ],
+                  "terminus": "Poruba, Vřesinská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:16+02:00",
+                      "trip": 3624893834
+                    },
+                    {
+                      "time": "2026-09-04T02:16+02:00",
+                      "trip": 3624893840
+                    },
+                    {
+                      "time": "2026-09-04T03:16+02:00",
+                      "trip": 3624893836
+                    }
+                  ]
+                }
+              ],
+              "id": "L8D1",
+              "night": false,
+              "title": "8"
+            }
+          ],
+          "lines_count": 7,
+          "primary": true,
+          "type": "tram"
+        },
+        {
+          "label": "Autobusy",
+          "lines": [
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Brno, ÚAN Zvonařka",
+                  "times": [
+                    {
+                      "time": "2026-09-04T10:30+02:00",
+                      "trip": 3361459814
+                    },
+                    {
+                      "time": "2026-09-04T16:30+02:00",
+                      "trip": 3361459816
+                    },
+                    {
+                      "time": "2026-09-06T16:30+02:00",
+                      "trip": 3361459816
+                    }
+                  ]
+                }
+              ],
+              "id": "721370",
+              "night": false,
+              "title": "721370"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Nošovice, PZ Hyundai - hlavní brána",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:40+02:00",
+                      "trip": 3595378967
+                    },
+                    {
+                      "time": "2026-09-04T04:42+02:00",
+                      "trip": 3595378973
+                    },
+                    {
+                      "time": "2026-09-04T12:40+02:00",
+                      "trip": 3595378969
+                    }
+                  ]
+                }
+              ],
+              "id": "863386",
+              "night": false,
+              "title": "386"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T19:12+02:00",
+                      "trip": 3624811334
+                    },
+                    {
+                      "time": "2026-09-07T19:12+02:00",
+                      "trip": 3624811334
+                    },
+                    {
+                      "time": "2026-09-08T19:12+02:00",
+                      "trip": 3624811334
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Bílovec, žel.st.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T20:02+02:00",
+                      "trip": 3624811335
+                    },
+                    {
+                      "time": "2026-09-07T20:02+02:00",
+                      "trip": 3624811335
+                    },
+                    {
+                      "time": "2026-09-08T20:02+02:00",
+                      "trip": 3624811335
+                    }
+                  ]
+                }
+              ],
+              "id": "882673",
+              "night": false,
+              "title": "673"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T06:30+02:00",
+                      "trip": 3624811336
+                    },
+                    {
+                      "time": "2026-09-04T09:30+02:00",
+                      "trip": 3624811338
+                    },
+                    {
+                      "time": "2026-09-04T13:25+02:00",
+                      "trip": 3624811340
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Nový Jičín, aut.nádr.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T06:38+02:00",
+                      "trip": 3624811337
+                    },
+                    {
+                      "time": "2026-09-04T10:48+02:00",
+                      "trip": 3624811339
+                    },
+                    {
+                      "time": "2026-09-04T13:38+02:00",
+                      "trip": 3624811341
+                    }
+                  ]
+                }
+              ],
+              "id": "882677",
+              "night": false,
+              "title": "677"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-05T08:13+02:00",
+                      "trip": 3624811348
+                    },
+                    {
+                      "time": "2026-09-05T09:13+02:00",
+                      "trip": 3624811356
+                    },
+                    {
+                      "time": "2026-09-05T12:13+02:00",
+                      "trip": 3624811350
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Fulnek, žel.st.",
+                  "times": [
+                    {
+                      "time": "2026-09-05T08:46+02:00",
+                      "trip": 3624811349
+                    },
+                    {
+                      "time": "2026-09-05T09:46+02:00",
+                      "trip": 3624811357
+                    },
+                    {
+                      "time": "2026-09-05T12:46+02:00",
+                      "trip": 3624811351
+                    }
+                  ]
+                }
+              ],
+              "id": "882678",
+              "night": false,
+              "title": "678"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Trnávka, pož.zbroj.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:15+02:00",
+                      "trip": 3624818898
+                    },
+                    {
+                      "time": "2026-09-04T06:25+02:00",
+                      "trip": 3624818900
+                    },
+                    {
+                      "time": "2026-09-04T13:10+02:00",
+                      "trip": 3624818906
+                    }
+                  ]
+                }
+              ],
+              "id": "883374",
+              "night": false,
+              "title": "374"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Opava, Bílovecká TQM",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:00+02:00",
+                      "trip": 3624811918
+                    },
+                    {
+                      "time": "2026-09-04T08:05+02:00",
+                      "trip": 3624811919
+                    },
+                    {
+                      "time": "2026-09-04T10:31+02:00",
+                      "trip": 3624811923
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T07:09+02:00",
+                      "trip": 3624811917
+                    },
+                    {
+                      "time": "2026-09-04T10:19+02:00",
+                      "trip": 3624811922
+                    },
+                    {
+                      "time": "2026-09-04T14:49+02:00",
+                      "trip": 3624811924
+                    }
+                  ]
+                }
+              ],
+              "id": "884270",
+              "night": false,
+              "title": "270"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Háj ve Slezsku, Smolkov, Jednota",
+                  "times": [
+                    {
+                      "time": "2026-09-04T21:28+02:00",
+                      "trip": 3624811930
+                    },
+                    {
+                      "time": "2026-09-05T21:28+02:00",
+                      "trip": 3624811930
+                    },
+                    {
+                      "time": "2026-09-06T21:28+02:00",
+                      "trip": 3624811930
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T22:35+02:00",
+                      "trip": 3624811929
+                    },
+                    {
+                      "time": "2026-09-05T22:35+02:00",
+                      "trip": 3624811929
+                    },
+                    {
+                      "time": "2026-09-06T22:35+02:00",
+                      "trip": 3624811929
+                    }
+                  ]
+                }
+              ],
+              "id": "884285",
+              "night": false,
+              "title": "285"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:56+02:00",
+                      "trip": 3624811933
+                    },
+                    {
+                      "time": "2026-09-04T05:53+02:00",
+                      "trip": 3624811937
+                    },
+                    {
+                      "time": "2026-09-04T06:49+02:00",
+                      "trip": 3624811939
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Hlubočec, točna",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:46+02:00",
+                      "trip": 3624811934
+                    },
+                    {
+                      "time": "2026-09-04T06:01+02:00",
+                      "trip": 3624811962
+                    },
+                    {
+                      "time": "2026-09-04T06:48+02:00",
+                      "trip": 3624811936
+                    }
+                  ]
+                }
+              ],
+              "id": "884286",
+              "night": false,
+              "title": "286"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:52+02:00",
+                      "trip": 3624811990
+                    },
+                    {
+                      "time": "2026-09-04T05:54+02:00",
+                      "trip": 3624811993
+                    },
+                    {
+                      "time": "2026-09-04T07:14+02:00",
+                      "trip": 3624811995
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Kyjovice, has.zbroj.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T06:23+02:00",
+                      "trip": 3624811991
+                    },
+                    {
+                      "time": "2026-09-04T06:50+02:00",
+                      "trip": 3624811992
+                    },
+                    {
+                      "time": "2026-09-04T08:03+02:00",
+                      "trip": 3624811994
+                    }
+                  ]
+                }
+              ],
+              "id": "884287",
+              "night": false,
+              "title": "287"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:52+02:00",
+                      "trip": 3624812024
+                    },
+                    {
+                      "time": "2026-09-04T05:53+02:00",
+                      "trip": 3624812026
+                    },
+                    {
+                      "time": "2026-09-04T07:54+02:00",
+                      "trip": 3624812030
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Zbyslavice, střed",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:58+02:00",
+                      "trip": 3624812025
+                    },
+                    {
+                      "time": "2026-09-04T06:28+02:00",
+                      "trip": 3624812027
+                    },
+                    {
+                      "time": "2026-09-04T09:52+02:00",
+                      "trip": 3624812031
+                    }
+                  ]
+                }
+              ],
+              "id": "884288",
+              "night": false,
+              "title": "288"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Bílovec, Výškovice, rest.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:30+02:00",
+                      "trip": 3624812243
+                    },
+                    {
+                      "time": "2026-09-04T06:10+02:00",
+                      "trip": 3624812245
+                    },
+                    {
+                      "time": "2026-09-04T07:50+02:00",
+                      "trip": 3624812247
+                    }
+                  ]
+                }
+              ],
+              "id": "884671",
+              "night": false,
+              "title": "671"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Slatina",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:40+02:00",
+                      "trip": 3624812265
+                    },
+                    {
+                      "time": "2026-09-04T06:48+02:00",
+                      "trip": 3624812267
+                    },
+                    {
+                      "time": "2026-09-04T10:25+02:00",
+                      "trip": 3624812279
+                    }
+                  ]
+                }
+              ],
+              "id": "884672",
+              "night": false,
+              "title": "672"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Březová, škola",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:35+02:00",
+                      "trip": 3624812312
+                    },
+                    {
+                      "time": "2026-09-04T05:52+02:00",
+                      "trip": 3624812329
+                    },
+                    {
+                      "time": "2026-09-04T06:44+02:00",
+                      "trip": 3624812314
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:58+02:00",
+                      "trip": 3624812311
+                    },
+                    {
+                      "time": "2026-09-04T06:07+02:00",
+                      "trip": 3624812313
+                    },
+                    {
+                      "time": "2026-09-04T07:12+02:00",
+                      "trip": 3624812315
+                    }
+                  ]
+                }
+              ],
+              "id": "884673",
+              "night": false,
+              "title": "673"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:50+02:00",
+                      "trip": 3624812332
+                    },
+                    {
+                      "time": "2026-09-04T06:20+02:00",
+                      "trip": 3624812336
+                    },
+                    {
+                      "time": "2026-09-04T09:05+02:00",
+                      "trip": 3624812341
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Zbyslavice, střed",
+                  "times": [
+                    {
+                      "time": "2026-09-04T10:17+02:00",
+                      "trip": 3624812340
+                    },
+                    {
+                      "time": "2026-09-04T11:47+02:00",
+                      "trip": 3624812333
+                    },
+                    {
+                      "time": "2026-09-04T13:27+02:00",
+                      "trip": 3624812335
+                    }
+                  ]
+                }
+              ],
+              "id": "884674",
+              "night": false,
+              "title": "674"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Studénka, žel.st.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:38+02:00",
+                      "trip": 3624812365
+                    },
+                    {
+                      "time": "2026-09-04T07:38+02:00",
+                      "trip": 3624812367
+                    },
+                    {
+                      "time": "2026-09-04T08:38+02:00",
+                      "trip": 3624812369
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:25+02:00",
+                      "trip": 3624812364
+                    },
+                    {
+                      "time": "2026-09-04T07:25+02:00",
+                      "trip": 3624812366
+                    },
+                    {
+                      "time": "2026-09-04T08:27+02:00",
+                      "trip": 3624812368
+                    }
+                  ]
+                }
+              ],
+              "id": "884677",
+              "night": false,
+              "title": "677"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Bílovec, rest.Beseda",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:46+02:00",
+                      "trip": 3624812373
+                    },
+                    {
+                      "time": "2026-09-04T07:13+02:00",
+                      "trip": 3624812385
+                    },
+                    {
+                      "time": "2026-09-04T09:13+02:00",
+                      "trip": 3624812386
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T07:59+02:00",
+                      "trip": 3624812374
+                    },
+                    {
+                      "time": "2026-09-04T10:54+02:00",
+                      "trip": 3624812376
+                    },
+                    {
+                      "time": "2026-09-04T11:49+02:00",
+                      "trip": 3624812382
+                    }
+                  ]
+                }
+              ],
+              "id": "884678",
+              "night": false,
+              "title": "678"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:48+02:00",
+                      "trip": 3624812403
+                    },
+                    {
+                      "time": "2026-09-04T06:18+02:00",
+                      "trip": 3624812421
+                    },
+                    {
+                      "time": "2026-09-04T07:26+02:00",
+                      "trip": 3624812405
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Zbyslavice, střed",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:11+02:00",
+                      "trip": 3624812404
+                    },
+                    {
+                      "time": "2026-09-04T06:33+02:00",
+                      "trip": 3624812408
+                    },
+                    {
+                      "time": "2026-09-04T07:03+02:00",
+                      "trip": 3624812406
+                    }
+                  ]
+                }
+              ],
+              "id": "884679",
+              "night": false,
+              "title": "679"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T06:23+02:00",
+                      "trip": 3624821696
+                    },
+                    {
+                      "time": "2026-09-04T08:49+02:00",
+                      "trip": 3624821698
+                    },
+                    {
+                      "time": "2026-09-04T09:24+02:00",
+                      "trip": 3624821700
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Opava, Bílovecká TQM",
+                  "times": [
+                    {
+                      "time": "2026-09-04T06:45+02:00",
+                      "trip": 3624821697
+                    },
+                    {
+                      "time": "2026-09-04T09:23+02:00",
+                      "trip": 3624821699
+                    },
+                    {
+                      "time": "2026-09-04T11:53+02:00",
+                      "trip": 3624821701
+                    }
+                  ]
+                }
+              ],
+              "id": "902270",
+              "night": false,
+              "title": "270"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Šumperk, aut.st.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:22+02:00",
+                      "trip": 3624821750
+                    },
+                    {
+                      "time": "2026-09-04T06:20+02:00",
+                      "trip": 3624821752
+                    },
+                    {
+                      "time": "2026-09-04T08:20+02:00",
+                      "trip": 3624821756
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T07:28+02:00",
+                      "trip": 3624821751
+                    },
+                    {
+                      "time": "2026-09-04T08:18+02:00",
+                      "trip": 3624821753
+                    },
+                    {
+                      "time": "2026-09-04T09:28+02:00",
+                      "trip": 3624821759
+                    }
+                  ]
+                }
+              ],
+              "id": "902920",
+              "night": false,
+              "title": "920"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:53+02:00",
+                      "trip": 3624822165
+                    },
+                    {
+                      "time": "2026-09-04T06:08+02:00",
+                      "trip": 3624822167
+                    },
+                    {
+                      "time": "2026-09-04T07:14+02:00",
+                      "trip": 3624822171
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Vítkov, aut.st.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:18+02:00",
+                      "trip": 3624822166
+                    },
+                    {
+                      "time": "2026-09-04T06:18+02:00",
+                      "trip": 3624822168
+                    },
+                    {
+                      "time": "2026-09-04T08:13+02:00",
+                      "trip": 3624822172
+                    }
+                  ]
+                }
+              ],
+              "id": "903678",
+              "night": false,
+              "title": "678"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:40+02:00",
+                      "trip": 3595387474
+                    },
+                    {
+                      "time": "2026-09-04T05:30+02:00",
+                      "trip": 3595387476
+                    },
+                    {
+                      "time": "2026-09-04T07:52+02:00",
+                      "trip": 3595387484
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Štítina, žel.st.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:44+02:00",
+                      "trip": 3595387475
+                    },
+                    {
+                      "time": "2026-09-04T05:34+02:00",
+                      "trip": 3595387477
+                    },
+                    {
+                      "time": "2026-09-07T04:44+02:00",
+                      "trip": 3595387475
+                    }
+                  ]
+                }
+              ],
+              "id": "904285",
+              "night": false,
+              "title": "285"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Velké Karlovice, rozc.Soláň",
+                  "times": [
+                    {
+                      "time": "2026-09-05T08:44+02:00",
+                      "trip": 3624822201
+                    },
+                    {
+                      "time": "2026-09-06T08:44+02:00",
+                      "trip": 3624822201
+                    },
+                    {
+                      "time": "2026-09-12T08:44+02:00",
+                      "trip": 3624822201
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Poruba, Alšovo náměstí",
+                  "times": [
+                    {
+                      "time": "2026-09-05T17:13+02:00",
+                      "trip": 3624822209
+                    },
+                    {
+                      "time": "2026-09-05T17:13+02:00",
+                      "trip": 3624822213
+                    },
+                    {
+                      "time": "2026-09-05T17:13+02:00",
+                      "trip": 3624822212
+                    }
+                  ]
+                }
+              ],
+              "id": "910126",
+              "night": false,
+              "title": "910126"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15210098
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T10:28+02:00",
+                      "trip": 3636106990
+                    },
+                    {
+                      "time": "2026-09-04T16:03+02:00",
+                      "trip": 3636106994
+                    },
+                    {
+                      "time": "2026-09-06T16:13+02:00",
+                      "trip": 3636106992
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15312938
+                  ],
+                  "terminus": "Jeseník, aut.nádr.",
+                  "times": [
+                    {
+                      "time": "2026-09-04T13:33+02:00",
+                      "trip": 3636106991
+                    },
+                    {
+                      "time": "2026-09-04T17:23+02:00",
+                      "trip": 3636106995
+                    },
+                    {
+                      "time": "2026-09-06T17:23+02:00",
+                      "trip": 3636106997
+                    }
+                  ]
+                }
+              ],
+              "id": "950901",
+              "night": false,
+              "title": "950901"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Ostrava, Hrabová, PZ jih",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:36+02:00",
+                      "trip": 3624904637
+                    },
+                    {
+                      "time": "2026-09-04T04:57+02:00",
+                      "trip": 3624904619
+                    },
+                    {
+                      "time": "2026-09-04T05:18+02:00",
+                      "trip": 3624904640
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Otakara Jeremiáše",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:43+02:00",
+                      "trip": 3624904638
+                    },
+                    {
+                      "time": "2026-09-04T06:03+02:00",
+                      "trip": 3624904644
+                    },
+                    {
+                      "time": "2026-09-04T06:23+02:00",
+                      "trip": 3624904620
+                    }
+                  ]
+                }
+              ],
+              "id": "L35D1",
+              "night": false,
+              "title": "35"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Studentská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:27+02:00",
+                      "trip": 3624904971
+                    },
+                    {
+                      "time": "2026-09-04T04:49+02:00",
+                      "trip": 3624904819
+                    },
+                    {
+                      "time": "2026-09-04T05:09+02:00",
+                      "trip": 3624904818
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Náměstí Republiky",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:39+02:00",
+                      "trip": 3624904918
+                    },
+                    {
+                      "time": "2026-09-04T05:10+02:00",
+                      "trip": 3624904972
+                    },
+                    {
+                      "time": "2026-09-04T05:30+02:00",
+                      "trip": 3624904874
+                    }
+                  ]
+                }
+              ],
+              "id": "L37D1",
+              "night": false,
+              "title": "37"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Hrabová statek",
+                  "times": [
+                    {
+                      "time": "2026-09-04T03:55+02:00",
+                      "trip": 3624905533
+                    },
+                    {
+                      "time": "2026-09-04T04:25+02:00",
+                      "trip": 3624905545
+                    },
+                    {
+                      "time": "2026-09-04T04:47+02:00",
+                      "trip": 3624905569
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Otakara Jeremiáše",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:27+02:00",
+                      "trip": 3624905534
+                    },
+                    {
+                      "time": "2026-09-04T05:52+02:00",
+                      "trip": 3624905546
+                    },
+                    {
+                      "time": "2026-09-04T06:13+02:00",
+                      "trip": 3624905499
+                    }
+                  ]
+                }
+              ],
+              "id": "L39D1",
+              "night": false,
+              "title": "39"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    32394842
+                  ],
+                  "terminus": "Poruba, Opavská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:11+02:00",
+                      "trip": 3624906596
+                    },
+                    {
+                      "time": "2026-09-04T02:11+02:00",
+                      "trip": 3624906586
+                    },
+                    {
+                      "time": "2026-09-04T03:11+02:00",
+                      "trip": 3624906599
+                    }
+                  ]
+                }
+              ],
+              "id": "L43D1",
+              "night": true,
+              "title": "43"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Otakara Jeremiáše",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:45+02:00",
+                      "trip": 3624906886
+                    },
+                    {
+                      "time": "2026-09-04T05:08+02:00",
+                      "trip": 3624906799
+                    },
+                    {
+                      "time": "2026-09-04T05:28+02:00",
+                      "trip": 3624906878
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Svinov,PZ Dubí",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:04+02:00",
+                      "trip": 3624906798
+                    },
+                    {
+                      "time": "2026-09-04T05:25+02:00",
+                      "trip": 3624906819
+                    },
+                    {
+                      "time": "2026-09-04T05:49+02:00",
+                      "trip": 3624906869
+                    }
+                  ]
+                }
+              ],
+              "id": "L44D1",
+              "night": false,
+              "title": "44"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394842
+                  ],
+                  "terminus": "Polanka",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:04+02:00",
+                      "trip": 3624907459
+                    },
+                    {
+                      "time": "2026-09-04T04:49+02:00",
+                      "trip": 3624907351
+                    },
+                    {
+                      "time": "2026-09-04T05:20+02:00",
+                      "trip": 3624907393
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    32394843
+                  ],
+                  "terminus": "Krásné Pole",
+                  "times": [
+                    {
+                      "time": "2026-09-04T05:04+02:00",
+                      "trip": 3624907415
+                    },
+                    {
+                      "time": "2026-09-04T05:29+02:00",
+                      "trip": 3624907370
+                    },
+                    {
+                      "time": "2026-09-04T06:04+02:00",
+                      "trip": 3624907408
+                    }
+                  ]
+                }
+              ],
+              "id": "L46D1",
+              "night": false,
+              "title": "46"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Ostrava, Hrabová, PZ jih",
+                  "times": [
+                    {
+                      "time": "2026-09-04T02:51+02:00",
+                      "trip": 3624908090
+                    },
+                    {
+                      "time": "2026-09-04T04:09+02:00",
+                      "trip": 3624907902
+                    },
+                    {
+                      "time": "2026-09-04T04:33+02:00",
+                      "trip": 3624907894
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Opavská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:20+02:00",
+                      "trip": 3624908075
+                    },
+                    {
+                      "time": "2026-09-04T04:34+02:00",
+                      "trip": 3624907945
+                    },
+                    {
+                      "time": "2026-09-04T04:51+02:00",
+                      "trip": 3624907963
+                    }
+                  ]
+                }
+              ],
+              "id": "L48D1",
+              "night": false,
+              "title": "48"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Sad B. Němcové",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:17+02:00",
+                      "trip": 3624908875
+                    },
+                    {
+                      "time": "2026-09-04T04:49+02:00",
+                      "trip": 3624908833
+                    },
+                    {
+                      "time": "2026-09-04T05:10+02:00",
+                      "trip": 3624908790
+                    }
+                  ]
+                },
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Opavská",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:45+02:00",
+                      "trip": 3624908765
+                    },
+                    {
+                      "time": "2026-09-04T05:17+02:00",
+                      "trip": 3624908876
+                    },
+                    {
+                      "time": "2026-09-04T05:37+02:00",
+                      "trip": 3624908794
+                    }
+                  ]
+                }
+              ],
+              "id": "L49D1",
+              "night": false,
+              "title": "49"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394841
+                  ],
+                  "terminus": "Poruba, Studentské koleje",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:36+02:00",
+                      "trip": 3624909831
+                    },
+                    {
+                      "time": "2026-09-04T05:03+02:00",
+                      "trip": 3624909960
+                    },
+                    {
+                      "time": "2026-09-04T05:13+02:00",
+                      "trip": 3624909978
+                    }
+                  ]
+                },
+                {
+                  "direction": -1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Sad B. Němcové",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:36+02:00",
+                      "trip": 3624909932
+                    },
+                    {
+                      "time": "2026-09-04T04:57+02:00",
+                      "trip": 3624909841
+                    },
+                    {
+                      "time": "2026-09-04T05:08+02:00",
+                      "trip": 3624909880
+                    }
+                  ]
+                }
+              ],
+              "id": "L54D1",
+              "night": false,
+              "title": "54"
+            },
+            {
+              "departures": [
+                {
+                  "direction": -1,
+                  "signId": [
+                    32394842
+                  ],
+                  "terminus": "Vítkovice, Mírové náměstí",
+                  "times": [
+                    {
+                      "time": "2026-09-04T06:45+02:00",
+                      "trip": 3624911823
+                    },
+                    {
+                      "time": "2026-09-04T09:10+02:00",
+                      "trip": 3624911832
+                    },
+                    {
+                      "time": "2026-09-04T12:10+02:00",
+                      "trip": 3624911817
+                    }
+                  ]
+                }
+              ],
+              "id": "L59D1",
+              "night": false,
+              "title": "59"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394842
+                  ],
+                  "terminus": "Klimkovice, Hýlov, Sanatoria",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:45+02:00",
+                      "trip": 3624912093
+                    },
+                    {
+                      "time": "2026-09-04T05:50+02:00",
+                      "trip": 3624912087
+                    },
+                    {
+                      "time": "2026-09-04T07:18+02:00",
+                      "trip": 3624912094
+                    }
+                  ]
+                }
+              ],
+              "id": "L64D1",
+              "night": false,
+              "title": "64"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    32394842
+                  ],
+                  "terminus": "Klimkovice, Hýlov, Sanatoria",
+                  "times": [
+                    {
+                      "time": "2026-09-04T01:22+02:00",
+                      "trip": 3624912572
+                    },
+                    {
+                      "time": "2026-09-04T02:22+02:00",
+                      "trip": 3624912577
+                    },
+                    {
+                      "time": "2026-09-04T03:22+02:00",
+                      "trip": 3624912573
+                    }
+                  ]
+                }
+              ],
+              "id": "L76D1",
+              "night": false,
+              "title": "76"
+            },
+            {
+              "departures": [
+                {
+                  "direction": 1,
+                  "signId": [
+                    15202839
+                  ],
+                  "terminus": "Svinov nádraží",
+                  "times": [
+                    {
+                      "time": "2026-09-04T04:53+02:00",
+                      "trip": 3624912949
+                    },
+                    {
+                      "time": "2026-09-04T10:38+02:00",
+                      "trip": 3624912944
+                    },
+                    {
+                      "time": "2026-09-04T12:23+02:00",
+                      "trip": 3624912947
+                    }
+                  ]
+                }
+              ],
+              "id": "L79D1",
+              "night": false,
+              "title": "79"
+            }
+          ],
+          "lines_count": 37,
+          "primary": false,
+          "type": "bus"
+        }
+      ]
+    },
+    "gallery": [
+      {
+        "media": [
+          {
+            "urls": {
+              "16x9": "https://d34-a.sdn.cz/d_34/c_img_QR_g/Ct5M46.jpeg?fl=res,{width},{height},3",
+              "1x1": "https://d34-a.sdn.cz/d_34/c_img_QR_g/Ct5M46.jpeg?fl=res,{width},{height},3",
+              "default": "https://d34-a.sdn.cz/d_34/c_img_QR_g/Ct5M46.jpeg?fl=res,{width},{height},1"
+            }
+          }
+        ],
+        "sequence": 0,
+        "total": 2,
+        "type": "default"
+      }
+    ],
+    "id": 15201811,
+    "mark": {
+      "lat": 49.8244285583496,
+      "lon": 18.209358215332
+    },
+    "multiTitle": [
+      "Svinov mosty H1 ♿",
+      "Bílovecká 1234/2, Ostrava - Svinov, Česko"
+    ],
+    "parent": {
+      "id": 12782822,
+      "source": "addr"
+    },
+    "poiTypeAltitude": false,
+    "review": {
+      "badge": "none",
+      "caption": "Hodnocení",
+      "own_review": null,
+      "review_rating": 0,
+      "review_rating_caption": "Průměrné",
+      "review_rating_stars": 0,
+      "review_tier": "",
+      "review_tier_threshold": 0,
+      "review_weight": 0,
+      "structured_rating": [],
+      "target_stars": 4,
+      "total": 0,
+      "type": "generic",
+      "use_rating": false,
+      "use_total": false
+    },
+    "showWeather": false,
+    "source": "pubt",
+    "title": "Svinov mosty H1 ♿",
+    "titleVars": {
+      "locationMain1": "Bílovecká 1234/2, Ostrava - Svinov, Česko",
+      "locationMain2": [
+        "Bílovecká 1234/2",
+        "Ostrava - Svinov, Česko"
+      ],
+      "locationMain3": [
+        "Bílovecká 1234/2",
+        "721 00 Ostrava - Svinov",
+        "Česko"
+      ],
+      "locationSub1": "",
+      "locationSub2": [],
+      "locationSub3": [],
+      "specification": "Zastávka tramvaje, autobusu",
+      "titleMain": "Svinov mosty H1 ♿",
+      "titleMapMain": "Svinov mosty H1 ♿",
+      "titleMapSub": "",
+      "titleSmartMain": "Svinov mosty H1 ♿",
+      "titleSmartSub": "",
+      "titleSub": ""
+    },
+    "typeAlias": "",
+    "typeId": 6000,
+    "typeName": "Zastávka tramvaje, autobusu"
+  },
+  "status": 200,
+  "statusMessage": "Ok"
+}

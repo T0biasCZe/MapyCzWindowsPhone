@@ -1,0 +1,319 @@
+using System;
+using System.Globalization;
+using System.Threading.Tasks;
+using Windows.UI.Xaml;
+using Windows.UI.Xaml.Controls;
+using MapyCzWpClientRT.Core;
+using MapyCzWpClientRT.Modules.Renderer;
+using MapyCzWpClientRT.Platform;
+
+namespace MapyCzWpClientRT.Pages
+{
+    public sealed partial class SettingsPage : Page
+    {
+        // Suppresses the Save() call the initial IsChecked-from-storage sync below would
+        // otherwise trigger via RadioButton's own Checked event - harmless (it would just
+        // re-save the same value that was loaded), but pointless, so skip it.
+        private bool _syncingFromStorage;
+
+        // Captured from the "Obecné" panel via FindName in ScalePanel_Loaded (see that method's
+        // doc comment) so the two Clear*CacheButton_Click handlers can refresh their own block
+        // without re-walking the tree. Two separate fields (not one combined stat) since the two
+        // caches are now shown/cleared independently - see SettingsPage.xaml's own comment.
+        private TextBlock _renderedCacheStatsText;
+        private TextBlock _sourceCacheStatsText;
+
+        public SettingsPage()
+        {
+            InitializeComponent();
+
+            // Only the two elements that are direct children of the PAGE can be localized here;
+            // everything else on this page lives inside the HubSection's DataTemplate and has no
+            // field until that template is instantiated - see LocalizePanel.
+            HeaderBand.Title = Loc.S("Settings_Title", "Nastavení");
+            GeneralSection.Header = Loc.S("Settings_SectionGeneral", "Obecné");
+        }
+
+        /// <summary>See SettingsPage.xaml's comment on why this can't just be three x:Name
+        /// fields - walks the "Obecné" StackPanel's own RadioButton children and checks
+        /// whichever one's Tag matches the currently-persisted scale.</summary>
+        private void ScalePanel_Loaded(object sender, RoutedEventArgs e)
+        {
+            var panel = (Panel)sender;
+            LocalizePanel(panel);
+            double current = TileScaleSettings.Load();
+
+            _syncingFromStorage = true;
+            try
+            {
+                foreach (var child in panel.Children)
+                {
+                    var radio = child as RadioButton;
+                    if (radio == null || radio.GroupName == "CacheSize") continue;
+                    double optionValue;
+                    if (double.TryParse((string)radio.Tag, NumberStyles.Float, CultureInfo.InvariantCulture, out optionValue))
+                        radio.IsChecked = Math.Abs(optionValue - current) < 0.01;
+                }
+            }
+            finally
+            {
+                _syncingFromStorage = false;
+            }
+
+            // Same DataTemplate-namescope reasoning as the RadioButton loop above - FindName
+            // works here even without a compiler-generated field because the template's root
+            // (this panel) registers its own namescope when instantiated.
+            var heading = panel.FindName("CacheSizeHeading") as TextBlock;
+            if (heading != null) heading.Text = Loc.S("Settings_CacheSizeHeading", "Velikost mezipaměti");
+            var hint = panel.FindName("CacheSizeHintText") as TextBlock;
+            if (hint != null) hint.Text = Loc.S("Settings_CacheSizeHint",
+                "Násobek výchozího limitu (500 vykreslených a 1000 zdrojových dlaždic). Větší mezipaměť = méně stahování, ale víc místa na disku.");
+            int curCache = CacheSizeSettings.Load();
+            _syncingFromStorage = true;
+            try
+            {
+                foreach (var child in panel.Children)
+                {
+                    var radio = child as RadioButton;
+                    if (radio == null || radio.GroupName != "CacheSize") continue;
+                    radio.IsChecked = (string)radio.Tag == curCache.ToString(CultureInfo.InvariantCulture);
+                }
+            }
+            finally { _syncingFromStorage = false; }
+
+            _crashLogText = panel.FindName("CrashLogText") as TextBlock;
+            RefreshCrashLog();
+
+            _renderedCacheStatsText = panel.FindName("RenderedCacheStatsText") as TextBlock;
+            _sourceCacheStatsText = panel.FindName("SourceCacheStatsText") as TextBlock;
+            var ignoredRendered = RefreshRenderedCacheStatsAsync();
+            var ignoredSource = RefreshSourceCacheStatsAsync();
+
+            var hillshadeToggle = panel.FindName("HillshadeToggle") as ToggleSwitch;
+            if (hillshadeToggle != null)
+            {
+                _syncingFromStorage = true;
+                try { hillshadeToggle.IsOn = HillshadeSettings.Load(); }
+                finally { _syncingFromStorage = false; }
+            }
+
+            var stopMapLabelsToggle = panel.FindName("StopMapLabelsToggle") as ToggleSwitch;
+            if (stopMapLabelsToggle != null)
+            {
+                _syncingFromStorage = true;
+                try { stopMapLabelsToggle.IsOn = StopMapSettings.Load(); }
+                finally { _syncingFromStorage = false; }
+            }
+
+            var gpsSmoothingToggle = panel.FindName("GpsSmoothingToggle") as ToggleSwitch;
+            if (gpsSmoothingToggle != null)
+            {
+                _syncingFromStorage = true;
+                try { gpsSmoothingToggle.IsOn = GpsSmoothingSettings.Load(); }
+                finally { _syncingFromStorage = false; }
+            }
+
+            // Same DataTemplate-namescope FindName reasoning as everything else on this panel.
+            var proxyUrlBox = panel.FindName("ProxyUrlBox") as TextBox;
+            if (proxyUrlBox != null)
+            {
+                _syncingFromStorage = true;
+                try { proxyUrlBox.Text = ProxySettings.Load(); }
+                finally { _syncingFromStorage = false; }
+            }
+        }
+
+        /// <summary>Every visible string on this page except the two set in the constructor -
+        /// they all live inside the HubSection's DataTemplate, so they have no code-behind fields
+        /// and can only be reached once the template is instantiated (same namescope-FindName
+        /// reasoning as ScalePanel_Loaded's other lookups). Called FIRST from there, before the
+        /// stats refreshes, so that the async refresh's own text wins rather than being
+        /// overwritten back to the placeholder.
+        ///
+        /// Every call is a no-op on a Czech phone - Loc.ApplyText/ApplyContent return immediately
+        /// when the UI isn't English, so the XAML literal stands. See Platform/Loc.cs.</summary>
+        private static void LocalizePanel(Panel panel)
+        {
+            Loc.ApplyText(panel.FindName("TileScaleHeading") as TextBlock, "Settings_TileScaleHeading");
+            Loc.ApplyText(panel.FindName("TileScaleHintText") as TextBlock, "Settings_TileScaleHint");
+            Loc.ApplyContent(panel.FindName("TileScale10Option") as ContentControl, "Settings_TileScale10");
+            Loc.ApplyContent(panel.FindName("TileScale15Option") as ContentControl, "Settings_TileScale15");
+            Loc.ApplyContent(panel.FindName("TileScale20Option") as ContentControl, "Settings_TileScale20");
+
+            Loc.ApplyText(panel.FindName("RenderedCacheHeading") as TextBlock, "Settings_RenderedCacheHeading");
+            // The two stats lines carry a "Načítání…" placeholder that the async refresh replaces
+            // moments later; localized anyway so the placeholder isn't briefly Czech in English.
+            Loc.ApplyText(panel.FindName("RenderedCacheStatsText") as TextBlock, "Settings_Loading");
+            Loc.ApplyText(panel.FindName("SourceCacheStatsText") as TextBlock, "Settings_Loading");
+            Loc.ApplyContent(panel.FindName("ClearRenderedCacheButton") as ContentControl, "Settings_ClearRenderedCache");
+            Loc.ApplyText(panel.FindName("SourceCacheHeading") as TextBlock, "Settings_SourceCacheHeading");
+            Loc.ApplyContent(panel.FindName("ClearSourceCacheButton") as ContentControl, "Settings_ClearSourceCache");
+
+            // ToggleSwitch.Header is a plain object property, not ContentControl.Content, so it
+            // needs the raw Loc.S rather than ApplyContent.
+            var hillshadeToggle = panel.FindName("HillshadeToggle") as ToggleSwitch;
+            if (hillshadeToggle != null)
+                hillshadeToggle.Header = Loc.S("Settings_Hillshade", "Stínování terénu (hillshade)");
+            var stopMapLabelsToggle = panel.FindName("StopMapLabelsToggle") as ToggleSwitch;
+            if (stopMapLabelsToggle != null)
+                stopMapLabelsToggle.Header = Loc.S("Settings_StopMapLabels", "Popisky ulic na mapě stanoviště");
+            var gpsSmoothingToggle = panel.FindName("GpsSmoothingToggle") as ToggleSwitch;
+            if (gpsSmoothingToggle != null)
+                gpsSmoothingToggle.Header = Loc.S("Settings_GpsSmoothing", "Vyhlazování polohy GPS");
+            Loc.ApplyText(panel.FindName("GpsSmoothingHintText") as TextBlock, "Settings_GpsSmoothingHint");
+
+            Loc.ApplyContent(panel.FindName("Terrain3DButton") as ContentControl, "Settings_Terrain3D");
+            Loc.ApplyText(panel.FindName("ProxyHeading") as TextBlock, "Settings_ProxyHeading");
+            Loc.ApplyText(panel.FindName("ProxyHintText") as TextBlock, "Settings_ProxyHint");
+        }
+
+        /// <summary>Shared by both caches' stat lines, which differ only in which cache they
+        /// counted. Singular gets its own key because Czech and English disagree about it in
+        /// different places ("1 dlaždice uložena" changes the noun AND the participle; "1 tile
+        /// stored" changes only the noun) - a single format string with a swapped-in noun cannot
+        /// express both. The MB number stays InvariantCulture: it is formatted next to an
+        /// InvariantCulture-formatted count and this app never switches the numeric paths.</summary>
+        private static string FormatCacheStats(int count, long bytes)
+        {
+            if (count == 0) return Loc.S("Settings_CacheEmpty", "Mezipaměť je prázdná.");
+
+            string format = count == 1
+                ? Loc.S("Settings_CacheStatsOne", "{0} dlaždice uložena ({1} MB).")
+                : Loc.S("Settings_CacheStatsMany", "{0} dlaždic uloženo ({1} MB).");
+            double mb = bytes / (1024.0 * 1024.0);
+            return string.Format(CultureInfo.InvariantCulture, format, count, mb.ToString("F1", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>Saved on EVERY keystroke, deliberately - the first version saved on LostFocus
+        /// only, and the value was silently lost whenever the user typed the URL and then left
+        /// via the back button or by the app suspending, neither of which reliably produces a
+        /// LostFocus on this platform. The symptom was maddening: the setting looked entered, but
+        /// after a restart the box was empty and every fetch still went direct. A settings string
+        /// is a few bytes into LocalSettings, so per-keystroke writes cost nothing worth
+        /// optimizing against losing the value.
+        ///
+        /// Takes effect on the next fetch - ProxySettings keeps the value cached in memory and
+        /// updates that cache on Save, so nothing needs restarting.</summary>
+        private void ProxyUrlBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            ProxySettings.Save(((TextBox)sender).Text);
+        }
+
+        private TextBlock _crashLogText;
+
+        private void RefreshCrashLog()
+        {
+            if (_crashLogText == null) return;
+            string log = MapyCzWpClientRT.Platform.CrashLog.ReadAll();
+            _crashLogText.Text = log.Length == 0 ? "(žádné chyby)" : (log.Length > 3000 ? log.Substring(0, 3000) + "\n…" : log);
+        }
+
+        private void ClearCrashLogButton_Click(object sender, RoutedEventArgs e)
+        {
+            MapyCzWpClientRT.Platform.CrashLog.Clear();
+            RefreshCrashLog();
+        }
+
+        private void CacheSizeOption_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            int m;
+            if (int.TryParse((string)((RadioButton)sender).Tag, NumberStyles.Integer, CultureInfo.InvariantCulture, out m))
+                CacheSizeSettings.Save(m);
+        }
+
+        private async void TileScaleOption_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+
+            double scale;
+            if (!double.TryParse((string)((RadioButton)sender).Tag, NumberStyles.Float, CultureInfo.InvariantCulture, out scale))
+                return;
+
+            double previous = TileScaleSettings.Load();
+            TileScaleSettings.Save(scale);
+            if (Math.Abs(previous - scale) < 0.01) return;
+
+            // Every cached tile file was rasterized at the OLD scale. DiskTileCache keys include
+            // the scale, so those files can never be wrongly served at the new one - this is
+            // housekeeping (they'd otherwise sit as dead weight until LRU eviction pushed them
+            // out), which is why it lives here, on the actual user-driven scale change, rather
+            // than in RendererModule where a startup false-positive used to wipe the cache on
+            // every launch. See that class's scaleChanged branch for the full story.
+            await Task.Run(() => DiskTileCache.ClearAll());
+            await RefreshRenderedCacheStatsAsync();
+        }
+
+        /// <summary>DiskTileCache.GetStats/SourceTileDiskCache.GetStats both block on WinRT I/O
+        /// (see either method's doc comment) - run off the UI thread and marshal only the
+        /// resulting text back. Each cache gets its own stat line/Clear button (2026-09-10,
+        /// explicit request) rather than one folded-together total, so either can be wiped
+        /// independently of the other.</summary>
+        private async Task RefreshRenderedCacheStatsAsync()
+        {
+            if (_renderedCacheStatsText == null) return;
+            int count = 0;
+            long bytes = 0;
+            await Task.Run(() => DiskTileCache.GetStats(out count, out bytes));
+            _renderedCacheStatsText.Text = FormatCacheStats(count, bytes);
+        }
+
+        private async Task RefreshSourceCacheStatsAsync()
+        {
+            if (_sourceCacheStatsText == null) return;
+            int count = 0;
+            long bytes = 0;
+            await Task.Run(() => SourceTileDiskCache.GetStats(out count, out bytes));
+            _sourceCacheStatsText.Text = FormatCacheStats(count, bytes);
+        }
+
+        private async void ClearRenderedCacheButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            button.IsEnabled = false;
+            if (_renderedCacheStatsText != null) _renderedCacheStatsText.Text = Loc.S("Settings_Clearing", "Mažu…");
+            await Task.Run(() => DiskTileCache.ClearAll());
+            button.IsEnabled = true;
+            await RefreshRenderedCacheStatsAsync();
+        }
+
+        private async void ClearSourceCacheButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            button.IsEnabled = false;
+            if (_sourceCacheStatsText != null) _sourceCacheStatsText.Text = Loc.S("Settings_Clearing", "Mažu…");
+            await Task.Run(() => SourceTileDiskCache.ClearAll());
+            button.IsEnabled = true;
+            await RefreshSourceCacheStatsAsync();
+        }
+
+        private void HillshadeToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            HillshadeSettings.Save(((ToggleSwitch)sender).IsOn);
+        }
+
+        private void StopMapLabelsToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            StopMapSettings.Save(((ToggleSwitch)sender).IsOn);
+        }
+
+        private void Terrain3DButton_Click(object sender, RoutedEventArgs e)
+        {
+            // Posted rather than navigated inline: a synchronous Frame.Navigate from an input
+            // handler crashes natively on this platform - see wp81-navigate-from-input-handler.
+            var ignored = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
+            {
+                Frame?.Navigate(typeof(Terrain3DPage));
+            });
+        }
+
+        private void GpsSmoothingToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            GpsSmoothingSettings.Save(((ToggleSwitch)sender).IsOn);
+        }
+    }
+}

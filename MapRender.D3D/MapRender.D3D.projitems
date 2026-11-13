@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>c1e8a4b2-3f7d-4a5e-9c6b-2d8f1a0e5b3c</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>MapRender.D3D</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shaders\HillshadeShaderSource.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HillshadeConstants.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HillshadeRenderer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PixelConversion.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tiles\D2DGeometryFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tiles\D2DResourceCache.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tiles\D2DDeviceHost.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tiles\D2DTileSink.cs" />
+  </ItemGroup>
+</Project>

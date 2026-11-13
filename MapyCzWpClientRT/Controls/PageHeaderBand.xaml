@@ -1,0 +1,71 @@
+<UserControl
+    x:Class="MapyCzWpClientRT.Controls.PageHeaderBand"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" SizeChanged="PageHeaderBand_SizeChanged">
+
+    <!--
+    Shared header band for every non-map page - backdrop.png behind an overlaid title, then a
+    solid green accent line directly under it. Same asset on every page (per explicit user
+    request - the old app did this too, some pages just used a red line instead of green, see
+    AccentBrush). Portrait shows the whole image at its own native aspect (no crop); landscape
+    shows the SAME image scaled to width but cropped to a shorter/wider band, so only its top
+    portion is visible - see PageHeaderBand.xaml.cs for the actual math, this XAML just holds
+    the pieces it resizes/clips at runtime (Width/Height/Clip below are placeholders, always
+    overwritten by SizeChanged before first paint).
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- backdrop.png is a white/light pattern, not a photo - Background matches it (was a
+             dark placeholder color, mismatched) and the title is dark for contrast, not the
+             light-on-photo styling the reference screenshots' actual photo backdrops used. -->
+        <Grid x:Name="BackdropClipHost" Grid.Row="0" Background="White">
+            <Image x:Name="BackdropImage" Source="ms-appx:///Assets/backdrop.png"
+                   Stretch="Fill" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            <!--
+            Caption + Title, stacked and bottom-anchored together - Caption is the OPTIONAL small
+            all-caps line ("BAŤŮŽEK") that sits directly above the big Title ("oblíbené") on
+            BackpackPage (Baťůžek plan, 2026-09-13); every other page leaves Caption unset, which
+            keeps CaptionText Collapsed and this StackPanel behaves exactly as the old bare
+            Viewbox did. Both bottom-anchored TOGETHER (not Title alone) so adding a caption
+            pushes the title up rather than growing the band downward past AccentLine.
+            -->
+            <StackPanel VerticalAlignment="Bottom" Margin="16,0,16,12">
+                <!-- FontWeight/Margin per the user's own on-device correction (2026-09-13): fully
+                     Bold (was SemiBold) and nudged down ~12px from its first position. -->
+                <TextBlock x:Name="CaptionText" FontSize="18" FontWeight="Bold" Foreground="Gray"
+                           TextWrapping="NoWrap" Visibility="Collapsed" Margin="6,36,0,2"/>
+                <!--
+                Shrink-to-fit instead of wrap - a long title (a real POI name easily runs past what
+                fits at FontSize 48 on one line) used to wrap to 2+ lines, but this Grid's own
+                height doesn't grow with it (BackdropClipHost.Height is fixed by
+                PageHeaderBand_SizeChanged, independent of TitleText's content), so a wrapped title
+                just got its extra line(s) silently clipped off the bottom instead of ever becoming
+                readable. Viewbox with StretchDirection="DownOnly" scales the (now single-line,
+                TextWrapping="NoWrap") text down to fit this fixed-height box instead - a short
+                title still renders at the full FontSize=48 (DownOnly never scales UP), only a long
+                one shrinks.
+
+                HorizontalAlignment="Left" (NOT "Stretch") - a Viewbox always centers its child
+                within its OWN bounds; with Stretch, those bounds were the full available row width,
+                so a short title that didn't need to shrink still ended up horizontally centered
+                instead of flush against the left margin every other page's title (SettingsPage,
+                etc.) has.
+                -->
+                <Viewbox x:Name="TitleViewbox" Stretch="Uniform" StretchDirection="DownOnly"
+                         HorizontalAlignment="Left" Height="60">
+                    <TextBlock x:Name="TitleText" FontSize="48" Foreground="#FF202020" TextWrapping="NoWrap"/>
+                </Viewbox>
+            </StackPanel>
+        </Grid>
+
+        <Rectangle x:Name="AccentLine" Grid.Row="1" Height="8" Fill="#FF4DA621"/>
+    </Grid>
+</UserControl>

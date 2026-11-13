@@ -1,0 +1,452 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{94F9EFA0-E70B-4B39-888D-10B66ABCD126}</ProjectGuid>
+    <OutputType>AppContainerExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>MapyCzWpClientRT</RootNamespace>
+    <AssemblyName>MapyCzWpClientRT</AssemblyName>
+    <!-- en-GB looks backwards for a Czech-primary app, and is deliberate. This value only tells
+         MRM which language is the package's DEFAULT RESOURCE CANDIDATE - it does NOT decide what
+         the user sees here, because Platform/Loc.cs makes that decision itself from
+         GlobalizationPreferences (the raw system preference list) and never consults MRM at all
+         unless the answer is already English.
+
+         It has to be "en" because en is the only language with a resw: MRM requires every named
+         resource to have a default-language candidate, and with cs-CZ declared here (the first
+         attempt) MakePRI warned "No default or neutral resource given for ..." on every single
+         key - which on device was a XamlParseException the moment a page carrying an x:Uid was
+         parsed. Setting the default to the language that actually HAS the resources makes the
+         package well-formed; Loc.cs keeps Czech correct independently.
+         See br4-research/PHONE-LOCALIZATION-PLAN.md. -->
+    <DefaultLanguage>en</DefaultLanguage>
+    <TargetPlatformVersion>8.1</TargetPlatformVersion>
+    <!-- Same override as HikeMapy.csproj / MapyCzWpClient.csproj - MapRender.Shared uses
+         C#7+ syntax (out-var etc.) that needs a newer csc.exe than the WP8.1 SDK ships.
+         Guarded by Exists() so a machine without this exact VS install falls back to the
+         SDK's own compiler (and hits the real error, not a silent miscompile). -->
+    <CscToolPath Condition="Exists('C:\Program Files\Microsoft Visual Studio\18\Insiders\MSBuild\Current\Bin\Roslyn')">C:\Program Files\Microsoft Visual Studio\18\Insiders\MSBuild\Current\Bin\Roslyn</CscToolPath>
+    <CscToolExe Condition="'$(CscToolPath)' != ''">csc.exe</CscToolExe>
+    <LangVersion Condition="'$(CscToolPath)' != ''">latest</LangVersion>
+    <MinimumVisualStudioVersion>12</MinimumVisualStudioVersion>
+    <!-- The .appx itself builds fine; only the .appxsym (Store-submission symbol package) step
+         fails, because SharpDX's bundled .pdb files use a format STRIPPRIVATESYMBOLS chokes on
+         (EC_FORMAT). This is a local sideload/debug spike, never going to Store submission, so
+         the symbol package isn't needed - skip it rather than fight SharpDX's old PDBs. -->
+    <AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{76F1466A-8B6D-4E39-A767-685A06062A39};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
+    <AppxBundlePlatforms>neutral</AppxBundlePlatforms>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|ARM'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ARM\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>ARM</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|ARM'">
+    <OutputPath>bin\ARM\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>ARM</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Phase P S6/S7 spike, take 2. The uap10.0 build (tried first, see PHONE-SPIKE-RESULTS.md)
+         COMPILES against wpa81 but throws FileLoadException at runtime - it targets UWP/Win10
+         contracts (System.Runtime 4.0.20.0) that WP8.1 doesn't have. Switched to net45 instead:
+         net45 references only the classic mscorlib/System/System.Core identities (v4.0.0.0),
+         which WP8.1's reference assemblies genuinely provide at the SAME version (verified via
+         ReflectionOnlyLoadFrom + GetAssemblyName - not a guess). This is also the asset NuGet's
+         own compatibility grid marks as the match for wpa81 (shown "compatible" there because
+         no wpa81-specific or uap10.0 asset was being offered as the fallback - net45 is). Classic
+         packages.config + HintPath (matches MapRender.TestApp's desktop reference style, NOT
+         PackageReference). -->
+    <Reference Include="SharpDX, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpDX.4.2.0\lib\net45\SharpDX.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SharpDX.Mathematics, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpDX.Mathematics.4.2.0\lib\net45\SharpDX.Mathematics.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SharpDX.Direct3D11, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpDX.Direct3D11.4.2.0\lib\net45\SharpDX.Direct3D11.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SharpDX.DXGI, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpDX.DXGI.4.2.0\lib\net45\SharpDX.DXGI.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SharpDX.D3DCompiler, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpDX.D3DCompiler.4.2.0\lib\net45\SharpDX.D3DCompiler.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <!-- SharpDX.Direct2D1 (carries the SharpDX.DirectWrite namespace) - added for the S9 glyph-
+         rasterization spike, PHONE-TEXT-RASTER-PLAN.md Stage 0. Same net45-not-uap10.0 reasoning
+         as the other five SharpDX references above: net45 sticks to classic mscorlib/System
+         identities WP8.1 actually has, verified via ReflectionOnlyLoadFrom before wiring this in
+         (see phone-text-raster-progress memory / PHONE-TEXT-RASTER-PLAN.md for the check details) -
+         but that was static analysis only, this reference is what makes it a real runtime test. -->
+    <Reference Include="SharpDX.Direct2D1, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b4dcf0f35e5521f1, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpDX.Direct2D1.4.2.0\lib\net45\SharpDX.Direct2D1.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="IBackPressOverride.cs" />
+    <Compile Include="DirectXSpike.cs" />
+    <Compile Include="D2DTileSpike.cs" />
+    <Compile Include="DirectWriteSpike.cs" />
+    <Compile Include="CubeDemo.cs" />
+    <Compile Include="MainPage.xaml.cs">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="SpikePageRT.xaml.cs">
+      <DependentUpon>SpikePageRT.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Core\IMapModule.cs" />
+    <Compile Include="Core\IMapTapTarget.cs" />
+    <Compile Include="Core\ServiceRegistry.cs" />
+    <Compile Include="Core\ModuleHost.cs" />
+    <Compile Include="Core\ModuleContext.cs" />
+    <Compile Include="Core\ModuleBus.cs" />
+    <Compile Include="Core\Messages.cs" />
+    <Compile Include="Core\ProxySettings.cs" />
+    <Compile Include="Core\TileScaleSettings.cs" />
+    <Compile Include="Core\CacheSizeSettings.cs" />
+    <Compile Include="Platform\CrashLog.cs" />
+    <Compile Include="Terrain3D\TerrainQuadtree.cs" />
+    <Compile Include="Terrain3D\MapTileStreamer.cs" />
+    <Compile Include="Terrain3D\PoiStreamer.cs" />
+    <Compile Include="Terrain3D\GlyphAtlas3D.cs" />
+    <Compile Include="Terrain3D\LabelSystem.cs" />
+    <Compile Include="Terrain3D\LabelSystemLines.cs" />
+    <Compile Include="Terrain3D\TerrainMemoryBudget.cs" />
+    <Compile Include="Core\MapStyleSettings.cs" />
+    <Compile Include="Core\ViewStateSettings.cs" />
+    <Compile Include="Core\HillshadeSettings.cs" />
+    <Compile Include="Core\StopMapSettings.cs" />
+    <Compile Include="Core\GpsSmoothingSettings.cs" />
+    <Compile Include="Core\BackpackStore.cs" />
+    <Compile Include="Modules\Labels\LabelModule.cs" />
+    <Compile Include="Modules\Labels\LabelSurface.cs" />
+    <Compile Include="Modules\Compass\CompassModule.cs" />
+    <Compile Include="Modules\Gps\GpsButtonModule.cs" />
+    <Compile Include="Modules\Gps\GpsMarkerModule.cs" />
+    <Compile Include="Modules\Gps\GpsSmoothingModule.cs" />
+    <Compile Include="Modules\Spinner\SpinnerModule.cs" />
+    <Compile Include="Platform\PhoneServices.cs" />
+    <Compile Include="Platform\DirectWriteGlyphRasterizer.cs" />
+    <Compile Include="Platform\PerfFlusher.cs" />
+    <Compile Include="Platform\RTImageDecoder.cs" />
+    <Compile Include="Platform\RTTileStore.cs" />
+    <Compile Include="Platform\MapyHttpClient.cs" />
+    <Compile Include="Platform\LastKnownGps.cs" />
+    <Compile Include="Platform\PendingRoutePlan.cs" />
+    <Compile Include="Platform\Loc.cs" />
+    <Compile Include="Map\MapProjection.cs" />
+    <Compile Include="Map\MapViewTransform.cs" />
+    <Compile Include="Map\MapView.xaml.cs">
+      <DependentUpon>MapView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Renderer\RendererModule.cs" />
+    <Compile Include="Modules\Renderer\DiskTileCache.cs" />
+    <Compile Include="Modules\Renderer\SourceTileDiskCache.cs" />
+    <Compile Include="Modules\Renderer\CacheSizeLedger.cs" />
+    <Compile Include="Modules\Renderer\NullTileDrawSink.cs" />
+    <Compile Include="Modules\Renderer\HillshadeGpuHost.cs" />
+    <Compile Include="Modules\Renderer\ElevationTileCache.cs" />
+    <Compile Include="Modules\Renderer\HillshadeBaker.cs" />
+    <Compile Include="Modules\Hillshade\HillshadeModule.cs" />
+    <Compile Include="Modules\Poi\PoiGridCache.cs" />
+    <Compile Include="Modules\Poi\PoiIconCache.cs" />
+    <Compile Include="Modules\Poi\PoiModule.cs" />
+    <Compile Include="Modules\Poi\PoiPhotosClient.cs" />
+    <Compile Include="Modules\Poi\PoiReviewsClient.cs" />
+    <Compile Include="Modules\Poi\StopSignsModule.cs" />
+    <Compile Include="Modules\Poi\StopSignsClient.cs" />
+    <Compile Include="Modules\Search\SearchClient.cs" />
+    <Compile Include="Modules\Search\SearchPinsModule.cs" />
+    <Compile Include="Modules\Search\SearchPhotoClient.cs" />
+    <Compile Include="Modules\Search\SuggestClient.cs" />
+    <Compile Include="Modules\Route\RoutePlannerClient.cs" />
+    <Compile Include="Modules\Route\RouteModule.cs" />
+    <Compile Include="Pages\MapPage.xaml.cs">
+      <DependentUpon>MapPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\PageHeaderBand.xaml.cs">
+      <DependentUpon>PageHeaderBand.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SearchPanel.xaml.cs">
+      <DependentUpon>SearchPanel.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\MapLayersControl.xaml.cs">
+      <DependentUpon>MapLayersControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\NavigationPanel.xaml.cs">
+      <DependentUpon>NavigationPanel.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\SettingsPage.xaml.cs">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Terrain3D\HeightField.cs" />
+    <Compile Include="Terrain3D\TerrainMesh.cs" />
+    <Compile Include="Terrain3D\TerrainScene.cs" />
+    <Compile Include="Terrain3D\TerrainCameraState.cs" />
+    <Compile Include="Terrain3D\TerrainRenderer.cs" />
+    <Compile Include="Terrain3D\Terrain3DHost.cs" />
+    <Compile Include="Terrain3D\TerrainPicking.cs" />
+    <Compile Include="Terrain3D\Terrain3DLog.cs" />
+    <Compile Include="Terrain3D\PeakFinder.cs" />
+    <Compile Include="Terrain3D\LabelTextureFactory.cs" />
+    <Compile Include="Terrain3D\TerrainDrape.cs" />
+    <Compile Include="Terrain3D\TerrainRings.cs" />
+    <Compile Include="Pages\Terrain3DPage.xaml.cs">
+      <DependentUpon>Terrain3DPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\BackpackPage.xaml.cs">
+      <DependentUpon>BackpackPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PlaceNavigationArgs.cs" />
+    <Compile Include="Pages\PlacePage.xaml.cs">
+      <DependentUpon>PlacePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PlaceGalleryPage.xaml.cs">
+      <DependentUpon>PlaceGalleryPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\ConnectionNavigationArgs.cs" />
+    <Compile Include="Pages\ConnectionPage.xaml.cs">
+      <DependentUpon>ConnectionPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\StopMapNavigationArgs.cs" />
+    <Compile Include="Pages\StopMapPage.xaml.cs">
+      <DependentUpon>StopMapPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\RoutePlanNavigationArgs.cs" />
+    <Compile Include="Pages\RoutePlanPage.xaml.cs">
+      <DependentUpon>RoutePlanPage.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- PRIResource, not Content - .resw files are compiled into the package's resources.pri by
+         MakePRI rather than copied as loose files. The folder name IS the language qualifier, so
+         Strings\en\ is what makes these the English candidates - NEUTRAL "en", not "en-GB", so
+         that en-US/en-CA/en-AU/... match it exactly at the language level rather than relying on
+         MRM's region-fallback scoring. (The CONTENT is still British English; the qualifier only
+         says which devices it applies to. A future en-US-specific override would be a sibling
+         Strings\en-US\ folder, which layers on top of this one naturally.) Czech needs no resw at
+         all - see DefaultLanguage above and br4-research/PHONE-LOCALIZATION-PLAN.md. -->
+    <PRIResource Include="Strings\en\Resources.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\icons\settings.png" />
+    <Content Include="Assets\icons\3d_icon.png" />
+    <Content Include="Assets\icons\3d_icon_off.png" />
+    <Content Include="Assets\icons\style_tourist.png" />
+    <Content Include="Assets\icons\style_winter.png" />
+    <Content Include="Assets\Logo.scale-240.png" />
+    <Content Include="Assets\SmallLogo.scale-240.png" />
+    <Content Include="Assets\SplashScreen.scale-240.png" />
+    <Content Include="Assets\Square71x71Logo.scale-240.png" />
+    <Content Include="Assets\StoreLogo.scale-240.png" />
+    <Content Include="Assets\WideLogo.scale-240.png" />
+    <Content Include="Assets\backdrop.png" />
+    <Content Include="Assets\gpsglyph\GpsPoint.png" />
+    <Content Include="Assets\gpsglyph\GpsPointGray.png" />
+    <Content Include="Assets\gpsglyph\GpsPointNoCompass.png" />
+    <Content Include="Assets\gpsglyph\GpsPointGrayNoCompass.png" />
+    <Content Include="Assets\Baloons\BalloonRedNormal.png" />
+    <Content Include="Assets\Baloons\BalloonRedNormalSelected.png" />
+    <Content Include="Assets\Baloons\BalloonRedMicro.png" />
+    <Content Include="Assets\Baloons\NavigationStart.png" />
+    <Content Include="Assets\Baloons\NavigationEnd.png" />
+    <Content Include="Assets\icons\BackPack.png" />
+    <Content Include="Assets\icons\BackpackAdd.png" />
+    <Content Include="Assets\icons\BackpackRemove.png" />
+    <Content Include="Assets\Fonts\LiberationSansNarrowBold.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Fonts\TinosBoldItalic.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Fonts\InterRegular.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Fonts\InterBold.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Fonts\InterItalic.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Fonts\InterBoldItalic.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Stage 1 sample data - see Platform\RTTileStore.cs's doc comment. A hand-picked ~11 MB
+         slice of the real corpus (67 .br4 data tiles, the real map_tourist.xml style, its
+         sprite/background PNGs), not the full ~180 MB "hajveslezsku" set. -->
+    <Content Include="Assets\MapData\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Page Include="MainPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SpikePageRT.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Map\MapView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\MapPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\PageHeaderBand.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\SearchPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\MapLayersControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\NavigationPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\Terrain3DPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\BackpackPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PlacePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PlaceGalleryPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\ConnectionPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\StopMapPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\RoutePlanPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '12.0' ">
+    <VisualStudioVersion>12.0</VisualStudioVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(TargetPlatformIdentifier)' == '' ">
+    <TargetPlatformIdentifier>WindowsPhoneApp</TargetPlatformIdentifier>
+  </PropertyGroup>
+  <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
+  <!-- The SharpDX uap10.0 packages each ship a sibling .pri (Package Resource Index) next to
+       their .dll. MSBuild's reference resolution auto-copies that .pri alongside the DLL (the
+       standard convention for WinRT component assemblies with resources), but SharpDX's are
+       empty/placeholder and MakePri's merge step rejects them outright:
+       "error 0xdef00101: MakePRI: PRI file is invalid." None of these libraries have real
+       resources to index, so just drop them before the packaging stage sees them. -->
+  <Target Name="RemoveSharpDXPriFiles" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.pri'" />
+    </ItemGroup>
+  </Target>
+  <Import Project="..\MapRender.Shared\MapRender.Shared.projitems" Label="Shared" Condition="Exists('..\MapRender.Shared\MapRender.Shared.projitems')" />
+  <Import Project="..\MapRender.D3D\MapRender.D3D.projitems" Label="Shared" Condition="Exists('..\MapRender.D3D\MapRender.D3D.projitems')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

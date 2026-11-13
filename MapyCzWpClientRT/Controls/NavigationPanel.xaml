@@ -1,0 +1,100 @@
+<UserControl
+    x:Class="MapyCzWpClientRT.Controls.NavigationPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <!--
+    PHONE-ROUTE-UI-PLAN.md screen 3b - the bottom overlay shown while a route is active. Step 5
+    gave it static totals (time/distance/arrival) plus Ukoncit; step 6 added live numbers off a
+    real GPS fix (RouteProgressChanged) - time/distance now count down once fixes arrive, falling
+    back to the static plan totals set by RoutePlanChanged until the first fix does. No maneuver
+    row, no PT itinerary detail yet - the richer walking maneuver row (step 9) and MHD itinerary
+    variant (step 7) both layer on top of this same Border later rather than replacing it.
+
+    Same bottom-anchored Border/no-background-passthrough shape as SearchPanel's own
+    DrawerPanel/CardPanel (see that control's own XAML comment) - hosted as MapView's LAST child
+    so it draws over the map, after SearchPanel so an active route's panel sits on top if both
+    somehow show at once (in practice they don't - navigating away from RoutePlanPage always
+    leaves the search drawer closed).
+    -->
+    <Border x:Name="NavRoot" Visibility="Collapsed" VerticalAlignment="Bottom" Background="#EE000000"
+            Tapped="NavRoot_Tapped" SizeChanged="NavRoot_SizeChanged">
+        <StackPanel>
+            <!-- Off-route warning - collapsed unless RouteProgressChanged.OffRoute is true.
+                 A colour change alone on the time/distance text wouldn't be legible/accessible
+                 enough on its own, so this is a separate line rather than just a Foreground swap. -->
+            <TextBlock x:Name="OffRouteText" Text="mimo trasu"
+                       FontSize="13" Foreground="#FFFF6B4A"
+                       Margin="16,8,16,0" Visibility="Collapsed"/>
+
+            <!-- PHONE-ROUTE-UI-PLAN.md step 7 - the MHD itinerary preview (current leg + "pak
+                 ..." next leg), shown only for a transit plan with a resolvable current item -
+                 see BuildTransitDetail. Collapsed for every other mode, and for MHD itself until
+                 there is something to show. Built entirely in code-behind, same convention
+                 RoutePlanPage's own itinerary rows already use. -->
+            <StackPanel x:Name="TransitDetailPanel" Visibility="Collapsed" Margin="16,10,16,0"/>
+
+            <!-- Full-itinerary expand handle - real user request: "the ability to view individual
+                 steps/legs". Same drag-handle-style convention as SearchPanel's own
+                 DrawerToggleHandle (short bar), plus a label since - unlike a results drawer -
+                 what tapping this DOES isn't otherwise obvious. Transit-only (Visibility set in
+                 code-behind alongside TransitDetailPanel - a non-PT plan has no itinerary to
+                 expand). -->
+            <Grid x:Name="ItineraryToggleHandle" Visibility="Collapsed" Height="26" Background="Transparent"
+                  Tapped="ItineraryToggleHandle_Tapped" Margin="16,4,16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ItineraryToggleText" Grid.Column="1" Text="Zastávky a přestupy ▾"
+                           FontSize="12" Foreground="#AAFFFFFF" HorizontalAlignment="Center"/>
+            </Grid>
+
+            <!-- The expanded itinerary itself - every leg (ItineraryListPanel, built in code-behind
+                 by BuildItineraryList), each ride leg further expandable into its own per-stop
+                 times (ExpandLegStops) - real user request: "9:59 Haj ve Slezsku, 10:03
+                 Jilesovice, ...". Collapsed by default; MaxHeight (not a fixed Height) so a short
+                 itinerary doesn't leave dead space and a long one scrolls instead of pushing the
+                 always-visible totals row off-screen. -->
+            <ScrollViewer x:Name="ItineraryScrollViewer" Visibility="Collapsed" MaxHeight="280"
+                          VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                <StackPanel x:Name="ItineraryListPanel" Margin="16,0,16,0"/>
+            </ScrollViewer>
+
+            <Grid Margin="16,12,16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="NavTimeText" Grid.Column="0" FontSize="22" FontWeight="SemiBold"
+                           Foreground="White" VerticalAlignment="Center"/>
+                <TextBlock x:Name="NavDistanceText" Grid.Column="1" FontSize="22" FontWeight="SemiBold"
+                           Foreground="White" VerticalAlignment="Center" Margin="16,0,0,0"/>
+
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,12,0">
+                    <TextBlock x:Name="NavArrivalLabelText" FontSize="13" Foreground="#AAFFFFFF" HorizontalAlignment="Right"/>
+                    <TextBlock x:Name="NavArrivalTimeText" FontSize="16" Foreground="White" HorizontalAlignment="Right"/>
+                </StackPanel>
+
+                <!-- Colours set explicitly, exactly like SearchPanel's own CardBackButton: an
+                     unstyled Button inherits the app's THEME foreground, which is black, and this
+                     panel's backdrop is #EE000000 - so the button was very nearly invisible on
+                     device (reported 2026-09-12). Same trap SettingsPage already documents on
+                     every one of its controls. -->
+                <Button x:Name="NavEndButton" Grid.Column="3" Content="Ukončit"
+                        VerticalAlignment="Center"
+                        Foreground="White" Background="#33FFFFFF"
+                        BorderThickness="1" BorderBrush="#66FFFFFF"
+                        Click="NavEndButton_Click"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

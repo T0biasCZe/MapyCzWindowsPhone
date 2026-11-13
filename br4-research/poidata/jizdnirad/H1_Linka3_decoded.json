@@ -1,0 +1,2011 @@
+magic: ca 11 02 01
+resp tag: 0x70
+{
+  "sheet": {
+    "agencies": [
+      {
+        "name": "DPO",
+        "url": "http://www.dpo.cz"
+      }
+    ],
+    "direction": -1,
+    "intervals": [
+      {
+        "exceptionList": [
+          {
+            "letter": "a",
+            "text": "Jede v pondělí, úterý, středu, čtvrtek. Nejede od 7.9.2026 do 15.9.2026, 27.10.2026."
+          },
+          {
+            "letter": "b",
+            "text": "Jede v pondělí, úterý, středu, čtvrtek. Nejede od 16.9.2026 do 29.10.2026."
+          },
+          {
+            "letter": "c",
+            "text": "Nejede od 6.9.2026 do 13.9.2026, 27.9.2026."
+          },
+          {
+            "letter": "d",
+            "text": "Nejede od 20.9.2026 do 25.10.2026."
+          },
+          {
+            "letter": "♿",
+            "text": "Zastávka je bezbariérově přístupná"
+          },
+          {
+            "letter": "@",
+            "text": "Spoj s bezbariérově přístupným vozidlem"
+          },
+          {
+            "letter": "1-2",
+            "text": "Tarifní pásmo 1-2"
+          }
+        ],
+        "stopList": [
+          {
+            "id": 15201820,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "title": "Poruba vozovna"
+          },
+          {
+            "id": 15201818,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "title": "Telekomunikační škola"
+          },
+          {
+            "id": 15201816,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "title": "Třebovická"
+          },
+          {
+            "id": 15201814,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "title": "Třebovice, OC"
+          },
+          {
+            "id": 15201812,
+            "isStart": true,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "title": "Svinov mosty"
+          },
+          {
+            "id": 15201810,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 2,
+            "title": "Nová Ves vodárna"
+          },
+          {
+            "id": 32394850,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 4,
+            "title": "Hulváky"
+          },
+          {
+            "id": 15202725,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 5,
+            "title": "Prostorná"
+          },
+          {
+            "id": 15210020,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 6,
+            "title": "Daliborova"
+          },
+          {
+            "id": 15202652,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 8,
+            "title": "Mariánské náměstí"
+          },
+          {
+            "id": 15202650,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 9,
+            "title": "Vagonka"
+          },
+          {
+            "id": 32394874,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 10,
+            "title": "Pohraniční"
+          },
+          {
+            "id": 15273445,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 12,
+            "title": "Vítkovice, Mírové náměstí"
+          },
+          {
+            "id": 15202646,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 13,
+            "title": "Stará ocelárna"
+          },
+          {
+            "id": 15273478,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 15,
+            "title": "Ředitelství Vítkovic"
+          },
+          {
+            "id": 15202727,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 17,
+            "title": "Palkovského"
+          },
+          {
+            "id": 15202661,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 19,
+            "title": "Dolní"
+          },
+          {
+            "id": 32394984,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 20,
+            "title": "Tylova"
+          },
+          {
+            "id": 15202657,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 21,
+            "title": "Rodinná"
+          },
+          {
+            "id": 15202656,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 23,
+            "title": "ÚMOb Jih"
+          },
+          {
+            "id": 15202653,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2"
+            ],
+            "time_run": 25,
+            "title": "Náměstí Ostrava-Jih"
+          },
+          {
+            "id": 15202630,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 26,
+            "title": "Josefa Kotase"
+          },
+          {
+            "id": 15202628,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 27,
+            "title": "Antonína Poledníka"
+          },
+          {
+            "id": 15202626,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 28,
+            "title": "Václava Jiřikovského"
+          },
+          {
+            "id": 15202625,
+            "poiId": 6506,
+            "stopExc": [
+              "1-2",
+              "♿"
+            ],
+            "time_run": 30,
+            "title": "Dubina"
+          }
+        ],
+        "timeTables": [
+          {
+            "active": true,
+            "hours": [
+              {
+                "hour": 2
+              },
+              {
+                "hour": 3
+              },
+              {
+                "hour": 4,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 45
+                  }
+                ]
+              },
+              {
+                "hour": 5,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 5
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 25
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 45
+                  }
+                ]
+              },
+              {
+                "hour": 6,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 25
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 7,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 8,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  }
+                ]
+              },
+              {
+                "hour": 9
+              },
+              {
+                "hour": 10
+              },
+              {
+                "hour": 11
+              },
+              {
+                "hour": 12,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 13,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 14,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 15,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 16,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 17,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "b"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "a"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  }
+                ]
+              },
+              {
+                "hour": 18
+              },
+              {
+                "hour": 19
+              },
+              {
+                "hour": 20
+              },
+              {
+                "hour": 21
+              },
+              {
+                "hour": 22
+              },
+              {
+                "hour": 23
+              },
+              {
+                "hour": 0
+              },
+              {
+                "hour": 1
+              }
+            ],
+            "timeTableExc": [],
+            "title": "Pracovní dny"
+          },
+          {
+            "active": false,
+            "hours": [
+              {
+                "hour": 2
+              },
+              {
+                "hour": 3
+              },
+              {
+                "hour": 4,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 45
+                  }
+                ]
+              },
+              {
+                "hour": 5,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 5
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 25
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 45
+                  }
+                ]
+              },
+              {
+                "hour": 6,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 25
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 7,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 8,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  }
+                ]
+              },
+              {
+                "hour": 9
+              },
+              {
+                "hour": 10
+              },
+              {
+                "hour": 11
+              },
+              {
+                "hour": 12,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 13,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 14,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 15,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 16,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      }
+                    ],
+                    "departureMinute": 26
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      }
+                    ],
+                    "departureMinute": 40
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 46
+                  }
+                ]
+              },
+              {
+                "hour": 17,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "d"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 6
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "c"
+                      },
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  }
+                ]
+              },
+              {
+                "hour": 18
+              },
+              {
+                "hour": 19
+              },
+              {
+                "hour": 20
+              },
+              {
+                "hour": 21
+              },
+              {
+                "hour": 22
+              },
+              {
+                "hour": 23
+              },
+              {
+                "hour": 0
+              },
+              {
+                "hour": 1
+              }
+            ],
+            "timeTableExc": [],
+            "title": "Neděle"
+          },
+          {
+            "active": false,
+            "hours": [
+              {
+                "hour": 2
+              },
+              {
+                "hour": 3
+              },
+              {
+                "hour": 4,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 5,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 6,
+                "minutes": [
+                  {
+                    "departureExc": [],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 7,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 8,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  }
+                ]
+              },
+              {
+                "hour": 9
+              },
+              {
+                "hour": 10
+              },
+              {
+                "hour": 11
+              },
+              {
+                "hour": 12
+              },
+              {
+                "hour": 13,
+                "minutes": [
+                  {
+                    "departureExc": [],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 14,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 15,
+                "minutes": [
+                  {
+                    "departureExc": [],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 16,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 17,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  }
+                ]
+              },
+              {
+                "hour": 18
+              },
+              {
+                "hour": 19
+              },
+              {
+                "hour": 20
+              },
+              {
+                "hour": 21
+              },
+              {
+                "hour": 22
+              },
+              {
+                "hour": 23
+              },
+              {
+                "hour": 0
+              },
+              {
+                "hour": 1
+              }
+            ],
+            "timeTableExc": [],
+            "title": "28.9."
+          },
+          {
+            "active": false,
+            "hours": [
+              {
+                "hour": 2
+              },
+              {
+                "hour": 3
+              },
+              {
+                "hour": 4,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 5,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 6,
+                "minutes": [
+                  {
+                    "departureExc": [],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 7,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 8,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  }
+                ]
+              },
+              {
+                "hour": 9
+              },
+              {
+                "hour": 10
+              },
+              {
+                "hour": 11
+              },
+              {
+                "hour": 12
+              },
+              {
+                "hour": 13,
+                "minutes": [
+                  {
+                    "departureExc": [],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 14,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 15,
+                "minutes": [
+                  {
+                    "departureExc": [],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 16,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 20
+                  },
+                  {
+                    "departureExc": [],
+                    "departureMinute": 40
+                  }
+                ]
+              },
+              {
+                "hour": 17,
+                "minutes": [
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 0
+                  },
+                  {
+                    "departureExc": [
+                      {
+                        "letter": "@"
+                      }
+                    ],
+                    "departureMinute": 20
+                  }
+                ]
+              },
+              {
+                "hour": 18
+              },
+              {
+                "hour": 19
+              },
+              {
+                "hour": 20
+              },
+              {
+                "hour": 21
+              },
+              {
+                "hour": 22
+              },
+              {
+                "hour": 23
+              },
+              {
+                "hour": 0
+              },
+              {
+                "hour": 1
+              }
+            ],
+            "timeTableExc": [],
+            "title": "28.10."
+          }
+        ],
+        "validFromISO": "2026-09-04T00:00:00+02:00",
+        "validToISO": "2026-10-30T01:00:00+01:00"
+      }
+    ],
+    "origins": [],
+    "routeNight": false,
+    "routeTitle": "3",
+    "stopID": [
+      15201811
+    ],
+    "stopTitle": "Svinov mosty H1 ♿"
+  },
+  "status": 200,
+  "statusMessage": "Ok"
+}

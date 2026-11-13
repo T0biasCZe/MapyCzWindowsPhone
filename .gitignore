@@ -1,0 +1,35 @@
+# build output
+bin/
+obj/
+AppPackages/
+BundleArtifacts/
+.vs/
+*.user
+*.suo
+packages/
+
+# debug logs, captures and reverse-engineering material
+*.txt
+!br4-research/**/*.txt
+errors/
+request
+response
+poi1
+poi2
+poi1_response
+poi2_response
+poi.js_v=*
+userweb.*
+wasm decomp files/
+vectmap_mapycz_wasm_styles_*
+wasm_styles_*
+poi_multiset.xml
+screenshots/
+MapyCzWpClientRT/screenshots/
+MapyCzWpClientRT/perftests/
+hajveslezsku/
+3dvs2d/
+testbr4files/
+splash map.png
+*.log
+errors

@@ -1,0 +1,619 @@
+using System;
+using System.Collections.Generic;
+using Br4Decoder;
+using MapRender.Label;
+using MapRender.Perf;
+using MapRender.Platform;
+using MapRender.Raster;
+using MapRender.Style;
+
+namespace MapRender.Render
+{
+    /// <summary>
+    /// Phase 3a+3b of the renderer plan: polygon + line + circle + sprite (markers-with-
+    /// spacing, polygon patterns) features. Phase 6a collects (but never draws into the tile
+    /// bitmap) Point-geometry text labels via the `labels` out-param - see LabelCandidate's
+    /// doc comment for why text is never baked into tiles. Curved/line-following text and
+    /// shields are still not handled at all (Phase 6b+). Ties together the Br4 decoder,
+    /// StyleReader's MapStyle, and the Phase 2 raster core into one 256x256 tile.
+    /// </summary>
+    public static class TileRenderer
+    {
+        public const int OutputSize = 256;
+
+        /// <summary>Half the largest real stroke-width seen in map_tourist.xml (80px) plus
+        /// headroom for round-join/cap radius overshoot - see the plan's Phase 2 section.</summary>
+        public const float Margin = 48f;
+
+        private struct TileIndex
+        {
+            public long X, Y;
+        }
+
+        private sealed class DataTileContext
+        {
+            public TileTransform Transform;
+            public Dictionary<long, List<DecodedFeature>> FeaturesByTypeId;
+        }
+
+        /// <summary>Renders one display tile. Returns a 256*256 premultiplied-ARGB array,
+        /// ready for a platform bitmap blit (Phase 5) - never null; a zoom with no style
+        /// mapping, or a data tile that fails to fetch/decode, just falls back to background
+        /// colour rather than failing the whole tile. imageDecoder/tileStore's sprite fetch
+        /// are only touched for MarkersSymbolizer(with Spacing)/PolygonPatternSymbolizer
+        /// entries - a style/tile with none of those never needs them.</summary>
+        public static int[] Render(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY, float scale = 1f)
+        {
+            bool hasData;
+            List<LabelCandidate> labels;
+            return Render(style, tileStore, imageDecoder, displayZ, displayX, displayY, out hasData, out labels, scale);
+        }
+
+        /// <summary>Same as the 6-arg overload, plus reports whether any real BR4 data tile
+        /// was actually found for this display tile via <paramref name="hasData"/> - false
+        /// means the returned buffer is pure background, not "sparse but real" content. A
+        /// platform host with its own tile cache/fallback logic (see MapRender.TestApp's
+        /// render-cache/ancestor-descendant fallback synthesis) needs this distinction: a
+        /// background-only result from a genuine data-coverage gap should NOT overwrite an
+        /// already-displayed fallback approximation borrowed from another zoom, the way a
+        /// real (if visually sparse) render should.</summary>
+        public static int[] Render(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY, out bool hasData, float scale = 1f)
+        {
+            List<LabelCandidate> labels;
+            return Render(style, tileStore, imageDecoder, displayZ, displayX, displayY, out hasData, out labels, scale);
+        }
+
+        /// <summary>Same as the 7-arg overload, plus collects every Point-geometry
+        /// TextSymbolizer match into <paramref name="labels"/> (Phase 6a's upright engine
+        /// input) - text is NOT baked into the returned pixel buffer at all, see
+        /// RENDERER-PLAN.md's Phase 6 section for why label placement has to be a
+        /// whole-viewport, screen-space concern rather than a per-tile one. Coordinates are in
+        /// this tile's own 0..OutputSize pixel space (Margin already subtracted), so a caller
+        /// that already knows this tile's on-screen top-left corner can place them directly.</summary>
+        public static int[] Render(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY, out bool hasData, out List<LabelCandidate> labels, float scale = 1f)
+        {
+            List<MarkerPlacement> markers;
+            return Render(style, tileStore, imageDecoder, displayZ, displayX, displayY, out hasData, out labels, out markers, scale);
+        }
+
+        /// <summary>Same as the 8-arg (hasData/labels) overload, plus lets the caller pick the
+        /// draw-sink backend - see the markers+sinkFactory overload's doc comment. Convenience
+        /// for callers (RendererModule) that don't consume markers today.</summary>
+        public static int[] Render(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY,
+            out bool hasData, out List<LabelCandidate> labels, Func<PixelBuffer, ITileDrawSink> sinkFactory, float scale = 1f)
+        {
+            List<MarkerPlacement> markers;
+            return Render(style, tileStore, imageDecoder, displayZ, displayX, displayY, out hasData, out labels, out markers, sinkFactory, scale);
+        }
+
+        /// <summary>Same as the 8-arg overload, plus reports every line-following sprite that
+        /// WAS baked into the returned buffer (route shields, one-way/flow arrows) via
+        /// <paramref name="markers"/>, so the caller's label pass can keep text from colliding
+        /// with it - the real renderer runs markers and text through one shared collision
+        /// scene, see MarkerPlacement's doc comment. Unlike labels these are already drawn;
+        /// they are reported for collision only.</summary>
+        public static int[] Render(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY,
+            out bool hasData, out List<LabelCandidate> labels, out List<MarkerPlacement> markers, float scale = 1f)
+        {
+            labels = new List<LabelCandidate>();
+            markers = new List<MarkerPlacement>();
+            return RenderCore(style, tileStore, imageDecoder, displayZ, displayX, displayY, out hasData, labels, markers, null, scale);
+        }
+
+        /// <summary>Same as the 9-arg overload, plus lets the caller pick which
+        /// <see cref="ITileDrawSink"/> backend paints this tile - PHONE-GPU-RENDERER-PLAN.md
+        /// Stage 2. <paramref name="sinkFactory"/> receives the already-cleared, margin-sized
+        /// <see cref="PixelBuffer"/> RenderCore always allocates (so raster-background/pattern/
+        /// marker draws, which still write straight into that buffer regardless of backend -
+        /// see ITileDrawSink's doc comment on the Buffer escape hatch - stay correct no matter
+        /// which sink wraps it) and must return a ready-to-use sink. Pass null to get today's
+        /// behaviour (a <see cref="PixelBufferSink"/> - CPU, unchanged).</summary>
+        public static int[] Render(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY,
+            out bool hasData, out List<LabelCandidate> labels, out List<MarkerPlacement> markers, Func<PixelBuffer, ITileDrawSink> sinkFactory, float scale = 1f)
+        {
+            labels = new List<LabelCandidate>();
+            markers = new List<MarkerPlacement>();
+            return RenderCore(style, tileStore, imageDecoder, displayZ, displayX, displayY, out hasData, labels, markers, sinkFactory, scale);
+        }
+
+        private static int[] RenderCore(MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY,
+            out bool hasData, List<LabelCandidate> labels, List<MarkerPlacement> markerPlacements, Func<PixelBuffer, ITileDrawSink> sinkFactory, float scale)
+        {
+            // PHONE-TILE-SCALE-PLAN.md: OutputSize/Margin stay the fixed REFERENCE constants
+            // (tile addressing - z/x/y, dataGrid mapping - never changes), but every actual
+            // pixel-buffer/geometry dimension below is scaled by this call's `scale`, so the
+            // SAME vector content re-rasterizes into a bigger buffer at a bigger effective
+            // resolution - see the plan's Design #1 for the enumerated list this mirrors.
+            int outputSize = (int)Math.Round(OutputSize * scale);
+            float margin = Margin * scale;
+
+            var sprites = new Dictionary<string, SpriteImage>(); // per-call cache - see the plan's Phase 5 note on real cross-call caching being a hosting concern, not this method's
+            int bufSize = outputSize + (int)(2 * margin);
+            var buffer = new PixelBuffer(bufSize, bufSize) { OriginX = (int)margin, OriginY = (int)margin };
+            buffer.Clear(style.BackgroundColor);
+            // Stage 1 of PHONE-GPU-RENDERER-PLAN.md: all Fill/Stroke calls below go through
+            // this seam instead of ScanlineRasterizer/Stroker directly. PixelBufferSink (CPU) is
+            // the default - see its doc comment - so passing sinkFactory:null is a behaviour
+            // no-op. Stage 2's D2DTileSink plugs in here via sinkFactory instead.
+            ITileDrawSink sink = sinkFactory != null ? sinkFactory(buffer) : new PixelBufferSink(buffer);
+
+            var mapping = style.GetMapping(displayZ);
+            if (mapping == null) { hasData = false; return sink.Finish(outputSize); }
+
+            int dataZ = mapping.DataGrid;
+            var coverSet = ComputeCoverSet(displayZ, displayX, displayY, dataZ, outputSize, margin);
+
+            var dataTiles = new List<DataTileContext>();
+            foreach (var idx in coverSet)
+            {
+                byte[] bytes;
+                using (PerfCounters.Time("Tile/Store", onUiThread: false))
+                    bytes = tileStore.GetBr4Bytes(dataZ, idx.X, idx.Y);
+                if (bytes == null) continue;
+
+                List<BarrelBlock> blocks;
+                using (PerfCounters.Time("Tile/Parse", onUiThread: false))
+                {
+                    try { blocks = Br4Tile.Load(bytes, dataZ); }
+                    catch { continue; } // whole-file decode failure - skip this data tile, not the whole render
+                }
+
+                var byType = new Dictionary<long, List<DecodedFeature>>();
+                foreach (var block in blocks)
+                {
+                    foreach (var f in block.Features)
+                    {
+                        if (!byType.TryGetValue(f.TypeId, out var list))
+                        {
+                            list = new List<DecodedFeature>();
+                            byType[f.TypeId] = list;
+                        }
+                        list.Add(f);
+                    }
+                }
+                if (byType.Count == 0) continue;
+
+                dataTiles.Add(new DataTileContext
+                {
+                    Transform = new TileTransform(displayZ, displayX, displayY, dataZ, idx.X, idx.Y, outputSize, margin),
+                    FeaturesByTypeId = byType,
+                });
+            }
+
+            // Paint order = mapping.Entries, literally, per BR4-FORMAT-SPEC.md section 11.3.
+            // Deliberately NOT gated behind dataTiles.Count>0 - very low zooms (e.g. z2) have a
+            // mapping made ENTIRELY of <rl> raster-background entries and zero <m> vector
+            // entries, so a real, intentional tile there has no vector data tiles at all.
+            bool rasterDrawn = false;
+            int entryIndex = 0;
+            foreach (var entry in mapping.Entries)
+            {
+                if (entry is RasterLayerDrawEntry rlEntry)
+                {
+                    using (PerfCounters.Time("Tile/Raster/Background", onUiThread: false))
+                        if (DrawRasterLayer(rlEntry, style, tileStore, imageDecoder, displayZ, displayX, displayY, buffer, outputSize))
+                            rasterDrawn = true;
+                    entryIndex++;
+                    continue;
+                }
+                if (!(entry is SymbolizerDrawEntry symEntry)) { entryIndex++; continue; }
+                long typeId = symEntry.TypeId;
+                string bucket = SymbolizerBucket(symEntry.Symbolizer);
+                using (PerfCounters.Time(bucket, onUiThread: false))
+                {
+                    foreach (var dt in dataTiles)
+                    {
+                        if (!dt.FeaturesByTypeId.TryGetValue(typeId, out var feats)) continue;
+                        DrawFeatures(feats, symEntry.Symbolizer, dt.Transform, sink, tileStore, imageDecoder, sprites, labels, markerPlacements, entryIndex, displayX, displayY, outputSize, margin, scale);
+                    }
+                }
+                entryIndex++;
+            }
+
+            // "Real content" now means either real vector features OR a real raster
+            // background image actually found and drawn - both are genuine tile content, not
+            // a placeholder, and neither should be discarded by a caller's ancestor/descendant
+            // fallback logic the way a pure-background-colour result should be.
+            hasData = dataTiles.Count > 0 || rasterDrawn;
+
+            using (PerfCounters.Time("Tile/Crop", onUiThread: false))
+                return sink.Finish(outputSize);
+        }
+
+        /// <summary>Every data tile at dataZ overlapping this display tile's pixel footprint
+        /// PLUS a margin on each side (so features clipped at a data-tile edge draw correctly
+        /// from both sides and seams close) - usually 1 tile, up to 4 near a data-tile
+        /// corner.</summary>
+        private static List<TileIndex> ComputeCoverSet(int displayZ, int displayX, int displayY, int dataZ, int outputSize, float margin)
+        {
+            double scaleDown = Math.Pow(2, dataZ - displayZ); // data-tile units per display-pixel-range endpoint; <=1 typically since dataZ<=displayZ
+            double xLo = (displayX + (-margin) / (double)outputSize) * scaleDown;
+            double xHi = (displayX + (outputSize + margin) / (double)outputSize) * scaleDown;
+            double yLo = (displayY + (-margin) / (double)outputSize) * scaleDown;
+            double yHi = (displayY + (outputSize + margin) / (double)outputSize) * scaleDown;
+
+            long xFrom = (long)Math.Floor(xLo), xTo = (long)Math.Floor(xHi);
+            long yFrom = (long)Math.Floor(yLo), yTo = (long)Math.Floor(yHi);
+
+            var result = new List<TileIndex>();
+            for (long tx = xFrom; tx <= xTo; tx++)
+                for (long ty = yFrom; ty <= yTo; ty++)
+                    result.Add(new TileIndex { X = tx, Y = ty });
+            return result;
+        }
+
+        /// <summary>Perf bucket name for one symbolizer entry - see the entry loop's
+        /// PerfCounters.Time wrap. One scope per ENTRY (not per feature) - mapping.Entries is
+        /// bounded (hundreds at most) so this granularity is cheap and still tells apart the
+        /// tile pipeline's real cost centres (fill/stroke/sprite/pattern/text) instead of
+        /// lumping the whole render into one opaque number.</summary>
+        private static string SymbolizerBucket(Symbolizer sym)
+        {
+            if (sym is TextSymbolizer) return "Tile/Labels";
+            if (sym is MarkersSymbolizer) return "Tile/Raster/Sprite";
+            if (sym is PolygonPatternSymbolizer) return "Tile/Raster/Pattern";
+            if (sym is LineSymbolizer) return "Tile/Raster/Stroke";
+            if (sym is CircleSymbolizer) return "Tile/Raster/Circle";
+            if (sym is PolygonSymbolizer || sym is BuildingSymbolizer) return "Tile/Raster/Fill";
+            return "Tile/Raster/Other";
+        }
+
+        private static void DrawFeatures(List<DecodedFeature> feats, Symbolizer sym, TileTransform xform, ITileDrawSink sink,
+            ITileStore tileStore, IImageDecoder imageDecoder, Dictionary<string, SpriteImage> sprites, List<LabelCandidate> labels, List<MarkerPlacement> markerPlacements,
+            int drawOrderIndex, int displayX, int displayY, int outputSize, float margin, float scale)
+        {
+            if (sym is PolygonSymbolizer poly)
+            {
+                foreach (var f in feats)
+                    if (f.Geometry is PolygonGeometry pg)
+                        DrawPolygon(pg, poly.Fill, poly.FillOpacity, xform, sink);
+            }
+            else if (sym is BuildingSymbolizer bld)
+            {
+                foreach (var f in feats)
+                    if (f.Geometry is PolygonGeometry pg)
+                        DrawBuilding(pg, bld, xform, sink, scale);
+            }
+            else if (sym is LineSymbolizer line)
+            {
+                foreach (var f in feats)
+                    if (f.Geometry is MultiLineGeometry ml)
+                        DrawLine(ml, line, line.OffsetExpr.Evaluate(f.Attributes) * scale, xform, sink, scale);
+            }
+            else if (sym is CircleSymbolizer circle)
+            {
+                foreach (var f in feats)
+                    if (f.Geometry is PointGeometry pt)
+                        DrawCircle(pt, circle, xform, sink, scale);
+            }
+            else if (sym is MarkersSymbolizer markers)
+            {
+                // Only the spacing-bearing (path-following) case belongs here - see the
+                // Context section on why the ~11 point-anchored markers are Phase 6's, not
+                // this method's, territory. Not routed through the seam - see ITileDrawSink's
+                // doc comment on why line-marker placement stays a Buffer escape-hatch user.
+                if (markers.Spacing == null) return;
+                var sprite = GetSprite(markers.ImgSrc, tileStore, imageDecoder, sprites);
+                if (sprite == null) return;
+                foreach (var f in feats)
+                {
+                    if (!(f.Geometry is MultiLineGeometry ml)) continue;
+                    float offset = markers.OffsetExpr.Evaluate(f.Attributes) * scale;
+                    foreach (var line2 in ml.Lines)
+                    {
+                        if (line2.Count < 2) continue;
+                        var pts = new List<Vec2>(line2.Count);
+                        foreach (var p in line2) pts.Add(xform.Apply(p));
+                        // Report each blitted sprite in GLOBAL display-tile pixel space (same
+                        // convention as Line labels' Polyline: local = buffer - Margin, then
+                        // + display*outputSize) so the label pass can use them as obstacles.
+                        LineMarkerPlacer.PlaceAlongLine(pts, markers, offset, sprite, sink.Buffer,
+                            markerPlacements,
+                            displayX * outputSize - margin,
+                            displayY * outputSize - margin,
+                            scale);
+                    }
+                }
+            }
+            else if (sym is PolygonPatternSymbolizer pattern)
+            {
+                // Not routed through the seam - see ITileDrawSink's doc comment on why
+                // pattern fill stays a Buffer escape-hatch user.
+                var sprite = GetSprite(pattern.ImgSrc, tileStore, imageDecoder, sprites);
+                if (sprite == null) return;
+                foreach (var f in feats)
+                {
+                    if (!(f.Geometry is PolygonGeometry pg)) continue;
+                    var path = new PathBuilder();
+                    foreach (var ring in pg.Rings) AddRingContour(path, ring, xform);
+                    PatternFiller.Fill(path, FillRule.EvenOdd, sprite, pattern.Width * scale, pattern.Height * scale, sink.Buffer);
+                }
+            }
+            else if (sym is TextSymbolizer text)
+            {
+                // Upright engine: Point-geometry features (city/POI names, house numbers).
+                // Curved engine: Line-geometry features (road/river/trail names, Phase 6c).
+                // Polygon-geometry text (region/mountain-range names) is not handled by either
+                // branch yet - a real, honest gap, not silently mis-routed. Nothing is drawn
+                // into `buffer` here at all in EITHER case: text is placed and drawn in screen
+                // space by the caller (MapRender.TestApp's label pass), not baked into the
+                // tile bitmap - collecting candidates is all this method does.
+                foreach (var f in feats)
+                {
+                    string resolved = text.Template.Resolve(f.Attributes);
+                    if (resolved == null) continue;
+
+                    if (f.Geometry is PointGeometry pt)
+                    {
+                        // ComputeCoverSet intentionally over-fetches data tiles (coarser
+                        // dataZoom tiles commonly span a much bigger area than this one
+                        // display tile), so a real feature's anchor can legitimately transform
+                        // to somewhere far outside this tile's own footprint - the display
+                        // tile that actually contains it will collect its own copy
+                        // independently, the same way an out-of-bounds polygon/line already
+                        // just doesn't rasterize any visible pixels after CropCenter. Skip
+                        // those rather than handing the caller wildly-offscreen candidates.
+                        Vec2 anchor = xform.Apply(pt.Point);
+                        if (anchor.X < 0 || anchor.X > outputSize + 2 * margin ||
+                            anchor.Y < 0 || anchor.Y > outputSize + 2 * margin)
+                            continue;
+
+                        labels.Add(new LabelCandidate
+                        {
+                            Kind = LabelGeometryKind.Point,
+                            Text = resolved,
+                            FaceName = text.FaceName,
+                            Size = text.Size * scale,
+                            Fill = text.Fill,
+                            HaloFill = text.HaloFill,
+                            HaloRadius = text.HaloRadius * scale,
+                            WrapWidth = text.WrapWidth * scale,
+                            VerticalAlignment = text.VerticalAlignment,
+                            HorizontalAlignment = text.HorizontalAlignment,
+                            JustifyAlignment = text.JustifyAlignment,
+                            X = anchor.X - margin + text.Dx.Evaluate(f.Attributes) * scale,
+                            Y = anchor.Y - margin + text.Dy.Evaluate(f.Attributes) * scale,
+                            Margin = text.Margin * scale,
+                            DrawOrderIndex = drawOrderIndex,
+                        });
+                    }
+                    else if (f.Geometry is MultiLineGeometry ml)
+                    {
+                        foreach (var linePts in ml.Lines)
+                        {
+                            if (linePts.Count < 2) continue;
+
+                            // GLOBAL display-tile pixel space (displayX*OutputSize + local),
+                            // NOT this tile's own 0..OutputSize local space - a continuous,
+                            // stable coordinate system across every display tile at this zoom,
+                            // so a fragment from a neighboring tile can be matched/merged by
+                            // endpoint proximity regardless of which tile it was decoded from.
+                            // See RENDERER-PLAN.md's Phase 6d/7 implementation plan, Stage B5,
+                            // and LineAssembler's doc comment for the merge step that consumes
+                            // this. Point-kind X/Y (above) deliberately stays LOCAL - only line
+                            // labels need cross-tile assembly.
+                            var screenPoly = new List<Vec2>(linePts.Count);
+                            bool anyInBounds = false;
+                            double length = 0;
+                            Vec2? prevLocal = null;
+                            foreach (var p in linePts)
+                            {
+                                Vec2 sp = xform.Apply(p);
+                                Vec2 local = new Vec2(sp.X - margin, sp.Y - margin);
+                                screenPoly.Add(new Vec2(local.X + displayX * outputSize, local.Y + displayY * outputSize));
+                                if (local.X >= -margin && local.X <= outputSize + margin &&
+                                    local.Y >= -margin && local.Y <= outputSize + margin)
+                                    anyInBounds = true;
+                                if (prevLocal.HasValue) length += (local - prevLocal.Value).Length();
+                                prevLocal = local;
+                            }
+                            // Same "over-fetched, entirely outside this tile" skip as the Point
+                            // case above, plus a minimum-length floor - a 3px line fragment at
+                            // a data-tile seam can never fit even one character legibly, no
+                            // point handing it to the curved placer.
+                            if (!anyInBounds || length < 20) continue;
+
+                            labels.Add(new LabelCandidate
+                            {
+                                Kind = LabelGeometryKind.Line,
+                                Text = resolved,
+                                FaceName = text.FaceName,
+                                Size = text.Size * scale,
+                                Fill = text.Fill,
+                                HaloFill = text.HaloFill,
+                                HaloRadius = text.HaloRadius * scale,
+                                Polyline = screenPoly,
+                                // MaxCharAngleDelta is a DEGREES value, not a pixel length -
+                                // deliberately NOT scaled (PHONE-TILE-SCALE-PLAN.md's own flag).
+                                MaxCharAngleDeltaDegrees = text.MaxCharAngleDelta,
+                                Spacing = text.Spacing * scale,
+                                RepeatDistance = text.RepeatDistance * scale,
+                                PerpendicularOffset = text.Dy.Evaluate(f.Attributes) * scale,
+                                Margin = text.Margin * scale,
+                                DrawOrderIndex = drawOrderIndex,
+                            });
+                        }
+                    }
+                }
+            }
+            // SkippedSymbolizer (shield): Phase 6b - intentionally no-op here rather than
+            // throwing, an unhandled symbolizer just doesn't draw yet.
+        }
+
+        /// <summary>First half of Phase 4: draws a &lt;rl&gt; raster-background reference (e.g.
+        /// background-common at z2-6, background-base at z7-20 - see RasterLayer's doc
+        /// comment for why "online" sources like hillshadeAndSlopeLayer/panoLayer/katastr/
+        /// overlay are naturally skipped here rather than needing an explicit exclusion).
+        /// Returns true if it actually drew something (a real image, not a no-op), so the
+        /// caller can factor that into hasData.</summary>
+        private static bool DrawRasterLayer(RasterLayerDrawEntry entry, MapStyle style, ITileStore tileStore, IImageDecoder imageDecoder, int displayZ, int displayX, int displayY, PixelBuffer buffer, int outputSize)
+        {
+            if (tileStore == null || imageDecoder == null) return false;
+            if (!style.RasterLayers.TryGetValue(entry.Name, out var layer)) return false;
+            if (!layer.SourcesByZoom.TryGetValue(displayZ, out var source)) return false; // no source at this zoom - e.g. background-common has none past z6
+            if (source.Type != "resf" || source.Path == null) return false; // online source - not fetchable offline
+
+            int levelDiff = displayZ - source.DataZoom; // >=0 in every real source seen so far
+            if (levelDiff < 0) return false; // defensive - a coarser display zoom than its own data would invert the crop math below
+
+            int n = 1 << levelDiff;
+            long dataX = displayX >> levelDiff;
+            long dataY = displayY >> levelDiff;
+            long subX = displayX - (dataX << levelDiff);
+            long subY = displayY - (dataY << levelDiff);
+
+            byte[] bytes = tileStore.GetRasterLayerBytes(source.Path, source.DataZoom, dataX, dataY);
+            if (bytes == null) return false;
+
+            SpriteImage img;
+            try { img = imageDecoder.Decode(bytes); }
+            catch { return false; }
+            if (img == null || img.Width <= 0 || img.Height <= 0) return false;
+
+            BlitRasterBackground(buffer, img, (int)subX, (int)subY, n, outputSize);
+            return true;
+        }
+
+        /// <summary>Crops the (subX,subY) sub-block (out of an n x n grid) from a raster
+        /// image that may be a different native resolution than OutputSize, and
+        /// nearest-neighbor scales it to exactly fill the buffer's OutputSize x OutputSize
+        /// crop region - opaque, replacing whatever was drawn there (the raster background is
+        /// always the first thing a mapping draws, per real paint order). n=1 (levelDiff=0,
+        /// e.g. background-common) degenerates to a plain whole-image scale-to-fit, no crop -
+        /// the same formula handles both cases without a separate code path. Uses float math
+        /// throughout rather than integer division specifically so an extreme n (a display
+        /// zoom many levels above its raster source's own dataZoom, e.g. background-base at
+        /// z20 with dataZoom 5) can't divide-by-zero or truncate a sub-block to 0 - it just
+        /// samples the same handful of source pixels repeatedly, which is the geometrically
+        /// correct (if extremely blurry) result for that regime anyway.</summary>
+        private static void BlitRasterBackground(PixelBuffer buffer, SpriteImage img, int subX, int subY, int n, int outputSize)
+        {
+            double srcBlockW = (double)img.Width / n;
+            double srcBlockH = (double)img.Height / n;
+            int originX = buffer.OriginX, originY = buffer.OriginY;
+
+            for (int py = 0; py < outputSize; py++)
+            {
+                int srcY = Clamp((int)(subY * srcBlockH + py * srcBlockH / outputSize), 0, img.Height - 1);
+                for (int px = 0; px < outputSize; px++)
+                {
+                    int srcX = Clamp((int)(subX * srcBlockW + px * srcBlockW / outputSize), 0, img.Width - 1);
+                    int p = img.Pixels[srcY * img.Width + srcX];
+                    byte a = (byte)(p >> 24), r = (byte)(p >> 16), g = (byte)(p >> 8), b = (byte)p;
+                    buffer.BlendPixel(originX + px, originY + py, r, g, b, a);
+                }
+            }
+        }
+
+        private static int Clamp(int v, int lo, int hi) => v < lo ? lo : (v > hi ? hi : v);
+
+        /// <summary>Fetch+decode+cache a sprite by a symbolizer's raw imgSrc. Returns null
+        /// (never throws) if the key can't be parsed, the store has no bytes for it, or
+        /// imageDecoder/tileStore are null - callers already treat "no sprite" as "don't draw
+        /// this entry" rather than a hard failure, matching every other missing-data path in
+        /// this renderer.</summary>
+        private static SpriteImage GetSprite(string imgSrc, ITileStore tileStore, IImageDecoder imageDecoder, Dictionary<string, SpriteImage> cache)
+        {
+            if (tileStore == null || imageDecoder == null) return null;
+            string key = SpriteKeyParser.ParseKey(imgSrc);
+            if (key == null) return null;
+            if (cache.TryGetValue(key, out var cached)) return cached;
+
+            SpriteImage sprite = null;
+            byte[] bytes = tileStore.GetSpriteBytes(key);
+            if (bytes != null)
+            {
+                try { sprite = imageDecoder.Decode(bytes); }
+                catch { sprite = null; }
+            }
+            cache[key] = sprite;
+            return sprite;
+        }
+
+        private static void DrawPolygon(PolygonGeometry pg, uint fill, float opacity, TileTransform xform, ITileDrawSink sink)
+        {
+            var path = new PathBuilder();
+            foreach (var ring in pg.Rings) AddRingContour(path, ring, xform);
+            // Even-odd, not non-zero: ring winding convention (CW exterior/CCW hole, or the
+            // reverse) was never confirmed - BR4-FORMAT-SPEC.md section 6.9/10. Even-odd gets
+            // holes right regardless of which convention the real encoder used.
+            sink.FillPath(path, FillRule.EvenOdd, fill, opacity);
+        }
+
+        /// <summary>Shadow copy offset underneath the fill, per BuildingSymbolizer's
+        /// shadow-angle/shadow-length. UNVERIFIED assumption, flagged rather than silently
+        /// guessed: shadow-angle is treated as a compass bearing (0=north, clockwise) - the
+        /// real convention was never confirmed against an actual render, and this symbolizer
+        /// is rare enough (3 of 11698 total) that it wasn't worth blocking on. Revisit once
+        /// there's a real screenshot to compare against.</summary>
+        private static void DrawBuilding(PolygonGeometry pg, BuildingSymbolizer sym, TileTransform xform, ITileDrawSink sink, float scale)
+        {
+            double angleRad = sym.ShadowAngleDegrees * Math.PI / 180.0;
+            float shadowLength = sym.ShadowLength * scale;
+            var shadowOffset = new Vec2((float)Math.Sin(angleRad) * shadowLength, -(float)Math.Cos(angleRad) * shadowLength);
+
+            var shadowPath = new PathBuilder();
+            foreach (var ring in pg.Rings)
+            {
+                var contour = new List<Vec2>(ring.Count);
+                foreach (var p in ring) contour.Add(xform.Apply(p) + shadowOffset);
+                shadowPath.AddContour(contour);
+            }
+            sink.FillPath(shadowPath, FillRule.EvenOdd, 0xFF000000u, sym.FillOpacity * 0.5f);
+
+            var path = new PathBuilder();
+            foreach (var ring in pg.Rings) AddRingContour(path, ring, xform);
+            sink.FillPath(path, FillRule.EvenOdd, sym.Fill, sym.FillOpacity);
+        }
+
+        /// <summary>One StrokePolyline call per line, dash array (if any) passed straight
+        /// through - see ITileDrawSink's doc comment for why dashing moved behind the sink
+        /// instead of happening here (a GPU sink dashes natively, one geometry per line rather
+        /// than one per dash segment).</summary>
+        private static void DrawLine(MultiLineGeometry ml, LineSymbolizer sym, float offset, TileTransform xform, ITileDrawSink sink, float scale)
+        {
+            // sym is shared/cached across every tile render at every zoom - never mutated here;
+            // scale is applied to fresh local copies only (PHONE-TILE-SCALE-PLAN.md Design #1).
+            float[] dashArray = sym.DashArray;
+            if (scale != 1f && dashArray != null)
+            {
+                var scaledDash = new float[dashArray.Length];
+                for (int i = 0; i < dashArray.Length; i++) scaledDash[i] = dashArray[i] * scale;
+                dashArray = scaledDash;
+            }
+            foreach (var line in ml.Lines)
+            {
+                if (line.Count < 2) continue;
+                var pts = new List<Vec2>(line.Count);
+                foreach (var p in line) pts.Add(xform.Apply(p));
+                sink.StrokePolyline(pts, sym.StrokeWidth * scale, sym.RoundCap, sym.RoundJoin, offset, sym.Stroke, sym.StrokeOpacity, dashArray);
+            }
+        }
+
+        /// <summary>Outline drawn as a slightly-larger disc underneath the main one (an
+        /// annulus via two fills) rather than a true closed-loop stroke - CircleSymbolizer is
+        /// used only 103 times and building a closed-loop-aware Stroker path just for this
+        /// wasn't worth it yet; revisit if a real render shows this looking wrong.</summary>
+        private static void DrawCircle(PointGeometry pt, CircleSymbolizer sym, TileTransform xform, ITileDrawSink sink, float scale)
+        {
+            Vec2 center = xform.Apply(pt.Point);
+            float radius = sym.Radius * scale;
+            if (sym.OutlineColor.HasValue && sym.OutlineWidth > 0f)
+            {
+                var outline = new PathBuilder();
+                outline.AddCircle(center, radius + sym.OutlineWidth * scale);
+                sink.FillPath(outline, FillRule.NonZero, sym.OutlineColor.Value, 1f);
+            }
+            var fill = new PathBuilder();
+            fill.AddCircle(center, radius);
+            sink.FillPath(fill, FillRule.NonZero, sym.Color, 1f);
+        }
+
+        private static void AddRingContour(PathBuilder path, List<LocalPoint> ring, TileTransform xform)
+        {
+            var contour = new List<Vec2>(ring.Count);
+            foreach (var p in ring) contour.Add(xform.Apply(p));
+            path.AddContour(contour);
+        }
+    }
+}

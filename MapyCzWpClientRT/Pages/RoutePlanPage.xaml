@@ -1,0 +1,151 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.RoutePlanPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Pages"
+    xmlns:controls="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White">
+
+    <!--
+    PHONE-ROUTE-UI-PLAN.md screens 2 - the plan FORM and its RESULTS both live on this one page,
+    as two visual states (FormRoot/ResultsRoot), not two pages - see the plan's own "Flow" section
+    for why (editing the search after seeing results is the common case, and the hardware back
+    button should mean "results -> form -> PlacePage", not skip a state). Same PageHeaderBand
+    chrome as every other non-map page. Everything below the header is built in code-behind
+    (RoutePlanPage.xaml.cs) - mode buttons, suggestion rows, result cards - same convention
+    ConnectionPage's line/interval tabs already use, since all of it varies per search.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:PageHeaderBand x:Name="HeaderBand" Grid.Row="0"/>
+
+        <Grid Grid.Row="1">
+            <!-- ================= STATE 1: the form ================= -->
+            <ScrollViewer x:Name="FormRoot">
+                <StackPanel Margin="16,16,16,24">
+                    <!-- The four section labels below carry an x:Name purely so the constructor's
+                         Loc.ApplyText can reach them; the Czech literal stays here and is what a
+                         Czech phone shows. See Platform/Loc.cs. -->
+                    <TextBlock x:Name="FromLabel" Text="Odkud" FontSize="14" FontWeight="SemiBold" Foreground="Gray" Margin="0,0,0,6"/>
+                    <Border x:Name="StartGpsRow" Background="Transparent" BorderBrush="#FFDDDDDD" BorderThickness="0,0,0,1"
+                            Tapped="StartGpsRow_Tapped" Margin="0,0,0,0">
+                        <Grid Margin="0,10,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="StartGpsRadio" Text="○" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StartGpsText" Grid.Column="1" Text="Moje poloha" FontSize="17" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="StartCustomRow" Background="Transparent" BorderBrush="#FFDDDDDD" BorderThickness="0,0,0,1"
+                            Tapped="StartCustomRow_Tapped" Margin="0,0,0,10">
+                        <Grid Margin="0,10,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="StartCustomRadio" Text="○" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StartCustomText" Grid.Column="1" Text="Zadat místo…" FontSize="17" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBox x:Name="StartSuggestBox" PlaceholderText="Hledat místo…" Visibility="Collapsed"
+                             TextChanged="StartSuggestBox_TextChanged" Margin="0,0,0,0"/>
+                    <StackPanel x:Name="StartSuggestListPanel" Visibility="Collapsed" Margin="0,0,0,10"/>
+
+                    <Button x:Name="SwapButton" Content="⇅" FontSize="18" HorizontalAlignment="Right"
+                            Click="SwapButton_Click" Margin="0,0,0,4"/>
+
+                    <TextBlock x:Name="ToLabel" Text="Kam" FontSize="14" FontWeight="SemiBold" Foreground="Gray" Margin="0,10,0,6"/>
+                    <Border Background="Transparent" BorderBrush="#FFDDDDDD" BorderThickness="0,0,0,1" Margin="0,0,0,16">
+                        <StackPanel Margin="0,10,0,10">
+                            <TextBlock x:Name="DestNameText" FontSize="17" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="DestSubtitleText" FontSize="13" Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- NOT x:Name="ModeLabel": the code-behind already has a static ModeLabel(int)
+                         helper, and the generated field would collide with it (CS0102). -->
+                    <TextBlock x:Name="TransportLabel" Text="Doprava" FontSize="14" FontWeight="SemiBold" Foreground="Gray" Margin="0,0,0,8"/>
+                    <StackPanel x:Name="ModePanel" Orientation="Horizontal" Margin="0,0,0,16"/>
+
+                    <!--
+                    Walking has two server-side variants - criterion 131 (fast: pavements, roads,
+                    anything, just get there) vs 132 (tourist: marked trails). Confirmed
+                    byte-exactly in PHONE-ROUTE-PLANNING-FORMAT.md §3: the two requests differ in
+                    exactly one byte, and over the same pair the tourist route came back 47%
+                    longer, so this genuinely re-routes rather than just re-labelling.
+
+                    Checked by default deliberately: 132/tourist is both mapy.cz's own default for
+                    the walk button AND what this app has always sent, so an existing user's
+                    results don't silently change under them.
+
+                    Shown only while a walk mode is selected - same conditional-panel shape as
+                    DateTimePanel below (which appears only for MHD). Foreground set explicitly for
+                    the same reason SettingsPage does it on every control: the default WP8.1
+                    CheckBox style ties its glyph and content text to the app's theme foreground
+                    (white), which is invisible against this page's White background.
+                    -->
+                    <CheckBox x:Name="WalkTouristCheckBox" Content="Turistická trasa (po značkách)"
+                              IsChecked="True" Foreground="#FF202020" Visibility="Collapsed"
+                              Margin="0,0,0,16"
+                              Checked="WalkTouristCheckBox_Changed" Unchecked="WalkTouristCheckBox_Changed"/>
+
+                    <StackPanel x:Name="DateTimePanel" Visibility="Collapsed" Margin="0,0,0,16">
+                        <Border Background="Transparent" BorderBrush="#FFDDDDDD" BorderThickness="1" Tapped="DateTimeRow_Tapped">
+                            <Grid Margin="12,10,12,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="DepartureLabel" Text="Odjezd" FontSize="15" Foreground="Gray"/>
+                                <TextBlock x:Name="DateTimeText" Grid.Column="1" Text="Nyní" FontSize="15"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel x:Name="DateTimePickerPanel" Visibility="Collapsed" Orientation="Horizontal" Margin="0,8,0,0">
+                            <DatePicker x:Name="DepartureDatePicker" Width="140"/>
+                            <TimePicker x:Name="DepartureTimePicker" Width="120" Margin="8,0,0,0"/>
+                            <Button Content="OK" Click="DateTimeOk_Click" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button x:Name="SearchButton" Content="Hledat" HorizontalAlignment="Stretch"
+                            FontSize="18" Click="SearchButton_Click" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="FormStatusText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= STATE 2: results ================= -->
+            <Grid x:Name="ResultsRoot" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="16,12,16,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock x:Name="ResultsSummaryText" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ResultsModeText" FontSize="14" Foreground="Gray" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button x:Name="EditButton" Grid.Column="1" Content="Upravit" Click="EditButton_Click" VerticalAlignment="Center"/>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel x:Name="ResultsListPanel" Margin="16,0,16,24"/>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

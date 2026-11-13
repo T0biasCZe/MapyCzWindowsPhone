@@ -1,0 +1,24 @@
+POST /api/poiagg HTTP/2
+Host: mapy.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.0
+Accept: application/x-frpc
+Accept-Language: cs,sk;q=0.9,en-US;q=0.8,en;q=0.7
+Accept-Encoding: gzip, deflate, br, zstd
+X-Correlation-Id: 173042e5-9914-42db-8f2e-9ee0711233b6
+X-AB-Feature: wasmAbTestMTV
+Content-Type: application/x-frpc
+Content-Length: 95
+Origin: https://mapy.com
+Connection: keep-alive
+Referer: https://mapy.com/cs/turisticka?source=firm&id=13315474&x=18.0938816&y=49.8992925&z=17
+Cookie: User-Id=44a44265677c073c; sds=57554356-d27c-409f-9ebd-cf849e8e00ce; euconsent-v2=CQcNzAAQcNzAAD3ACQCSCuF8AP_gAEPgAATILdwPAAFAAQAAqABkAEAAKAAWgAyABoAEUAJIATAAnABbgC8AL8AYQBiAEBAIIAhABFACOAE4AKEAcQA7gCEAEaAJEAUgAswBpwDtgHvAQ4AjoBKwCbQFSAKyAWSAtwBeYDCAGMgMbAZYAy4BoYDUQGygP8AgOBCsCMwEbwJNAStAp6BYECwoFuwW7gQgAVABAADIAGgARQAmABiAD8AIQARwAnABmgDuAIQARYAjQBIgDtgJWATaAqQBWQC3AF5gMsAZcA2UCFYEbwJVgStAsKBbsAAA.ILdwQgAFAAQAAqABkAEAAKAAWgAyABoAEUAJIATAAnABbgC8AL8AYQBiAD8AICAQQBCACKAEcAJwAUIAzQBxADuAIQARYAjQBIgCkAFmANOAdsA94CHAEdAJWATaAqQBWQCyQFuALzAYQAxkBjYDLAGXANDAaiA2UB_gEBwIVgRmAjeBJoCVYErQKegVgAr4BYECwoFuwAAA.YAAAAAAAAWAA; szncmpone=1; szncsr=1788463731; ds=2YCO-tshQQ2breygYY3OTszwYg_p_lh8_61rq-ATAGOMKKxasC.xahruBClzyLw1JYIQmPoFAntFcusPBelXDWsXHF7HCg; ps=2YCO-tshQQ2breygYY3OTszwYg_p_lh8_61rq-ATAGOPiws7wE.GN6bRGN_xUyBMkzOGaT9sHVlhyqfCET9wYRofLERE9Y; user-flags=Xv89ZRdyGHKK2vxA_9krSxMuXQU*gqF1gag0Mjc2ODExMYKhYcOjc2JywqF2zmpp-Js; cmpreferrer=https://new.tobikcze.eu/; sid=id=4163272223550782162|t=1771444898.235|te=1788467331.972|c=ED180A0758AC4607C17B8D13234A2569; udid=019f94f0-7d4d-7661-8c0a-f231a58f4907@1788389472342; wasmRender=wasm; wasmVariant=abtest; enableWASM=2; __gfp_64b=75O2IADiLa.aHT8lwP7ERLx3dTW95DXXhwpN.J08uTr.o7|1787597528|2|||8:1:21; __gfp_cap=KlS-kRGGGX5svKRs6IAhSFFKSaGGK1Yft51yL1oaGxsSN7u1sG..; CloudFront-Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc4ODQ3MDk2OH19fV19; CloudFront-Signature=hwzQ~DTEBFlZPsa258jBuvnNcXfPF6XchQAhk8gnNWbJZc52wGg7E-HXLlNdauvZVZ07v2UKJOBVI-Agt8mwymk-XcQdW2GZr6lnc0IjgFH97QGkHUgFLWi8GWDhKeY7aW901s-6ORwnhLaVKocqgJTAPf-3TrHq-1IAdPcPgJOLHaGiFzVb-fix4yHXMZL0dQT6Q2dYolQF0uKd8Si8hxgkvuy0JNgpUGemngqodfq5y4iJdOI1I8JK5X0hWBR8iLtvtlnHRzTR04A7jxHYjJr93~DXVxiC-Qjow-6cTko64t8rf2jXWrNFAmwlflmqYxA1CdEG8Cy0-L7lvMFm9Q__; CloudFront-Key-Pair-Id=K2DQ3XB25DCF4N; last-redirect-login=1; __cw_snc=1; cmphitorder=60
+Sec-Fetch-Dest: empty
+Sec-Fetch-Mode: cors
+Sec-Fetch-Site: same-origin
+DNT: 1
+Sec-GPC: 1
+Pragma: no-cache
+Cache-Control: no-cache
+TE: trailers
+Êhdetail base:â{#P
+fetchPhotoratiosX default 1x1 16x9	wikimedialangX cs sk en

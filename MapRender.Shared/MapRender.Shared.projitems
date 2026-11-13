@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>a2bd14a1-4f2a-44b4-9eb9-9b1850c67eb6</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>MapRender.Shared</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Backpack\BackpackRecord.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Backpack\BackpackCodec.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\AttributeDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\AttributeValueDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\BitStream.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\Br4FormatException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\Br4Tile.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\DataBlockReader.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\DataQTree.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\GeometryDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\Models.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\OuterContainer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\TagDirectory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\TileMath.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\Trace.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\Fnv1.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\Fnv1a64.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Br4\LocalizedString.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\MapStyle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\OffsetExpression.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\RasterLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\HillshadeProcessorConfig.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\StyleReader.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\Symbolizer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\ZoomMapping.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\Vec2.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\PathBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\PixelBuffer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\SimpleRlePixelCodec.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\ScanlineRasterizer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\Stroker.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\Dasher.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\ITileStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\IImageDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Render\TileTransform.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Render\TileRenderer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Render\ITileDrawSink.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Render\PixelBufferSink.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Render\LineMarkerPlacer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\SpriteImage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\SpriteBlitter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\MaskBlitter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Text\GlyphMask.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Text\IGlyphRasterizer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Text\GlyphAtlas.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Perf\PerfCounters.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Raster\PatternFiller.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\SpriteKeyParser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Style\LabelTemplate.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Label\LabelCandidate.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Label\LabelCandidateCodec.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Label\Collidable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Label\CollisionIndex.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Label\LineAssembler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Label\MarkerPlacement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Frpc\FrpcException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Frpc\FrpcReader.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Frpc\FrpcWriter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiIconCatalog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiTileReader.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiAggProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiPhotoBatchProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\SameMarkSpiral.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiPlacement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiHitTester.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\BoundingBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiMarker.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiLookupResult.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiLookupOptions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiDetail.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiDetailProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiTransit.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiTimetable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiTimetableProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Poi\PoiDescriptionProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Search\SearchProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Gps\GpsSmoother.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Route\GeoPoint.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Route\MapyGeometryCodec.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Route\RoutePlan.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Route\RoutePlanProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Route\PolylineRanker.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Route\RouteProgress.cs" />
+  </ItemGroup>
+</Project>

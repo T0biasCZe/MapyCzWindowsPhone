@@ -1,0 +1,112 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.ConnectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MapyCzWpClientRT.Pages"
+    xmlns:controls="using:MapyCzWpClientRT.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White">
+
+    <!--
+    TRANSIT-UI-PLAN.md Screen 3 - the full per-line, per-direction, per-day-type timetable
+    (sheetIntervals), reached by tapping a connection row on PlacePage's transit variant. Same
+    PageHeaderBand/red-accent chrome as PlacePage - see that page's own XAML comment for the
+    chrome history.
+
+    Everything below the header is populated in code-behind (ConnectionPage.xaml.cs) - the line
+    selector, the two collapsible sections, and the day-type tabs are all built from
+    ConnectionNavigationArgs/PoiTimetable, whose shapes vary per station/line, same convention
+    PlacePage's FactsPanel/TransitPanel already use.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:PageHeaderBand x:Name="HeaderBand" Grid.Row="0">
+            <controls:PageHeaderBand.AccentBrush>
+                <SolidColorBrush Color="#FFE81123"/>
+            </controls:PageHeaderBand.AccentBrush>
+        </controls:PageHeaderBand>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="16,16,16,24">
+                <TextBlock x:Name="StatusText" Text="Načítání…" FontSize="18" Foreground="Gray" Margin="0,0,0,12"/>
+
+                <!-- Line selector - "3 4 7 [8] 11 17 [19]" - switches WITHOUT leaving this page.
+                     Selected = outline box, night line = filled green - two independent visual
+                     states, see BuildLineTab's own comment. -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,16">
+                    <StackPanel x:Name="LineSelectorPanel" Orientation="Horizontal"/>
+                </ScrollViewer>
+
+                <StackPanel x:Name="DirectionPanel" Orientation="Horizontal" Background="Transparent"
+                            Tapped="DirectionPanel_Tapped" Margin="0,0,0,4">
+                    <TextBlock x:Name="DirectionText" FontSize="18" FontWeight="SemiBold"
+                               Foreground="#FF202020" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DirectionSwapIcon" Text="   ⇄" FontSize="18" Foreground="#FFE81123" Margin="6,0,0,0"/>
+                </StackPanel>
+
+                <!-- Validity - a plain line when there's exactly one interval (the common case),
+                     or a tab strip when there's more than one - see ApplyTimetable. -->
+                <TextBlock x:Name="ValidityText" FontSize="14" Foreground="Gray" Margin="0,0,0,16"/>
+                <ScrollViewer x:Name="IntervalTabsScroller" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled" Visibility="Collapsed" Margin="0,0,0,16">
+                    <StackPanel x:Name="IntervalTabsPanel" Orientation="Horizontal"/>
+                </ScrollViewer>
+
+                <!-- ZASTÁVKY NA TRASE - collapsed by default (TRANSIT-UI-PLAN.md: a 21-stop
+                     route above a 20-hour grid would push the departures off the bottom). -->
+                <Border Background="Transparent" BorderBrush="#FFDDDDDD" BorderThickness="0,0,0,1"
+                        Tapped="StopsHeader_Tapped" Margin="0,0,0,8">
+                    <Grid Margin="0,10,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="StopsHeaderText" Text="ZASTÁVKY NA TRASE" FontSize="14" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock x:Name="StopsHeaderArrow" Grid.Column="1" Text="▸" FontSize="14" Foreground="Gray"/>
+                    </Grid>
+                </Border>
+                <StackPanel x:Name="StopsPanel" Visibility="Collapsed" Margin="0,0,0,16"/>
+
+                <!-- ODJEZDY - expanded by default. -->
+                <Border Background="Transparent" BorderBrush="#FFDDDDDD" BorderThickness="0,0,0,1"
+                        Tapped="DeparturesHeader_Tapped" Margin="0,0,0,8">
+                    <Grid Margin="0,10,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DeparturesHeaderText" Text="ODJEZDY" FontSize="14" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock x:Name="DeparturesHeaderArrow" Grid.Column="1" Text="▾" FontSize="14" Foreground="Gray"/>
+                    </Grid>
+                </Border>
+                <StackPanel x:Name="DeparturesPanel">
+                    <!-- Day-type strip ("Pracovní dny / Sobota / Neděle / 28.9. / 28.10.") -
+                         horizontally scrolling not for the common case but because holiday
+                         entries are date-driven and unbounded (see TRANSIT-UI-PLAN.md). -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,12">
+                        <StackPanel x:Name="DayTypeTabsPanel" Orientation="Horizontal"/>
+                    </ScrollViewer>
+
+                    <!-- One TextBlock per hour with inline Runs for its minutes - NOT one
+                         element per minute, see AddHourRow's own comment (the same "wrong
+                         primitive at this volume" trap LabelModule already hit). -->
+                    <StackPanel x:Name="HoursPanel" Margin="0,0,0,16"/>
+
+                    <StackPanel x:Name="LegendPanel" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="AgenciesText" FontSize="13" Foreground="Gray"
+                               TextWrapping="Wrap" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <!-- Inert for now - StopMapPage doesn't exist yet (TRANSIT-UI-PLAN.md build step 3). -->
+                <Button x:Name="ShowStopsButton" Content="Zobrazit stanoviště"
+                        HorizontalAlignment="Stretch" Margin="0,20,0,0" Click="ShowStopsButton_Click"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

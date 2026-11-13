@@ -1,0 +1,64 @@
+https://mapy.com/api/mapybox-ng/
+POST /api/mapybox-ng/ HTTP/2
+Host: mapy.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.0
+Accept: application/x-frpc
+Accept-Language: cs,sk;q=0.9,en-US;q=0.8,en;q=0.7
+Accept-Encoding: gzip, deflate, br, zstd
+X-Correlation-Id: a247c452-ecab-4852-a0d9-f3c81082c68c
+X-AB-Feature: wasmAbTestMTV
+Content-Type: application/x-frpc
+Content-Length: 102
+Origin: https://mapy.com
+Connection: keep-alive
+Referer: https://mapy.com/cs/turisticka?planovani-trasy&rc=9pYo9xWsm79gzjpxXsXH&rs=addr&rs=firm&ri=11188625&ri=12985655&mrp=%7B%22c%22%3A111%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rwp=1%3B9pFg-xVkjf97diLx83Kt9nTorx86Wx9mKzmxT5dC9lCgTx88RU9j9oXxUDj69i5mFxUmri9592jxVm.F9hzTixWoGq9gzsZxXse7&rut=1&rbf=alf&x=16.2844849&y=49.6089302&z=9
+Cookie: User-Id=44a44265677c073c; sds=57554356-d27c-409f-9ebd-cf849e8e00ce; euconsent-v2=CQcNzAAQcNzAAD3ACQCSCvF8AP_gAEPgAATILdwPAAFAAQAAqABkAEAAKAAWgAyABoAEUAJIATAAnABbgC8AL8AYQBiAEBAIIAhABFACOAE4AKEAcQA7gCEAEaAJEAUgAswBpwDtgHvAQ4AjoBKwCbQFSAKyAWSAtwBeYDCAGMgMbAZYAy4BoYDUQGygP8AgOBCsCMwEbwJNAStAp6BYECwoFuwW7gRAAVABAADIAGgARQAmABiAD8AIQARwAnABmgDuAIQARYAjQBIgDtgJWATaAqQBWQC3AF5gMsAZcA2UCFYEZgI3gSrAlaBYUC3YAAAA.ILdwQgAFAAQAAqABkAEAAKAAWgAyABoAEUAJIATAAnABbgC8AL8AYQBiAD8AICAQQBCACKAEcAJwAUIAzQBxADuAIQARYAjQBIgCkAFmANOAdsA94CHAEdAJWATaAqQBWQCyQFuALzAYQAxkBjYDLAGXANDAaiA2UB_gEBwIVgRmAjeBJoCVYErQKegVgAr4BYECwoFuwAAA.YAAAAAAAAWAA; szncmpone=1; szncsr=1789022926; ds=2YCO-tshQQi57p1AYYi57p1AYg_v6dlqG63OZUMAE4worFqwI.nxoATkByxYhTo01_TkdZOj8OmjqlXZ_Y8mucHf0eIrQ; ps=2YCO-tshQQi57p1AYYi57p1AYg_v6dlqG63OZUMAE4worFqwI.nxoATkByxYhTo01_TkdZOj8OmjqlXZ_Y8mucHf0eIrQ; user-flags=Sq_TR5zeHAgKA9rfJpkZz7GHlK4*gqF1gag0Mjc2ODExMYKhYcOjc2JywqF2zmqjsOI; cmpreferrer=https://new.tobikcze.eu/; sid=id=4163272223550782162|t=1771444898.235|te=1789026146.899|c=E2E876AF3B9819874B05E23214EA3B97; udid=019f94f0-7d4d-7661-8c0a-f231a58f4907@1788389472342; __gfp_64b=75O2IADiLa.aHT8lwP7ERLx3dTW95DXXhwpN.J08uTr.o7|1787597528|2|||8:1:21; __gfp_cap=KlS-kRGGGX5svKRs6IAhSFFKSaGGK1Yft51yL1oaGxsSN7u1sG..; __clsr_sc=lvrjhjPuvlDPIDme; lps=eyJfcGVybWFuZW50Ijp0cnVlfQ.aqJfYg.XnFSpRdWZFVK0ImY9nrNVdA1PIU; cw_util=eyJyaSI6ImQ3ZjgxYzUwM2FkYmI4OWM5YjhhODA0ODAyNTJhMGNiIiwiY3d2YXIiOiJjb3AifQ; __cw_snc=1; wasmRender=wasm; wasmVariant=abtest; enableWASM=2; CloudFront-Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc4OTAzMDEyN319fV19; CloudFront-Signature=GTb8flKlrtVCRJlQj0~PvctIIH1~nTm7-m3erGYFEYEY4JFDQzjd8Cx7fIduQnED0OYGCDzwZtzCndtN0R-wI57gPNtVMUZc-~L5Y8h8eFX3t7F52ccozF6L4uUEjiJvSi-mDoiYh8XXxC7aqtJXbF4OT84Vqv0mfiQkPfFPzz8W5x2QmKpqQ-9rw7V52ITvHvypk280qXi5qKfJhL2IWdyu-ATMM49QmdMuDGH4igo97okZYfsgzeCJbxqww6VNTUHLjFHGpSxRloSqbG-yGIIh3mhL-AVuPtg~RgMySbAJv~7saoDPnhyG3E3OxqQrBGbLZxXpk1-D43gqG56H0Q__; CloudFront-Key-Pair-Id=K2DQ3XB25DCF4N
+Sec-Fetch-Dest: empty
+Sec-Fetch-Mode: cors
+Sec-Fetch-Site: same-origin
+DNT: 1
+Sec-GPC: 1
+Priority: u=0
+Pragma: no-cache
+Cache-Control: no-cache
+
+request: Êhsettings.setXPtitle routing_web_default_criteriondataPvalue8Ètype numbertype settings
+response: yhECAXBQAwJpZFgBUAMCaWQgGDY3MGZkMTg4ZWFmYWE3ZDFkNzVkZjIzNwZzdGF0dXM4yA1zdGF0dXNNZXNzYWdlIAJPSwZzdGF0dXM4yA1zdGF0dXNNZXNzYWdlIAJPSw==
+
+https://mapy.com/api/tplanner
+
+POST /api/tplanner HTTP/2
+Host: mapy.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.0
+Accept: application/x-frpc
+Accept-Language: cs,sk;q=0.9,en-US;q=0.8,en;q=0.7
+Accept-Encoding: gzip, deflate, br, zstd
+X-Correlation-Id: 240cd425-e2a0-44e0-801c-86eb5b189d18
+X-AB-Feature: wasmAbTestMTV
+Content-Type: application/x-frpc
+Content-Length: 426
+Origin: https://mapy.com
+Connection: keep-alive
+Referer: https://mapy.com/cs/turisticka?planovani-trasy&rc=9pYo9xWsm7&rs=addr&rs=&ri=11188625&ri=&mrp=%7B%22c%22%3A200%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=16.3092041&y=49.7741696&z=9
+Cookie: User-Id=44a44265677c073c; sds=57554356-d27c-409f-9ebd-cf849e8e00ce; euconsent-v2=CQcNzAAQcNzAAD3ACQCSCvF8AP_gAEPgAATILdwPAAFAAQAAqABkAEAAKAAWgAyABoAEUAJIATAAnABbgC8AL8AYQBiAEBAIIAhABFACOAE4AKEAcQA7gCEAEaAJEAUgAswBpwDtgHvAQ4AjoBKwCbQFSAKyAWSAtwBeYDCAGMgMbAZYAy4BoYDUQGygP8AgOBCsCMwEbwJNAStAp6BYECwoFuwW7gRAAVABAADIAGgARQAmABiAD8AIQARwAnABmgDuAIQARYAjQBIgDtgJWATaAqQBWQC3AF5gMsAZcA2UCFYEZgI3gSrAlaBYUC3YAAAA.ILdwQgAFAAQAAqABkAEAAKAAWgAyABoAEUAJIATAAnABbgC8AL8AYQBiAD8AICAQQBCACKAEcAJwAUIAzQBxADuAIQARYAjQBIgCkAFmANOAdsA94CHAEdAJWATaAqQBWQCyQFuALzAYQAxkBjYDLAGXANDAaiA2UB_gEBwIVgRmAjeBJoCVYErQKegVgAr4BYECwoFuwAAA.YAAAAAAAAWAA; szncmpone=1; szncsr=1789022926; ds=2YCO-tshQQi57p1AYYi57p1AYg_v6dlqG63OZUMAE4worFqwI.nxoATkByxYhTo01_TkdZOj8OmjqlXZ_Y8mucHf0eIrQ; ps=2YCO-tshQQi57p1AYYi57p1AYg_v6dlqG63OZUMAE4worFqwI.nxoATkByxYhTo01_TkdZOj8OmjqlXZ_Y8mucHf0eIrQ; user-flags=Sq_TR5zeHAgKA9rfJpkZz7GHlK4*gqF1gag0Mjc2ODExMYKhYcOjc2JywqF2zmqjsOI; cmpreferrer=https://new.tobikcze.eu/; sid=id=4163272223550782162|t=1771444898.235|te=1789026146.899|c=E2E876AF3B9819874B05E23214EA3B97; udid=019f94f0-7d4d-7661-8c0a-f231a58f4907@1788389472342; __gfp_64b=75O2IADiLa.aHT8lwP7ERLx3dTW95DXXhwpN.J08uTr.o7|1787597528|2|||8:1:21; __gfp_cap=KlS-kRGGGX5svKRs6IAhSFFKSaGGK1Yft51yL1oaGxsSN7u1sG..; __clsr_sc=lvrjhjPuvlDPIDme; lps=eyJfcGVybWFuZW50Ijp0cnVlfQ.aqJfYg.XnFSpRdWZFVK0ImY9nrNVdA1PIU; last-redirect-login=1; cw_util=eyJyaSI6ImQ3ZjgxYzUwM2FkYmI4OWM5YjhhODA0ODAyNTJhMGNiIiwiY3d2YXIiOiJjb3AifQ; __cw_snc=1; wasmRender=wasm; wasmVariant=abtest; enableWASM=2; CloudFront-Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc4OTAzMDEyN319fV19; CloudFront-Signature=GTb8flKlrtVCRJlQj0~PvctIIH1~nTm7-m3erGYFEYEY4JFDQzjd8Cx7fIduQnED0OYGCDzwZtzCndtN0R-wI57gPNtVMUZc-~L5Y8h8eFX3t7F52ccozF6L4uUEjiJvSi-mDoiYh8XXxC7aqtJXbF4OT84Vqv0mfiQkPfFPzz8W5x2QmKpqQ-9rw7V52ITvHvypk280qXi5qKfJhL2IWdyu-ATMM49QmdMuDGH4igo97okZYfsgzeCJbxqww6VNTUHLjFHGpSxRloSqbG-yGIIh3mhL-AVuPtg~RgMySbAJv~7saoDPnhyG3E3OxqQrBGbLZxXpk1-D43gqG56H0Q__; CloudFront-Key-Pair-Id=K2DQ3XB25DCF4N
+Sec-Fetch-Dest: empty
+Sec-Fetch-Mode: cors
+Sec-Fetch-Site: same-origin
+DNT: 1
+Sec-GPC: 1
+Priority: u=0
+Pragma: no-cache
+Cache-Control: no-cache
+TE: trailers
+
+Êh
+alterRouteXPid:¹ªsource addrgeometry 
+9pYo9xWsm7
+descParamsP
+fetchPhotoratiosX 3x2langX cs sk en	wikimediarouteParamsP	criterion8È	departuredatetime 2026-09-10T10:00:01index8Pid:7%Æsource firmgeometry 
+9gzjpxXsXH
+descParamsP
+fetchPhotoratiosX 3x2langX cs sk en	wikimediaPtollExcludeCountriesX
+useTrafficavoidFerries
+isPlanablepublicPlanable
+clientVersion8
