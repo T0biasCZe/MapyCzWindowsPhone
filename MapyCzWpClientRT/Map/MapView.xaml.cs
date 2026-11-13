@@ -103,7 +103,6 @@ namespace MapyCzWpClientRT.Map
         private const double PinchZoomOutThreshold = 1.0 / PinchZoomInThreshold;
 
         private MapSurface _surface;
-        private bool _styleSwitching;
         private IModuleBus _bus;
 
         public MapView()
@@ -419,6 +418,14 @@ namespace MapyCzWpClientRT.Map
                 ApplyFollowGps(msg.Latitude, msg.Longitude);
             });
 
+            // A place the user looked up: move there and STAY. Follow-GPS is switched off - leaving it armed (as the GPS button's message does) made the
+            // next fix drag the map back to the user's own position a split second after the place appeared.
+            bus.Subscribe<CenterMapRequested>(msg =>
+            {
+                _followGps = false;
+                ApplyFollowGps(msg.Latitude, msg.Longitude);
+            });
+
             // Auto-follow while navigating. All of these only ACT when a mode is armed, so they
             // are inert outside navigation.
             //
@@ -596,6 +603,55 @@ namespace MapyCzWpClientRT.Map
             BandRoot.Children.Insert(insertAt, visual);
         }
 
+        // ---- tilt (3D mode) ----
+        // With two fingers a gesture is either a TILT (both fingers move up/down together) or a pinch/twist. It is decided once, from the first clear
+        // movement, and kept for the rest of the gesture, so a sloppy pinch cannot tilt and a tilt cannot zoom. Fingers up = tilt toward the horizon
+        // (lower pitch), like pushing the map away. Straight down (2D mode) there is nothing to tilt.
+        private enum TwoFingerMode { Undecided, Tilt, PinchTwist }
+        private TwoFingerMode _twoFingerMode = TwoFingerMode.Undecided;
+        private double _gestureDy, _gestureTwist, _gestureSpread;
+        private int _touchCount;
+        private const double TiltStartDips = 14.0, TiltDegreesPerDip = 0.25;
+
+        private void RootGrid_PointerPressed(object sender, PointerRoutedEventArgs e)
+        {
+            _touchCount++;
+            if (_touchCount == 2) { _twoFingerMode = TwoFingerMode.Undecided; _gestureDy = _gestureTwist = _gestureSpread = 0; }
+        }
+
+        private void RootGrid_PointerReleased(object sender, PointerRoutedEventArgs e)
+        {
+            if (_touchCount > 0) _touchCount--;
+        }
+
+        private void RootGrid_ManipulationCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
+        {
+            _touchCount = 0;            // safety net in case a pointer-up was swallowed
+            _twoFingerMode = TwoFingerMode.Undecided;
+        }
+
+        /// <summary>Handles a two-finger frame in 3D mode. True = consumed (undecided, or a tilt): nothing else may move the map this frame.</summary>
+        private bool HandleTilt(ManipulationDeltaRoutedEventArgs e)
+        {
+            if (_surface == null || !_surface.Is3D || _touchCount < 2) return false;
+
+            if (_twoFingerMode == TwoFingerMode.Undecided)
+            {
+                _gestureDy += e.Delta.Translation.Y;
+                _gestureTwist += e.Delta.Rotation;
+                _gestureSpread += Math.Log(Math.Max(0.01, e.Delta.Scale));
+                if (Math.Abs(_gestureTwist) > 4.0 || Math.Abs(_gestureSpread) > 0.06) _twoFingerMode = TwoFingerMode.PinchTwist;
+                else if (Math.Abs(_gestureDy) > TiltStartDips) _twoFingerMode = TwoFingerMode.Tilt;
+                return true;        // nothing moves until decided (a few frames)
+            }
+            if (_twoFingerMode != TwoFingerMode.Tilt) return false;
+
+            double pitch = _surface.PitchDegrees + e.Delta.Translation.Y * TiltDegreesPerDip;
+            _surface.PitchDegrees = Math.Max(Terrain3D.TerrainCameraState.MinPitch, Math.Min(Terrain3D.TerrainCameraState.MaxPitch, pitch));
+            NotifyViewChanged();
+            return true;
+        }
+
         private void RootGrid_ManipulationStarted(object sender, ManipulationStartedRoutedEventArgs e)
         {
             _pinchScaleAccumulator = 1.0;
@@ -643,6 +699,8 @@ namespace MapyCzWpClientRT.Map
 
         private void RootGrid_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs e)
         {
+            if (HandleTilt(e)) return;
+
             // e.Position is the manipulation's pivot (gesture centroid for a two-finger
             // touch - the user's explicit choice, see PHONE-ROTATION-PLAN.md's Design
             // decisions), in the same DIP space e.Delta.Translation already uses -
@@ -851,28 +909,13 @@ namespace MapyCzWpClientRT.Map
             if (_surface != null) _surface.OnPanelSizeChanged();
         }
 
-        /// <summary>The user picked another map style: make sure its style file is on the phone (downloaded the first time),
-        /// then select it and restart the map streaming with it. A style that cannot be fetched is not selected.</summary>
-        private async void Layers_StyleSelected(MapStyleInfo style)
+        /// <summary>The user picked another map style: select it and restart the map streaming with it (the style files ship in the package).</summary>
+        private void Layers_StyleSelected(MapStyleInfo style)
         {
-            if (_styleSwitching) return;
-            _styleSwitching = true;
-            try
-            {
-                Layers.SetStatus(Platform.Loc.S("MapLayers_Downloading", "Stahuji styl..."));
-                bool ok = await System.Threading.Tasks.Task.Run(() => MapStyleSettings.EnsureInstalled(style));
-                if (!ok) { Layers.SetStatus(Platform.Loc.S("MapLayers_Failed", "Styl se nepodařilo stáhnout.")); return; }
-                MapStyleSettings.SetCurrent(style);
-                _surface.ReloadMap();
-                Layers.Refresh();
-                Layers.SetStatus(null);
-                Layers.Collapse();
-            }
-            catch (Exception ex)
-            {
-                Layers.SetStatus(ex.GetType().Name);
-            }
-            finally { _styleSwitching = false; }
+            MapStyleSettings.SetCurrent(style);
+            _surface.ReloadMap();
+            Layers.Refresh();
+            Layers.Collapse();
         }
 
         /// <summary>The ONLY place Frame.Navigate is actually called - always posted to a fresh

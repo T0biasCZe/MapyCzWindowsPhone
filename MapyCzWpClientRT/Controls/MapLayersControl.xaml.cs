@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -35,7 +35,15 @@ namespace MapyCzWpClientRT.Controls
                 _settingToggle = true;
                 Toggle3D.IsOn = value;
                 _settingToggle = false;
+                UpdateIcon();
             }
+        }
+
+        /// <summary>The colour icon while 3D is on, the grey one while it is off.</summary>
+        private void UpdateIcon()
+        {
+            string file = Toggle3D.IsOn ? "3d_icon.png" : "3d_icon_off.png";
+            Icon3D.Source = new BitmapImage(new Uri("ms-appx:///Assets/icons/" + file));
         }
 
         /// <summary>Rebuilds the style list for the current selection and updates the button caption.</summary>
@@ -70,13 +78,6 @@ namespace MapyCzWpClientRT.Controls
             }
         }
 
-        /// <summary>A short message under the list (e.g. "downloading"); null hides it.</summary>
-        public void SetStatus(string text)
-        {
-            StatusText.Text = text ?? "";
-            StatusText.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
-        }
-
         public void Collapse() { Panel.Visibility = Visibility.Collapsed; }
 
         public bool IsOpen { get { return Panel.Visibility == Visibility.Visible; } }
@@ -98,6 +99,7 @@ namespace MapyCzWpClientRT.Controls
 
         private void Toggle3D_Toggled(object sender, RoutedEventArgs e)
         {
+            UpdateIcon();
             if (_settingToggle) return;
             Action<bool> handler = Mode3DChanged;
             if (handler != null) handler(Toggle3D.IsOn);

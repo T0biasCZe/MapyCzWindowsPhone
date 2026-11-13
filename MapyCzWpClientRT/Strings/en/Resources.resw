@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     English overrides for this app's Czech UI - br4-research/PHONE-LOCALIZATION-PLAN.md.
@@ -521,11 +521,5 @@
   </data>
   <data name="MapLayers_3D" xml:space="preserve">
     <value>3D view</value>
-  </data>
-  <data name="MapLayers_Downloading" xml:space="preserve">
-    <value>Downloading the style...</value>
-  </data>
-  <data name="MapLayers_Failed" xml:space="preserve">
-    <value>The style could not be downloaded.</value>
   </data>
 </root>

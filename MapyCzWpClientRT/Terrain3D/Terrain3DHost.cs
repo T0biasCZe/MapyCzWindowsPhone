@@ -35,6 +35,12 @@ namespace MapyCzWpClientRT.Terrain3D
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void Resize(object host, int pixelWidth, int pixelHeight, float compositionScaleX, float compositionScaleY)
+        {
+            ((Terrain3DHost)host).Resize(pixelWidth, pixelHeight, compositionScaleX, compositionScaleY);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void RenderFrame(object host, TerrainCameraState camera, float exaggeration)
         {
             ((Terrain3DHost)host).RenderFrame(camera, exaggeration);
@@ -227,6 +233,22 @@ namespace MapyCzWpClientRT.Terrain3D
                 finally { Marshal.Release(nativePtr); }
             }
             finally { Marshal.Release(panelUnknown); }
+        }
+
+        /// <summary>The panel changed size: resize the swap chain's buffers in place (device, renderer and everything loaded stay). The back buffer
+        /// view is made and released every frame, and the depth buffer follows the size by itself, so nothing else holds on to the old size.</summary>
+        public void Resize(int pixelWidth, int pixelHeight, float compositionScaleX, float compositionScaleY)
+        {
+            pixelWidth = Math.Max(1, pixelWidth);
+            pixelHeight = Math.Max(1, pixelHeight);
+            _context.ClearState();
+            _context.Flush();
+            _swapChain.ResizeBuffers(0, pixelWidth, pixelHeight, Format.Unknown, SwapChainFlags.None);
+            _pixelWidth = pixelWidth;
+            _pixelHeight = pixelHeight;
+            float sx = compositionScaleX > 0 ? compositionScaleX : 1f, sy = compositionScaleY > 0 ? compositionScaleY : 1f;
+            using (var swapChain2 = _swapChain.QueryInterface<SwapChain2>())
+                swapChain2.MatrixTransform = new SharpDX.Mathematics.Interop.RawMatrix3x2(1f / sx, 0f, 0f, 1f / sy, 0f, 0f);
         }
 
         public void SetScene(TerrainScene scene)

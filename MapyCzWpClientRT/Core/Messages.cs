@@ -110,6 +110,14 @@ namespace MapyCzWpClientRT.Core
         public double Longitude;
     }
 
+    /// <summary>Published by whatever shows a place on the map (the search panel): move the map there. Unlike <see cref="CenterOnGpsRequested"/> it does NOT
+    /// arm "follow the GPS" - a place the user looked up must stay where it is, not be dragged back to the user's own position by the next fix.</summary>
+    public sealed class CenterMapRequested
+    {
+        public double Latitude;
+        public double Longitude;
+    }
+
     /// <summary>Published by PoiModule.TryHandleTap (a single hit) or its chooser popup (a
     /// choice among several hits) - PHONE-POI-PLAN's follow-on "open a place page" work. Only
     /// portable, platform-free fields here (an id and a title, both already on PoiPlacement) -

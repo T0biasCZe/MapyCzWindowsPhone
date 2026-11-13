@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Storage;
@@ -74,11 +74,11 @@ namespace MapyCzWpClientRT.Platform
         // set - only the feature content itself was refreshed, not the wire schema). If mapy.cz
         // eventually retires this revision, re-run that same structural diff before bumping it
         // again - don't just swap the number.
-        private const string TileFormatVersion = "19";
+        // (Per style now: MapStyleInfo.TileRevision - the winter style was written for revision 30, whose type ids differ.)
 
         // Matches hillshadeAndSlopeLayer's own <source type="online" path="..."> in style.xml -
         // duplicated here rather than threaded through from the parsed MapStyle, same as
-        // TileFormatVersion above: RTTileStore already duplicates its bundled-asset layout
+        // the tile revision: RTTileStore already duplicates its bundled-asset layout
         // independently of the style file, and this store is constructed before the style is
         // even loaded (RendererModule reads GetStyleBytes() first).
         private const string TerrainUrlBase = "https://vectmap.mapy.cz/wasm/tiles/terrain-v1/";
@@ -111,11 +111,7 @@ namespace MapyCzWpClientRT.Platform
 
         public byte[] GetStyleBytes()
         {
-            byte[] bytes = ReadCached("style:" + Style.Id, () =>
-            {
-                byte[] installed = MapStyleSettings.ReadInstalled(Style);       // null for the bundled tourist style
-                return installed ?? ReadFile(Root + "style.xml");
-            });
+            byte[] bytes = ReadCached("style:" + Style.Id, () => ReadFile(Root + Style.FileName));
             StartSpritePrefetch(bytes);
             return bytes;
         }
@@ -165,18 +161,21 @@ namespace MapyCzWpClientRT.Platform
             string fileName = zoom + "-" + x + "-" + y + ".br4";
             return ReadCached(fileName, () =>
             {
-                byte[] fresh = SourceTileDiskCache.TryLoad("vec", zoom, x, y, SourceTileMaxAgeTicks);
+                // Another tile revision is another set of files: its own cache kind, so styles never see each other's tiles. Revision 19 keeps the
+                // original kind, so the existing cache stays valid.
+                string kind = Style.TileRevision == "19" ? "vec" : "vec" + Style.TileRevision;
+                byte[] fresh = SourceTileDiskCache.TryLoad(kind, zoom, x, y, SourceTileMaxAgeTicks);
                 if (fresh != null) return fresh;
 
-                string url = "https://vectmap.mapy.cz/wasm/tiles/" + TileFormatVersion + "/" + fileName;
+                string url = "https://vectmap.mapy.cz/wasm/tiles/" + Style.TileRevision + "/" + fileName;
                 byte[] live = MapyHttpClient.GetBytes(url);
                 if (live != null)
                 {
-                    SourceTileDiskCache.Save("vec", zoom, x, y, live);
+                    SourceTileDiskCache.Save(kind, zoom, x, y, live);
                     return live;
                 }
 
-                return SourceTileDiskCache.TryLoadStale("vec", zoom, x, y);
+                return SourceTileDiskCache.TryLoadStale(kind, zoom, x, y);
             });
         }
 

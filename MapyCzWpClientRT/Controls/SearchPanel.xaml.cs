@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Windows.Foundation;
@@ -369,7 +369,7 @@ namespace MapyCzWpClientRT.Controls
             HideSuggestions();
 
             if (item.HasPosition)
-                _bus.Publish(new CenterOnGpsRequested { Latitude = item.Lat, Longitude = item.Lon });
+                _bus.Publish(new CenterMapRequested { Latitude = item.Lat, Longitude = item.Lon });
 
             if (item.HasPlaceId)
             {
@@ -535,7 +535,7 @@ namespace MapyCzWpClientRT.Controls
             // CenterMapRequested/ScreenOffsetY, not built here) - with a half-screen card open,
             // "centered" can still land the pin behind it; a real device check will show whether
             // that's actually worth the extra message.
-            _bus.Publish(new CenterOnGpsRequested { Latitude = item.Lat, Longitude = item.Lon });
+            _bus.Publish(new CenterMapRequested { Latitude = item.Lat, Longitude = item.Lon });
         }
 
         private void HideCard()

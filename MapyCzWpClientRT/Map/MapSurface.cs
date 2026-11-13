@@ -59,6 +59,8 @@ namespace MapyCzWpClientRT.Map
 
         /// <summary>Tilted 3D view instead of straight down.</summary>
         public bool Is3D { get; set; }
+
+        /// <summary>Angle below the horizon in 3D mode (90 = straight down); the tilt gesture changes it.</summary>
         public double PitchDegrees { get; set; } = DefaultPitchDegrees;
 
         /// <summary>True once the first complete picture (terrain + map tiles) is on screen.</summary>
@@ -95,7 +97,22 @@ namespace MapyCzWpClientRT.Map
         public void OnPanelSizeChanged()
         {
             if (_paused) return;
-            TryCreateHost();
+            if (_host == null) { TryCreateHost(); return; }
+            if (_panel.ActualWidth < 2 || _panel.ActualHeight < 2) return;
+
+            // Same device and renderer, new buffer size: nothing that is loaded is lost (a keyboard or a rotation must not restart the map).
+            double scale = Math.Max(1.0, DisplayInformation.GetForCurrentView().RawPixelsPerViewPixel);
+            try
+            {
+                Terrain3DLauncher.Resize(_host, (int)Math.Round(_panel.ActualWidth * scale), (int)Math.Round(_panel.ActualHeight * scale),
+                                         (float)_panel.CompositionScaleX, (float)_panel.CompositionScaleY);
+                MarkActive();
+            }
+            catch (Exception ex)
+            {
+                Terrain3DLog.Write("MapSurface: resize failed, recreating the renderer: " + ex.GetType().Name + ": " + ex.Message);
+                TryCreateHost();
+            }
         }
 
         private void HookRendering()

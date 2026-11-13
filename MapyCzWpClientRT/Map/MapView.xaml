@@ -15,6 +15,9 @@
     -->
     <Grid x:Name="RootGrid" Background="#FFDDDDDD" ManipulationMode="TranslateX,TranslateY,Rotate,Scale"
           ManipulationStarted="RootGrid_ManipulationStarted" ManipulationDelta="RootGrid_ManipulationDelta"
+          ManipulationCompleted="RootGrid_ManipulationCompleted"
+          PointerPressed="RootGrid_PointerPressed" PointerReleased="RootGrid_PointerReleased"
+          PointerCanceled="RootGrid_PointerReleased" PointerCaptureLost="RootGrid_PointerReleased"
           Tapped="RootGrid_Tapped">
 
         <!-- The map itself: the 3D renderer draws into this panel (see MapSurface). -->
