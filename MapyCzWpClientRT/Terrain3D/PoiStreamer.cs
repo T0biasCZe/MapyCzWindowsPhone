@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -56,7 +56,7 @@ namespace MapyCzWpClientRT.Terrain3D
         private const int MaxPerCell = 800;
         private const int MaxCells = 40;
         private const int MaxLinesPerCell = 150;
-        private const double IconRequestScale = 2.0;
+        public const double IconRequestScale = 2.0;
         private const double LiftMeters = 6.0;
         private const long StaleMs = 2000;
 
@@ -386,6 +386,7 @@ namespace MapyCzWpClientRT.Terrain3D
                             Source = m.Source,
                             Lat = m.Lat,
                             Lon = m.Lon,
+                            IconId = icon.Id,
                         },
                     },
                 });

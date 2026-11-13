@@ -1,8 +1,8 @@
-namespace MapyCzWpClientRT.Terrain3D
+﻿namespace MapyCzWpClientRT.Terrain3D
 {
     /// <summary>What a tap resolved to. Plain data with no SharpDX types, so the page can hold
     /// and read it freely (see Terrain3DLauncher for why that matters).</summary>
-    internal sealed class TerrainPickInfo
+    public sealed class TerrainPickInfo
     {
         public string Title;
         public string Subtitle;
@@ -10,6 +10,8 @@ namespace MapyCzWpClientRT.Terrain3D
         public long PoiId;
         public string Source;
         public double Lat, Lon;
+        /// <summary>POI icon id (0 = none), for lists that show the icon next to the title.</summary>
+        public long IconId;
     }
 
     /// <summary>One tappable billboard: its anchor in local space (Y = real altitude, exaggeration

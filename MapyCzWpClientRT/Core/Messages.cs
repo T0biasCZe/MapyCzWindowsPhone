@@ -1,6 +1,5 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
-using MapRender.Label;
 using MapRender.Search;
 using MapRender.Route;
 
@@ -10,41 +9,11 @@ namespace MapyCzWpClientRT.Core
     /// communication". Grows alongside real modules that need to talk to each other; not
     /// pre-built ahead of a consumer.</summary>
 
-    /// <summary>One currently-active tile's labels, in the same screen-pixel space its render
-    /// is displayed at.</summary>
-    public sealed class TileLabelInfo
+    /// <summary>Published by the map (MapSurface) when it starts or stops loading: the terrain, map tiles, labels or POIs
+    /// around the view are still arriving. SpinnerModule shows its indicator while this is true.</summary>
+    public sealed class MapLoadingChanged
     {
-        public double Left;
-        public double Top;
-        public IReadOnlyList<LabelCandidate> Labels;
-    }
-
-    /// <summary>Published by RendererModule every time the active tile set OR any active
-    /// tile's screen position changes - i.e. every OnViewChanged, plus whenever a real render
-    /// lands for a tile that's still on screen. LabelModule (or any future overlay that needs
-    /// to know "what's on screen and where") replaces its whole local snapshot with this
-    /// rather than tracking incremental add/remove - simpler, and RendererModule already has
-    /// to recompute this every frame for its own tile positioning anyway.</summary>
-    public sealed class ActiveTileLabels
-    {
-        public IReadOnlyDictionary<string, TileLabelInfo> Tiles;
-
-        /// <summary>True while RendererModule still has tile renders queued or running for the
-        /// CURRENT view (its _pending/_renderQueue aren't both empty) - see
-        /// PHONE-LABEL-PERF-PLAN.md fix #1's "Update" section. LabelModule uses this to defer
-        /// the expensive full re-collect+re-arbitrate pass until the tile set has actually
-        /// settled, instead of repeating it (with an ever-growing candidate set) on every one
-        /// of the many ActiveTileLabels publishes a single bulk tile load produces - each
-        /// publish still carries the CURRENT tiles/positions (so panning/fallback tiles keep
-        /// displaying correctly throughout), only the expensive label rebuild is deferred.</summary>
-        public bool TilesInFlight;
-
-        /// <summary>True from a zoom change until every tile it queued has finished rendering -
-        /// unlike TilesInFlight, does NOT cover ordinary overscan tiles streaming in during a
-        /// plain pan. SpinnerModule uses this (not TilesInFlight) so the loading spinner only
-        /// shows for "a different zoom level's content is loading" - see
-        /// RendererModule._zoomLoadInFlight's doc comment.</summary>
-        public bool ZoomTilesLoading;
+        public bool Loading;
     }
 
     /// <summary>Published by CompassModule on tap - see br4-research/PHONE-ROTATION-PLAN.md
@@ -69,42 +38,6 @@ namespace MapyCzWpClientRT.Core
     /// taps the compass button, then it should go back to auto rotation/fixed to north".</summary>
     public sealed class CycleRotationModeRequested
     {
-    }
-
-    /// <summary>Published by MapView (see MapView.xaml.cs's TryNavigate) right before it defers
-    /// a navigation until tile rendering finishes - drops every QUEUED-but-not-yet-started
-    /// tile render (RendererModule._visibleQueue/_overscanQueue) without touching the couple
-    /// already active on the thread pool. Without this, "wait for tiles to finish" meant
-    /// waiting for the WHOLE viewport+overscan queue to drain one by one (15s on a real
-    /// device) instead of just the already-in-flight renders (MaxConcurrentRenders=2, ~1-2s) -
-    /// see RendererModule.CancelQueuedRenders's doc comment for why only the ACTIVE ones still
-    /// need to be waited out (the real native-thread-safety reason, not just impatience).</summary>
-    public sealed class CancelPendingRendersRequested
-    {
-    }
-
-    /// <summary>Published by LabelModule whenever a background label rebuild starts/finishes
-    /// (see SetResolveInFlight) - lets SpinnerModule show a loading indicator without needing a
-    /// direct reference to LabelModule (modules only ever talk via the Bus).</summary>
-    public sealed class LabelRebuildStateChanged
-    {
-        public bool InFlight;
-    }
-
-    /// <summary>Published by HillshadeModule whenever its combined background GPU work state
-    /// changes (a per-tile bake via PumpRenderQueue/_activeRenderCount, OR a rotation reshade
-    /// batch via _reshadeInFlight - either one is real SharpDX/Direct2D work on a background
-    /// thread). Added alongside LabelRebuildStateChanged/ActiveTileLabels.TilesInFlight - see
-    /// MapView.xaml.cs's _tilesInFlight/_labelsInFlight/_hillshadeInFlight fields' own doc
-    /// comment for why a THIRD such flag was needed (navigating away while ANY of the three is
-    /// in flight crashes the process with a native access violation, not a catchable managed
-    /// exception - hillshade's own background GPU work was the one nothing subscribed to yet,
-    /// which went from "rarely long enough to matter" to a real, hit-in-practice race once
-    /// elevation tiles started coming from a live network fetch instead of always being
-    /// instantly available from a bundled asset (RTTileStore.GetElevationTileBytes).</summary>
-    public sealed class HillshadeReshadeStateChanged
-    {
-        public bool InFlight;
     }
 
     /// <summary>Published by GpsMarkerModule whenever the device-location state changes (a new

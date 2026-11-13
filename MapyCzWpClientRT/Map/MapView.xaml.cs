@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Windows.Foundation;
 using Windows.Graphics.Display;
@@ -102,26 +102,8 @@ namespace MapyCzWpClientRT.Map
         private const double PinchZoomInThreshold = 1.25;
         private const double PinchZoomOutThreshold = 1.0 / PinchZoomInThreshold;
 
-        // See TryNavigate's doc comment - navigating away while RendererModule still has a
-        // GPU tile render in flight (SharpDX/Direct2D on a background thread, RenderTileAsync),
-        // OR LabelModule has a background label rebuild in flight (DirectWrite curved-label
-        // rasterization, also native/COM, also off the UI thread), OR HillshadeModule has a
-        // background GPU bake/reshade in flight (also SharpDX/Direct2D, also off the UI thread)
-        // crashes the process with a native access violation, not a catchable managed exception
-        // - THREE separate background native-interop workers, any one racing a page teardown is
-        // enough. Waiting for ALL THREE to go false (RendererModule fixed the crash for one;
-        // LabelModule's was still reachable through the very same menu, just on different
-        // timing - the SettingsPage repro that found it; HillshadeModule's was the last one
-        // found, once live-network elevation-tile fetching made its background bakes common
-        // enough in practice to actually get hit, not just theoretically possible) sidesteps the
-        // race entirely. A real fix (properly cancelling/draining in-flight native work on
-        // navigate-away, for all three) is real work, tracked as part of PHONE-GPU-RENDERER-
-        // PLAN.md's upcoming Stage 3 threading pass.
-        private bool _tilesInFlight;
-        private bool _labelsInFlight;
-        private bool _hillshadeInFlight;
-        private Type _pendingNavigationType;
-        private object _pendingNavigationParameter;
+        private MapSurface _surface;
+        private bool _styleSwitching;
         private IModuleBus _bus;
 
         public MapView()
@@ -200,10 +182,12 @@ namespace MapyCzWpClientRT.Map
             ApplyDisplayScale();
             UpdateViewportMetrics();
             NotifyViewChanged();
+            if (_surface != null) _surface.Resume();
         }
 
         private void MapView_Unloaded(object sender, RoutedEventArgs e)
         {
+            if (_surface != null) _surface.Pause();
             try
             {
                 DisplayInformation.GetForCurrentView().DpiChanged -= DisplayInformation_DpiChanged;
@@ -403,8 +387,12 @@ namespace MapyCzWpClientRT.Map
         public void Initialize(IEnumerable<IMapModule> modules, ILog log, IBackgroundRunner background, IDispatcher ui, IModuleBus bus)
         {
             _bus = bus;
-            var context = new ModuleContext(_transform, background, ui, log, bus);
+            // The map's picture. Created here (not in the constructor) because it needs the bus; it starts drawing in Loaded.
+            _surface = new MapSurface(ScenePanel, _transform, Dispatcher, bus);
+            var context = new ModuleContext(_surface, _transform, background, ui, log, bus);
             _host = new ModuleHost(context);
+            Layers.StyleSelected += Layers_StyleSelected;
+            Layers.Mode3DChanged += on3D => { _surface.Is3D = on3D; _surface.MarkActive(); NotifyViewChanged(); };
 
             // MapView owns _transform (the only mutable IMapViewTransform instance) - see
             // ResetRotationRequested's doc comment for why this is a Bus subscription rather
@@ -499,29 +487,6 @@ namespace MapyCzWpClientRT.Map
                 if (_followGps && _haveFix) ApplyFollowGps(_followLat, _followLon);
             });
 
-            // Tracks RendererModule's GPU-tile-render, LabelModule's background-rebuild, and
-            // HillshadeModule's background GPU bake/reshade in-flight state, purely so
-            // navigating to another page (see TryNavigate) can wait for ALL THREE background
-            // workers to actually finish first, not just some of them - see TryNavigate's doc
-            // comment for why this needs to cover all three (HillshadeReshadeStateChanged is the
-            // one added latest - see that message's own doc comment for why it took a real
-            // device crash to notice it was missing).
-            bus.Subscribe<ActiveTileLabels>(msg =>
-            {
-                _tilesInFlight = msg.TilesInFlight;
-                TryResolvePendingNavigation();
-            });
-            bus.Subscribe<LabelRebuildStateChanged>(msg =>
-            {
-                _labelsInFlight = msg.InFlight;
-                TryResolvePendingNavigation();
-            });
-            bus.Subscribe<HillshadeReshadeStateChanged>(msg =>
-            {
-                _hillshadeInFlight = msg.InFlight;
-                TryResolvePendingNavigation();
-            });
-
             // PHONE-POI-PLAN follow-on - PoiModule (and its chooser popup) only ever publishes
             // the portable id+title (see OpenPlaceRequested's own doc comment for why); this is
             // the one place that turns that into a real Frame navigation, same as
@@ -610,6 +575,7 @@ namespace MapyCzWpClientRT.Map
                 Visibility visibility = value ? Visibility.Visible : Visibility.Collapsed;
                 TopBar.Visibility = visibility;
                 ZoomButtonsPanel.Visibility = visibility;
+                Layers.Visibility = visibility;
                 if (!value)
                 {
                     MenuOverlay.Visibility = Visibility.Collapsed;
@@ -645,6 +611,8 @@ namespace MapyCzWpClientRT.Map
         /// comment.</summary>
         private void RootGrid_Tapped(object sender, TappedRoutedEventArgs e)
         {
+            if (_surface != null) _surface.MarkActive();
+            if (Layers.IsOpen) { Layers.Collapse(); return; }
             if (_tapTargets.Count == 0) return;
 
             Point pos = e.GetPosition(RootGrid);
@@ -872,58 +840,39 @@ namespace MapyCzWpClientRT.Map
             TryNavigate(typeof(MapyCzWpClientRT.Pages.SettingsPage));
         }
 
-        // Real - replaces MapPage's old floating "spikes" debug button now that this menu is
-        // the real debug/settings entry point (see MapPage.xaml's removed SpikesButton).
-        private void MenuSpike_Tapped(object sender, TappedRoutedEventArgs e)
-        {
-            MenuOverlay.Visibility = Visibility.Collapsed;
-            e.Handled = true;
-            TryNavigate(typeof(MapyCzWpClientRT.SpikePageRT));
-        }
-
-        /// <summary>Navigates immediately if NONE of the three background native-interop workers
-        /// are in flight; otherwise defers until TilesInFlight, LabelsInFlight, AND
-        /// HillshadeInFlight are all false (see the _tilesInFlight/_labelsInFlight/
-        /// _hillshadeInFlight fields' doc comment for why this exists at all - a real
-        /// native-thread crash, not caution for its own sake). Only the most recent
-        /// pending request wins if this is somehow called again before the first one resolves -
-        /// matches "the user tapped again" being the only realistic case. parameter is optional
-        /// (null for the existing SettingsPage/SpikePageRT callers) and is handed straight to
-        /// Frame.Navigate - see OpenPlaceRequested's subscription above for the PlacePage
-        /// caller that actually uses it.</summary>
+        /// <summary>Opens another page. Posted to a fresh dispatcher turn - see <see cref="NavigateOnFreshDispatcherTurn"/>.</summary>
         private void TryNavigate(Type pageType, object parameter = null)
         {
-            if (!_tilesInFlight && !_labelsInFlight && !_hillshadeInFlight)
-            {
-                NavigateOnFreshDispatcherTurn(pageType, parameter);
-                return;
-            }
-
-            // Don't make the user wait out the WHOLE tile queue (viewport+overscan can be many
-            // tiles, ~15s on a real device) - only the couple already active on the thread pool
-            // (MaxConcurrentRenders=2) actually need to finish before it's safe to navigate.
-            // See CancelPendingRendersRequested's doc comment. Nothing equivalent exists for a
-            // label rebuild already in flight - LabelModule has no cancel API today, so that
-            // half just waits it out (in practice fast; it was already moved off the UI thread
-            // specifically to stay bounded - see PHONE-LABEL-THREADING-PLAN.md).
-            _bus?.Publish(new CancelPendingRendersRequested());
-            _pendingNavigationType = pageType;
-            _pendingNavigationParameter = parameter;
+            NavigateOnFreshDispatcherTurn(pageType, parameter);
         }
 
-        /// <summary>Fires the deferred navigation (see TryNavigate) once ALL THREE background
-        /// workers have gone idle - called from the ActiveTileLabels, LabelRebuildStateChanged,
-        /// AND HillshadeReshadeStateChanged subscriptions above, since any one of them going
-        /// false might be the one that was still blocking.</summary>
-        private void TryResolvePendingNavigation()
+        private void ScenePanel_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (_tilesInFlight || _labelsInFlight || _hillshadeInFlight || _pendingNavigationType == null) return;
+            if (_surface != null) _surface.OnPanelSizeChanged();
+        }
 
-            var type = _pendingNavigationType;
-            var parameter = _pendingNavigationParameter;
-            _pendingNavigationType = null;
-            _pendingNavigationParameter = null;
-            NavigateOnFreshDispatcherTurn(type, parameter);
+        /// <summary>The user picked another map style: make sure its style file is on the phone (downloaded the first time),
+        /// then select it and restart the map streaming with it. A style that cannot be fetched is not selected.</summary>
+        private async void Layers_StyleSelected(MapStyleInfo style)
+        {
+            if (_styleSwitching) return;
+            _styleSwitching = true;
+            try
+            {
+                Layers.SetStatus(Platform.Loc.S("MapLayers_Downloading", "Stahuji styl..."));
+                bool ok = await System.Threading.Tasks.Task.Run(() => MapStyleSettings.EnsureInstalled(style));
+                if (!ok) { Layers.SetStatus(Platform.Loc.S("MapLayers_Failed", "Styl se nepodařilo stáhnout.")); return; }
+                MapStyleSettings.SetCurrent(style);
+                _surface.ReloadMap();
+                Layers.Refresh();
+                Layers.SetStatus(null);
+                Layers.Collapse();
+            }
+            catch (Exception ex)
+            {
+                Layers.SetStatus(ex.GetType().Name);
+            }
+            finally { _styleSwitching = false; }
         }
 
         /// <summary>The ONLY place Frame.Navigate is actually called - always posted to a fresh
@@ -957,6 +906,7 @@ namespace MapyCzWpClientRT.Map
         private void NotifyViewChanged()
         {
             _host?.NotifyViewChanged(_transform.Current);
+            if (_surface != null) _surface.MarkActive();
 
             // Restart (not just start) the debounce on every change, so a continuous gesture
             // only ever writes once, after it settles - see SaveViewState's doc comment.

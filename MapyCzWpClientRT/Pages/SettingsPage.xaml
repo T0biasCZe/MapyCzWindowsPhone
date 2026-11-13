@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="MapyCzWpClientRT.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -100,28 +100,14 @@
                                 Foreground="#FF202020" Click="ClearSourceCacheButton_Click"/>
 
                         <!--
-                        Persisted via Core/HillshadeSettings.cs, same set-once-forget shape as
-                        the tile-scale radio buttons above - read by HillshadeModule's own
-                        Initialize (Modules/Hillshade/HillshadeModule.cs), not RendererModule,
-                        since the separate-overlay rewrite (PHONE-HILLSHADE-PLAN.md). Foreground
-                        set explicitly for the same reason as everywhere else on this page -
-                        ToggleSwitch's Header/OnContent/OffContent default to the app's (white)
-                        theme foreground, invisible against this page's White background.
+                        Persisted via Core/HillshadeSettings.cs, same set-once-forget shape as the tile-scale radio buttons above -
+                        read when the map's renderer is created (Map/MapSurface.cs). Foreground set explicitly for the same reason as
+                        everywhere else on this page - ToggleSwitch's Header/OnContent/OffContent default to the app's (white) theme
+                        foreground, invisible against this page's White background.
                         -->
                         <ToggleSwitch x:Name="HillshadeToggle" Header="Stínování terénu (hillshade)"
                                       Foreground="#FF202020" Margin="0,24,0,0"
                                       Toggled="HillshadeToggle_Toggled"/>
-
-                        <!--
-                        Persisted via Core/StopMapSettings.cs - read by StopMapPage's own
-                        OnNavigatedTo (TRANSIT-UI-PLAN.md "Setting: street labels on the stop
-                        map"), NOT the main map (MapPage always shows labels). Off by default -
-                        see that settings class's own doc comment for the navigation-latency
-                        cost this trades off.
-                        -->
-                        <ToggleSwitch x:Name="StopMapLabelsToggle" Header="Popisky ulic na mapě stanoviště"
-                                      Foreground="#FF202020" Margin="0,12,0,0"
-                                      Toggled="StopMapLabelsToggle_Toggled"/>
 
                         <!--
                         Core/GpsSmoothingSettings.cs. NOT set-once-forget like the two toggles
@@ -151,11 +137,6 @@
                         <TextBox x:Name="ProxyUrlBox" Foreground="#FF202020"
                                  InputScope="Url" TextChanged="ProxyUrlBox_TextChanged"/>
 
-                        <!--
-                        Developer experiment, deliberately at the very bottom and low-key: a 3D
-                        terrain scene built from the same terrain-v1 elevation tiles the hillshade
-                        uses (Terrain3D/). Nothing to do with the real map view.
-                        -->
                         <TextBlock x:Name="CrashLogHeading" Text="Chybový záznam" FontSize="20"
                                    Foreground="#FF202020" Margin="0,32,0,0"/>
                         <TextBlock x:Name="CrashLogText" Text="" FontSize="11" Foreground="Gray"
@@ -163,8 +144,6 @@
                         <Button x:Name="ClearCrashLogButton" Content="Vymazat záznam"
                                 Foreground="#FF202020" Click="ClearCrashLogButton_Click"/>
 
-                        <Button x:Name="Terrain3DButton" Content="3D terén (test)" Margin="0,32,0,24"
-                                Foreground="#FF202020" Click="Terrain3DButton_Click"/>
                     </StackPanel>
                     </ScrollViewer>
                 </DataTemplate>

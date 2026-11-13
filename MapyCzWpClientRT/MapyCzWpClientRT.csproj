@@ -152,20 +152,12 @@
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
     <Compile Include="IBackPressOverride.cs" />
-    <Compile Include="DirectXSpike.cs" />
-    <Compile Include="D2DTileSpike.cs" />
-    <Compile Include="DirectWriteSpike.cs" />
-    <Compile Include="CubeDemo.cs" />
     <Compile Include="MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="SpikePageRT.xaml.cs">
-      <DependentUpon>SpikePageRT.xaml</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Core\IMapModule.cs" />
     <Compile Include="Core\IMapTapTarget.cs" />
-    <Compile Include="Core\ServiceRegistry.cs" />
     <Compile Include="Core\ModuleHost.cs" />
     <Compile Include="Core\ModuleContext.cs" />
     <Compile Include="Core\ModuleBus.cs" />
@@ -181,14 +173,32 @@
     <Compile Include="Terrain3D\LabelSystem.cs" />
     <Compile Include="Terrain3D\LabelSystemLines.cs" />
     <Compile Include="Terrain3D\TerrainMemoryBudget.cs" />
+    <Compile Include="Terrain3D\Gpu\BillboardPipeline.cs" />
+    <Compile Include="Terrain3D\Gpu\FrameConstants.cs" />
+    <Compile Include="Terrain3D\Gpu\GpuContext.cs" />
+    <Compile Include="Terrain3D\Gpu\ShaderLibrary.cs" />
+    <Compile Include="Terrain3D\Gpu\Shaders\CommonShaders.cs" />
+    <Compile Include="Terrain3D\Gpu\Shaders\TerrainShaders.cs" />
+    <Compile Include="Terrain3D\Gpu\Shaders\TextShaders.cs" />
+    <Compile Include="Terrain3D\Gpu\Shaders\LineShaders.cs" />
+    <Compile Include="Terrain3D\Gpu\Shaders\BillboardShaders.cs" />
+    <Compile Include="Terrain3D\Layers\FrameInfo.cs" />
+    <Compile Include="Terrain3D\Layers\IRenderLayer.cs" />
+    <Compile Include="Terrain3D\Layers\PickingService.cs" />
+    <Compile Include="Terrain3D\Layers\MapTextureManager.cs" />
+    <Compile Include="Terrain3D\Layers\TerrainShading.cs" />
+    <Compile Include="Terrain3D\Layers\TerrainLayer.cs" />
+    <Compile Include="Terrain3D\Layers\TextLayer.cs" />
+    <Compile Include="Terrain3D\Layers\PoiLayer.cs" />
+    <Compile Include="Terrain3D\Layers\PolylineLayer.cs" />
+    <Compile Include="Terrain3D\Layers\MarkerLayer.cs" />
+    <Compile Include="Terrain3D\Overlays\OverlayModel.cs" />
+    <Compile Include="Terrain3D\Layers\PeakLabelLayer.cs" />
     <Compile Include="Core\MapStyleSettings.cs" />
     <Compile Include="Core\ViewStateSettings.cs" />
     <Compile Include="Core\HillshadeSettings.cs" />
-    <Compile Include="Core\StopMapSettings.cs" />
     <Compile Include="Core\GpsSmoothingSettings.cs" />
     <Compile Include="Core\BackpackStore.cs" />
-    <Compile Include="Modules\Labels\LabelModule.cs" />
-    <Compile Include="Modules\Labels\LabelSurface.cs" />
     <Compile Include="Modules\Compass\CompassModule.cs" />
     <Compile Include="Modules\Gps\GpsButtonModule.cs" />
     <Compile Include="Modules\Gps\GpsMarkerModule.cs" />
@@ -205,21 +215,17 @@
     <Compile Include="Platform\Loc.cs" />
     <Compile Include="Map\MapProjection.cs" />
     <Compile Include="Map\MapViewTransform.cs" />
+    <Compile Include="Map\MapSurface.cs" />
+    <Compile Include="Platform\AssetImages.cs" />
+    <Compile Include="Modules\Poi\PoiTapModule.cs" />
     <Compile Include="Map\MapView.xaml.cs">
       <DependentUpon>MapView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Modules\Renderer\RendererModule.cs" />
     <Compile Include="Modules\Renderer\DiskTileCache.cs" />
     <Compile Include="Modules\Renderer\SourceTileDiskCache.cs" />
     <Compile Include="Modules\Renderer\CacheSizeLedger.cs" />
-    <Compile Include="Modules\Renderer\NullTileDrawSink.cs" />
-    <Compile Include="Modules\Renderer\HillshadeGpuHost.cs" />
-    <Compile Include="Modules\Renderer\ElevationTileCache.cs" />
-    <Compile Include="Modules\Renderer\HillshadeBaker.cs" />
-    <Compile Include="Modules\Hillshade\HillshadeModule.cs" />
     <Compile Include="Modules\Poi\PoiGridCache.cs" />
     <Compile Include="Modules\Poi\PoiIconCache.cs" />
-    <Compile Include="Modules\Poi\PoiModule.cs" />
     <Compile Include="Modules\Poi\PoiPhotosClient.cs" />
     <Compile Include="Modules\Poi\PoiReviewsClient.cs" />
     <Compile Include="Modules\Poi\StopSignsModule.cs" />
@@ -249,7 +255,7 @@
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Terrain3D\HeightField.cs" />
-    <Compile Include="Terrain3D\TerrainMesh.cs" />
+    <Compile Include="Terrain3D\TerrainChunk.cs" />
     <Compile Include="Terrain3D\TerrainScene.cs" />
     <Compile Include="Terrain3D\TerrainCameraState.cs" />
     <Compile Include="Terrain3D\TerrainRenderer.cs" />
@@ -258,11 +264,7 @@
     <Compile Include="Terrain3D\Terrain3DLog.cs" />
     <Compile Include="Terrain3D\PeakFinder.cs" />
     <Compile Include="Terrain3D\LabelTextureFactory.cs" />
-    <Compile Include="Terrain3D\TerrainDrape.cs" />
-    <Compile Include="Terrain3D\TerrainRings.cs" />
-    <Compile Include="Pages\Terrain3DPage.xaml.cs">
-      <DependentUpon>Terrain3DPage.xaml</DependentUpon>
-    </Compile>
+    <Compile Include="Terrain3D\MapTileRaster.cs" />
     <Compile Include="Pages\BackpackPage.xaml.cs">
       <DependentUpon>BackpackPage.xaml</DependentUpon>
     </Compile>
@@ -361,10 +363,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="SpikePageRT.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
     <Page Include="Map\MapView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -390,10 +388,6 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\SettingsPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Pages\Terrain3DPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

@@ -1,4 +1,4 @@
-using Windows.UI;
+﻿using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
@@ -8,15 +8,8 @@ using MapyCzWpClientRT.Core;
 namespace MapyCzWpClientRT.Modules.Spinner
 {
     /// <summary>
-    /// Top-left loading indicator - shown while either of two DELIBERATELY NARROW signals is
-    /// active: RendererModule's ActiveTileLabels.ZoomTilesLoading (true only from a ZOOM CHANGE
-    /// until its own tiles finish - NOT ordinary overscan tiles streaming in during a plain pan,
-    /// which would otherwise make the spinner run almost constantly and stop meaning anything -
-    /// the user's own explicit ask: "it should only spin when tiles of a different zoom level
-    /// are loading, so the user knows the zoom gesture was successful") or LabelModule's own
-    /// background rebuild (LabelRebuildStateChanged - covers "re-rendering labels for a new
-    /// rotation"). One combined indicator rather than two separate ones - the user just needs
-    /// to know "something is still loading", not WHICH of the two.
+    /// Top-left loading indicator - shown while the map reports (MapLoadingChanged) that terrain, map tiles, labels or POIs
+    /// around the view are still arriving.
     ///
     /// Chrome band, same self-positioning approach CompassModule uses (a bare Canvas doesn't
     /// support XAML alignment, so this positions itself via Canvas.Left/Top against the live
@@ -36,8 +29,7 @@ namespace MapyCzWpClientRT.Modules.Spinner
         private RotateTransform _spinTransform;
         private DispatcherTimer _timer;
 
-        private bool _zoomTilesLoading;
-        private bool _labelsInFlight;
+        private bool _loading;
 
         public object CreateLayerVisual()
         {
@@ -66,15 +58,9 @@ namespace MapyCzWpClientRT.Modules.Spinner
 
         public void Initialize(IModuleContext context)
         {
-            context.Bus.Subscribe<ActiveTileLabels>(msg =>
+            context.Bus.Subscribe<MapLoadingChanged>(msg =>
             {
-                _zoomTilesLoading = msg.ZoomTilesLoading;
-                UpdateVisibility();
-            });
-
-            context.Bus.Subscribe<LabelRebuildStateChanged>(msg =>
-            {
-                _labelsInFlight = msg.InFlight;
+                _loading = msg.Loading;
                 UpdateVisibility();
             });
         }
@@ -88,7 +74,7 @@ namespace MapyCzWpClientRT.Modules.Spinner
 
         private void UpdateVisibility()
         {
-            bool visible = _zoomTilesLoading || _labelsInFlight;
+            bool visible = _loading;
             if (visible == (_root.Visibility == Visibility.Visible)) return;
 
             _root.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;

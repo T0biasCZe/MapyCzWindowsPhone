@@ -1,12 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
 using MapyCzWpClientRT.Core;
-using MapyCzWpClientRT.Modules.Labels;
 using MapyCzWpClientRT.Modules.Poi;
-using MapyCzWpClientRT.Modules.Renderer;
 using MapyCzWpClientRT.Platform;
 
 namespace MapyCzWpClientRT.Pages
@@ -37,13 +35,8 @@ namespace MapyCzWpClientRT.Pages
             var ui = new PhoneDispatcher(Dispatcher);
             var bus = new ModuleBus();
 
-            // Reduced array per TRANSIT-UI-PLAN.md's "Setting: street labels on the stop map" -
-            // this is genuinely a one-line conditional because MapView.Initialize already takes
-            // an arbitrary module array; LabelModule (when present) is inserted directly above
-            // RendererModule/below StopSignsModule by band order regardless of list position
-            // (MapView.InsertInBandOrder sorts by MapLayerBand, not registration order).
-            var modules = new List<IMapModule> { new RendererModule(), new StopSignsModule(signs, highlightId) };
-            if (StopMapSettings.Load()) modules.Add(new LabelModule());
+            // The map itself is MapView's own picture; the only module here is the stop-sign badges.
+            var modules = new List<IMapModule> { new StopSignsModule(signs, highlightId) };
 
             Map.ChromeVisible = false;
             Map.Initialize(modules, log, background, ui, bus);

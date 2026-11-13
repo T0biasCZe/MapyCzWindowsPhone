@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using Windows.UI.Xaml;
@@ -97,14 +97,6 @@ namespace MapyCzWpClientRT.Pages
                 finally { _syncingFromStorage = false; }
             }
 
-            var stopMapLabelsToggle = panel.FindName("StopMapLabelsToggle") as ToggleSwitch;
-            if (stopMapLabelsToggle != null)
-            {
-                _syncingFromStorage = true;
-                try { stopMapLabelsToggle.IsOn = StopMapSettings.Load(); }
-                finally { _syncingFromStorage = false; }
-            }
-
             var gpsSmoothingToggle = panel.FindName("GpsSmoothingToggle") as ToggleSwitch;
             if (gpsSmoothingToggle != null)
             {
@@ -154,15 +146,11 @@ namespace MapyCzWpClientRT.Pages
             var hillshadeToggle = panel.FindName("HillshadeToggle") as ToggleSwitch;
             if (hillshadeToggle != null)
                 hillshadeToggle.Header = Loc.S("Settings_Hillshade", "Stínování terénu (hillshade)");
-            var stopMapLabelsToggle = panel.FindName("StopMapLabelsToggle") as ToggleSwitch;
-            if (stopMapLabelsToggle != null)
-                stopMapLabelsToggle.Header = Loc.S("Settings_StopMapLabels", "Popisky ulic na mapě stanoviště");
             var gpsSmoothingToggle = panel.FindName("GpsSmoothingToggle") as ToggleSwitch;
             if (gpsSmoothingToggle != null)
                 gpsSmoothingToggle.Header = Loc.S("Settings_GpsSmoothing", "Vyhlazování polohy GPS");
             Loc.ApplyText(panel.FindName("GpsSmoothingHintText") as TextBlock, "Settings_GpsSmoothingHint");
 
-            Loc.ApplyContent(panel.FindName("Terrain3DButton") as ContentControl, "Settings_Terrain3D");
             Loc.ApplyText(panel.FindName("ProxyHeading") as TextBlock, "Settings_ProxyHeading");
             Loc.ApplyText(panel.FindName("ProxyHintText") as TextBlock, "Settings_ProxyHint");
         }
@@ -292,22 +280,6 @@ namespace MapyCzWpClientRT.Pages
         {
             if (_syncingFromStorage) return;
             HillshadeSettings.Save(((ToggleSwitch)sender).IsOn);
-        }
-
-        private void StopMapLabelsToggle_Toggled(object sender, RoutedEventArgs e)
-        {
-            if (_syncingFromStorage) return;
-            StopMapSettings.Save(((ToggleSwitch)sender).IsOn);
-        }
-
-        private void Terrain3DButton_Click(object sender, RoutedEventArgs e)
-        {
-            // Posted rather than navigated inline: a synchronous Frame.Navigate from an input
-            // handler crashes natively on this platform - see wp81-navigate-from-input-handler.
-            var ignored = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
-            {
-                Frame?.Navigate(typeof(Terrain3DPage));
-            });
         }
 
         private void GpsSmoothingToggle_Toggled(object sender, RoutedEventArgs e)

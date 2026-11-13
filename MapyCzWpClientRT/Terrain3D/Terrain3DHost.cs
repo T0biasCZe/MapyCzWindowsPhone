@@ -47,28 +47,24 @@ namespace MapyCzWpClientRT.Terrain3D
             return ((Terrain3DHost)host).Pick(xPx, yPx, paddingPx);
         }
 
+        /// <summary>Every target within the radius of a tap (PHYSICAL pixels), nearest first.</summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void SetTileTexture(object host, int slot, TerrainTexture texture)
+        public static System.Collections.Generic.List<TerrainPickInfo> PickAll(object host, float xPx, float yPx, float radiusPx)
         {
-            ((Terrain3DHost)host).SetTileTexture(slot, texture);
+            return ((Terrain3DHost)host).PickAll(xPx, yPx, radiusPx);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void SetPlaceLabels(object host, System.Collections.Generic.List<PlaceLabel> labels)
+        public static void SetDrawOptions(object host, bool drape, bool placeNames, float curvature, bool shading)
         {
-            ((Terrain3DHost)host).SetPlaceLabels(labels);
+            ((Terrain3DHost)host).SetDrawOptions(drape, placeNames, curvature, shading);
         }
 
+        /// <summary>The overlay data (markers, lines) the renderer draws; owned by the map control, so it survives the host being recreated.</summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void SetDrawOptions(object host, bool drape, bool placeNames, float curvature)
+        public static void SetOverlays(object host, OverlayModel model)
         {
-            ((Terrain3DHost)host).SetDrawOptions(drape, placeNames, curvature);
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void AddRing(object host, TerrainRing ring)
-        {
-            ((Terrain3DHost)host).AddRing(ring);
+            ((Terrain3DHost)host).SetOverlays(model);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -238,28 +234,16 @@ namespace MapyCzWpClientRT.Terrain3D
             _renderer.SetScene(scene);
         }
 
-        public void SetTileTexture(int slot, TerrainTexture texture)
-        {
-            if (_renderer != null) _renderer.SetTileTexture(slot, texture);
-        }
-
-        public void SetPlaceLabels(System.Collections.Generic.List<PlaceLabel> labels)
-        {
-            if (_renderer != null) _renderer.AddPlaceLabels(labels);
-        }
-
-        public void SetDrawOptions(bool drape, bool placeNames, float curvature)
+        public void SetDrawOptions(bool drape, bool placeNames, float curvature, bool shading)
         {
             if (_renderer == null) return;
             _renderer.DrapeEnabled = drape;
             _renderer.PlaceNamesEnabled = placeNames;
             _renderer.Curvature = curvature;
+            _renderer.ShadingEnabled = shading;
         }
 
-        public void AddRing(TerrainRing ring)
-        {
-            if (_renderer != null) _renderer.AddRing(ring);
-        }
+        public void SetOverlays(OverlayModel model) { if (_renderer != null) _renderer.Overlays = model; }
 
         public string TreeStats { get { return _renderer != null ? _renderer.TreeStats : ""; } }
 
@@ -279,6 +263,11 @@ namespace MapyCzWpClientRT.Terrain3D
         public TerrainPickInfo Pick(float xPx, float yPx, float paddingPx)
         {
             return _renderer != null ? _renderer.Pick(xPx, yPx, paddingPx) : null;
+        }
+
+        public System.Collections.Generic.List<TerrainPickInfo> PickAll(float xPx, float yPx, float radiusPx)
+        {
+            return _renderer != null ? _renderer.PickAll(xPx, yPx, radiusPx) : new System.Collections.Generic.List<TerrainPickInfo>();
         }
 
         public void RenderFrame(TerrainCameraState camera, float exaggeration)

@@ -1,12 +1,9 @@
-using Windows.UI.Xaml.Controls;
+﻿using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
 using MapyCzWpClientRT.Core;
 using MapyCzWpClientRT.Modules.Compass;
 using MapyCzWpClientRT.Modules.Gps;
-using MapyCzWpClientRT.Modules.Hillshade;
-using MapyCzWpClientRT.Modules.Labels;
 using MapyCzWpClientRT.Modules.Poi;
-using MapyCzWpClientRT.Modules.Renderer;
 using MapyCzWpClientRT.Modules.Route;
 using MapyCzWpClientRT.Modules.Search;
 using MapyCzWpClientRT.Modules.Spinner;
@@ -37,24 +34,13 @@ namespace MapyCzWpClientRT.Pages
             _bus = bus;
             _perfFlusher = new PerfFlusher(log);
 
-            // Registration order matters here beyond just startup - see PHONE-APP-PLAN.md
-            // "Layer bands": RendererModule must exist (and subscribe nothing itself) before
-            // LabelModule subscribes to ActiveTileLabels, so LabelModule never misses a
-            // publish. Band order (BaseTiles under PointLabels) is enforced separately by
-            // MapView.Initialize's InsertInBandOrder, not by this list's order.
-            // PHONE-HILLSHADE-PLAN.md (separate-overlay rewrite) Stage 3 - HillshadeModule
-            // registered as its own module, Band=Terrain (sits directly above BaseTiles in
-            // MapView's band ordering), entirely independent of RendererModule now.
-            // PHONE-POI-PLAN Stage 3 - PoiModule registered as its own module, Band=PoiIcons
-            // (upright sibling canvas, see that module's own doc comment), independent of every
-            // other module - it only reads the live view + the network/disk POI caches.
-            // SearchPinsModule (PHONE-SEARCH-UI-PLAN.md) - map-space pins for Controls/
-            // SearchPanel's drawer/card, driven entirely over the bus (SearchResultsChanged/
-            // SearchSelectionChanged/SearchCleared); Band=Markers, so it draws over POI icons.
-            // RouteModule (PHONE-ROUTE-BACKEND-PLAN.md step 6) - the planned-route line, driven
-            // entirely over the bus (PlanRouteRequested/SelectRouteAlternativeRequested/
-            // RoutePlanCleared); Band=MapOverlay, so it draws under labels/POI icons/markers.
-            var modules = new IMapModule[] { new RendererModule(), new HillshadeModule(), new LabelModule(), new PoiModule(), new GpsSmoothingModule(), new GpsMarkerModule(), new CompassModule(), new GpsButtonModule(), new SpinnerModule(), new SearchPinsModule(), new RouteModule() };
+            // The map's picture is MapView's own MapSurface (the 3D renderer); modules only add behaviour and chrome on top
+            // of it, talking over the bus.
+            var modules = new IMapModule[]
+            {
+                new GpsSmoothingModule(), new GpsMarkerModule(), new CompassModule(), new GpsButtonModule(), new SpinnerModule(),
+                new PoiTapModule(), new SearchPinsModule(), new RouteModule(),
+            };
             Map.Initialize(modules, log, background, ui, bus);
 
             // Reopen wherever the user last left the map (MapView persists this on a debounce

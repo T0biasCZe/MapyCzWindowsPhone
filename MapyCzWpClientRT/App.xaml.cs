@@ -132,9 +132,7 @@ namespace MapyCzWpClientRT
                 // When the navigation stack isn't restored navigate to the first page,
                 // configuring the new page by passing required information as a navigation
                 // parameter
-                // Real entry page as of Stage 0/1 - see br4-research/PHONE-APP-PLAN.md's
-                // staging table. SpikePageRT (the Phase P harness) is still reachable via
-                // MapPage's "spikes" button for device smoke-testing.
+                // Real entry page - see br4-research/PHONE-APP-PLAN.md's staging table.
                 if (!rootFrame.Navigate(typeof(MapyCzWpClientRT.Pages.MapPage), e.Arguments))
                 {
                     throw new Exception("Failed to create initial page");

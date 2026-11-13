@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -10,57 +10,21 @@ using MapyCzWpClientRT.Platform;
 
 namespace MapyCzWpClientRT.Terrain3D
 {
-    /// <summary>All the quads that share one icon texture, so the whole group is one draw call.
-    /// Vertex layout (7 floats): anchor x,y,z (local metres; y = real altitude, exaggeration is
-    /// applied in the shader) then corner x,y (SCREEN pixels from the anchor, y up) then u,v.</summary>
-    internal sealed class PoiBillboardGroup
-    {
-        public const int FloatsPerVertex = 7;
-
-        public int IconWidth, IconHeight;
-        public int[] IconPixels;        // 0xAARRGGBB, straight alpha
-        public float[] Vertices;
-        public ushort[] Indices;
-        public int QuadCount;
-    }
-
-    /// <summary>Everything the renderer needs, fully built on CPU - no GPU object in here, so it
-    /// can be produced on a background thread and survives a device re-creation (rotation).</summary>
+    /// <summary>Everything the renderer needs to start, fully built on CPU - no GPU object in here, so it can be produced on a background thread and
+    /// survives a device re-creation (rotation). The terrain itself streams as a quadtree inside the renderer; this supplies the coordinate frame, the
+    /// quadtree, the summits found in the start block and the POI names that label them.</summary>
     internal sealed class TerrainScene
     {
         public HeightField Field;
         public TerrainQuadtree Tree;
-        public List<TerrainChunk> Chunks;
-        public List<PoiBillboardGroup> Billboards = new List<PoiBillboardGroup>();
         public int PoiCount;
         public int TilesLoaded;
 
-        /// <summary>Tappable POI billboards (the renderer adds the peak labels to its own pick
-        /// list at upload time, since only it knows how big their text came out).</summary>
-        public List<TerrainPickable> Pickables = new List<TerrainPickable>();
         public List<TerrainPeak> Peaks = new List<TerrainPeak>();
         public List<NameCandidate> NameCandidates = new List<NameCandidate>();
-        /// <summary>Draped map tiles, 4 per chunk (slot = chunk * 4 + row * 2 + column), filled in
-        /// AFTER the scene is first shown as TerrainDrapeLoader finishes each tile. Kept on the scene
-        /// (CPU side) so a device re-creation can re-upload them. Entries stay null until they arrive.</summary>
-        public TerrainTexture[] TileTextures;
-
-        /// <summary>Distant, coarser terrain blocks (z11 then z9), added after the scene is first shown.
-        /// UI thread only - kept so a device re-creation can re-upload them.</summary>
-        public List<TerrainRing> Rings = new List<TerrainRing>();
-        public List<PlaceLabel> PlaceLabels;
         public string Timings;          // per-stage wall-clock report, shown on the page
         public string PoiNote;          // why there are no POIs, when there are none
 
-        public int TriangleCount
-        {
-            get
-            {
-                int t = 0;
-                foreach (var c in Chunks) t += c.Indices.Length / 3;
-                return t;
-            }
-        }
     }
 
     /// <summary>
@@ -223,14 +187,12 @@ namespace MapyCzWpClientRT.Terrain3D
             {
                 // The terrain itself is now the streaming quadtree (built lazily per frame); the start
                 // block only supplies the coordinate frame, POI heights and the peak search.
-                scene.Chunks = new List<TerrainChunk>();
                 scene.Tree = new TerrainQuadtree(field);
                 scene.Peaks = PeakFinder.Find(field, MaxPeaks);
             });
 
             long meshMs = clock.ElapsedMilliseconds - meshStart;
-            Terrain3DLog.Write("mesh + peak detection done in " + meshMs + " ms (" + scene.Chunks.Count + " chunks, " +
-                               scene.TriangleCount + " triangles, " + scene.Peaks.Count + " peaks)");
+            Terrain3DLog.Write("quadtree + peak detection done in " + meshMs + " ms (" + scene.Peaks.Count + " peaks)");
 
             status("Loading POIs...");
             long poiStart = clock.ElapsedMilliseconds;
@@ -244,8 +206,7 @@ namespace MapyCzWpClientRT.Terrain3D
             });
 
             long poiMs = clock.ElapsedMilliseconds - poiStart;
-            Terrain3DLog.Write("POIs done in " + poiMs + " ms (" + scene.PoiCount + " icons, " + scene.Billboards.Count +
-                               " textures" + (scene.PoiNote != null ? ", note: " + scene.PoiNote : "") + ")");
+            Terrain3DLog.Write("POIs done in " + poiMs + " ms (" + scene.PoiCount + " POIs" + (scene.PoiNote != null ? ", note: " + scene.PoiNote : "") + ")");
 
             scene.Timings =
                 "cache index " + indexMs + " ms; tiles " + tilesMs + " ms\n" +
@@ -332,61 +293,5 @@ namespace MapyCzWpClientRT.Terrain3D
             scene.PoiCount = taken;
         }
 
-        private static PoiBillboardGroup BuildGroup(TerrainScene scene, HeightField field, SpriteImage sprite, List<PoiMarker> markers)
-        {
-            int n = markers.Count;
-            var vertices = new float[n * 4 * PoiBillboardGroup.FloatsPerVertex];
-            var indices = new ushort[n * 6];
-
-            float halfW = sprite.Width * IconDrawScale * 0.5f;
-            float h = sprite.Height * IconDrawScale;
-
-            int v = 0, k = 0;
-            for (int q = 0; q < n; q++)
-            {
-                double x, z;
-                field.LatLonToLocal(markers[q].Lat, markers[q].Lon, out x, out z);
-                float y = field.HeightAt(x, z) + (float)IconLiftMeters;
-
-                scene.Pickables.Add(new TerrainPickable
-                {
-                    X = (float)x, Y = y, Z = (float)z,
-                    WidthPx = sprite.Width * IconDrawScale,
-                    HeightPx = h,
-                    Info = new TerrainPickInfo
-                    {
-                        Title = string.IsNullOrEmpty(markers[q].Title) ? "(unnamed)" : markers[q].Title,
-                        Subtitle = markers[q].Lat.ToString("F5", System.Globalization.CultureInfo.InvariantCulture) + ", " +
-                                   markers[q].Lon.ToString("F5", System.Globalization.CultureInfo.InvariantCulture),
-                        PoiId = markers[q].Id,
-                        Source = markers[q].Source,
-                        Lat = markers[q].Lat,
-                        Lon = markers[q].Lon,
-                    },
-                });
-
-                // BL, BR, TR, TL - the anchor is the bottom-centre, like a map pin's tip.
-                float[,] corner = { { -halfW, 0, 0, 1 }, { halfW, 0, 1, 1 }, { halfW, h, 1, 0 }, { -halfW, h, 0, 0 } };
-                for (int c = 0; c < 4; c++)
-                {
-                    vertices[v++] = (float)x; vertices[v++] = y; vertices[v++] = (float)z;
-                    vertices[v++] = corner[c, 0]; vertices[v++] = corner[c, 1];
-                    vertices[v++] = corner[c, 2]; vertices[v++] = corner[c, 3];
-                }
-                ushort b = (ushort)(q * 4);
-                indices[k++] = b; indices[k++] = (ushort)(b + 1); indices[k++] = (ushort)(b + 2);
-                indices[k++] = b; indices[k++] = (ushort)(b + 2); indices[k++] = (ushort)(b + 3);
-            }
-
-            return new PoiBillboardGroup
-            {
-                IconWidth = sprite.Width,
-                IconHeight = sprite.Height,
-                IconPixels = sprite.Pixels,
-                Vertices = vertices,
-                Indices = indices,
-                QuadCount = n,
-            };
-        }
     }
 }

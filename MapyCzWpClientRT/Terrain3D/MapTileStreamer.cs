@@ -262,8 +262,8 @@ namespace MapyCzWpClientRT.Terrain3D
                 {
                     List<LabelCandidate> labels;
                     bool cached;
-                    int[] px = TerrainDrapeLoader.GetTile(r.Z, _style, _store, _decoder, r.X, r.Y, _scale, TileSize, out labels, out cached);
-                    TerrainTexture tex = TerrainDrapeLoader.BuildTexture(px, TileSize);
+                    int[] px = MapTileRaster.GetTile(r.Z, _style, _store, _decoder, r.X, r.Y, _scale, TileSize, out labels, out cached);
+                    TerrainTexture tex = MapTileRaster.BuildTexture(px, TileSize);
                     long ms = sw.ElapsedMilliseconds;
                     if (_cancelled) return;
                     _ready.Enqueue(new Ready { Key = r.Key, Texture = tex, Labels = ConvertLabels(labels, r.Z, r.X, r.Y), Lines = ConvertLines(labels, r.Z, r.X, r.Y) });

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace MapyCzWpClientRT.Core
@@ -95,11 +95,25 @@ namespace MapyCzWpClientRT.Core
     /// see PHONE-APP-PLAN.md "A module never touches a platform type directly".</summary>
     public interface IModuleContext
     {
+        /// <summary>The map's picture: what a module may draw on it (markers, lines) and ask it (what is under a tap).</summary>
+        IMapScene Scene { get; }
         IMapViewTransform View { get; }
         IBackgroundRunner Background { get; }
         IDispatcher Ui { get; }
         ILog Log { get; }
         IModuleBus Bus { get; }
+    }
+
+    /// <summary>What a module can do with the map itself. No renderer or platform type appears here: overlays are plain data
+    /// (sprites, marker sets, line sets) that the renderer's marker and line layers draw, and picking works in physical screen pixels.</summary>
+    public interface IMapScene
+    {
+        /// <summary>Define sprites, set or remove marker sets and line sets by name; the map redraws them. UI thread only.</summary>
+        MapyCzWpClientRT.Terrain3D.OverlayModel Overlays { get; }
+
+        /// <summary>Everything tappable within <paramref name="radiusPx"/> of a point (physical screen pixels), nearest first: POIs,
+        /// summits and tappable markers (<see cref="MapyCzWpClientRT.Terrain3D.TerrainPickInfo.Source"/> "marker:" + set name).</summary>
+        System.Collections.Generic.IList<MapyCzWpClientRT.Terrain3D.TerrainPickInfo> PickAll(double screenXPx, double screenYPx, double radiusPx);
     }
 
     /// <summary>HANDOFF invariant #1, promoted to a type - see PHONE-APP-PLAN.md "Threading rule".
