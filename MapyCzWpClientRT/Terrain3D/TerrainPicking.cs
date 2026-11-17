@@ -23,6 +23,8 @@
         public TerrainPickInfo Info;
         public float X, Y, Z;
         public float WidthPx, HeightPx;
+        /// <summary>Only keeps map text clear of it (a 3D model); never the answer to a tap.</summary>
+        public bool ObstacleOnly;
         public float OffXPx, OffYPx;     // screen offset from the projected anchor (grouped POIs spread in a grid; y down)
     }
 }

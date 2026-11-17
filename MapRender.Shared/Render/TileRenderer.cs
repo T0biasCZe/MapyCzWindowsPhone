@@ -135,10 +135,18 @@ namespace MapRender.Render
             // this seam instead of ScanlineRasterizer/Stroker directly. PixelBufferSink (CPU) is
             // the default - see its doc comment - so passing sinkFactory:null is a behaviour
             // no-op. Stage 2's D2DTileSink plugs in here via sinkFactory instead.
-            ITileDrawSink sink = sinkFactory != null ? sinkFactory(buffer) : new PixelBufferSink(buffer);
+            // The sink is made only AFTER the source data has been fetched: a GPU sink holds the device's exclusive lock from its construction to
+            // Finish, and made first it held it through every network wait - the other render threads then waited for the GPU behind a download.
+            ITileDrawSink sink = null;
 
             var mapping = style.GetMapping(displayZ);
-            if (mapping == null) { hasData = false; return sink.Finish(outputSize); }
+            if (mapping == null)
+            {
+                hasData = false;
+                sink = sinkFactory != null ? sinkFactory(buffer) : new PixelBufferSink(buffer);
+                return sink.Finish(outputSize);
+            }
+            if (Aborting(0.0)) throw new OperationCanceledException("tile no longer wanted");
 
             int dataZ = mapping.DataGrid;
             var coverSet = ComputeCoverSet(displayZ, displayX, displayY, dataZ, outputSize, margin);
@@ -180,14 +188,23 @@ namespace MapRender.Render
                 });
             }
 
+            if (Aborting(0.0)) throw new OperationCanceledException("tile no longer wanted");
+            sink = sinkFactory != null ? sinkFactory(buffer) : new PixelBufferSink(buffer);
+
             // Paint order = mapping.Entries, literally, per BR4-FORMAT-SPEC.md section 11.3.
             // Deliberately NOT gated behind dataTiles.Count>0 - very low zooms (e.g. z2) have a
             // mapping made ENTIRELY of <rl> raster-background entries and zero <m> vector
             // entries, so a real, intentional tile there has no vector data tiles at all.
             bool rasterDrawn = false;
             int entryIndex = 0;
+            int entryCount = Math.Max(1, mapping.Entries.Count);
             foreach (var entry in mapping.Entries)
             {
+                if (AbortCheck != null && (entryIndex & 7) == 0 && Aborting(entryIndex / (double)entryCount))
+                {
+                    sink.Finish(outputSize);        // releases what the sink holds (the GPU lock)
+                    throw new OperationCanceledException("tile no longer wanted");
+                }
                 if (entry is RasterLayerDrawEntry rlEntry)
                 {
                     using (PerfCounters.Time("Tile/Raster/Background", onUiThread: false))
@@ -224,6 +241,29 @@ namespace MapRender.Render
         /// PLUS a margin on each side (so features clipped at a data-tile edge draw correctly
         /// from both sides and seams close) - usually 1 tile, up to 4 near a data-tile
         /// corner.</summary>
+        /// <summary>Asked now and then during a render on THIS thread (with how far it got, 0..1): true stops it with an
+        /// <see cref="OperationCanceledException"/>. Lets the host give up a tile the view has moved far away from. Null = never.</summary>
+        [ThreadStatic] public static Func<double, bool> AbortCheck;
+
+        private static bool Aborting(double progress)
+        {
+            Func<double, bool> check = AbortCheck;
+            return check != null && check(progress);
+        }
+
+        /// <summary>The source data tiles a render of this display tile reads (zoom <paramref name="dataZ"/>; x, y pairs into the lists) - so a host
+        /// can download them ahead of the render. False when the style has no data for this zoom.</summary>
+        public static bool SourceTilesFor(MapStyle style, int displayZ, int displayX, int displayY, float scale, out int dataZ, List<long> xs, List<long> ys)
+        {
+            dataZ = 0;
+            var mapping = style.GetMapping(displayZ);
+            if (mapping == null) return false;
+            dataZ = mapping.DataGrid;
+            int outputSize = (int)Math.Round(OutputSize * scale);
+            foreach (var idx in ComputeCoverSet(displayZ, displayX, displayY, dataZ, outputSize, Margin * scale)) { xs.Add(idx.X); ys.Add(idx.Y); }
+            return true;
+        }
+
         private static List<TileIndex> ComputeCoverSet(int displayZ, int displayX, int displayY, int dataZ, int outputSize, float margin)
         {
             double scaleDown = Math.Pow(2, dataZ - displayZ); // data-tile units per display-pixel-range endpoint; <=1 typically since dataZ<=displayZ
@@ -343,6 +383,12 @@ namespace MapRender.Render
                     string resolved = text.Template.Resolve(f.Attributes);
                     if (resolved == null) continue;
 
+                    if (text.ShieldImgSrc != null)
+                    {
+                        DrawShield(f, text, resolved, xform, sink, tileStore, imageDecoder, sprites, labels, drawOrderIndex, displayX, displayY, outputSize, margin, scale);
+                        continue;
+                    }
+
                     if (f.Geometry is PointGeometry pt)
                     {
                         // ComputeCoverSet intentionally over-fetches data tiles (coarser
@@ -438,6 +484,71 @@ namespace MapRender.Render
             }
             // SkippedSymbolizer (shield): Phase 6b - intentionally no-op here rather than
             // throwing, an unhandled symbolizer just doesn't draw yet.
+        }
+
+        /// <summary>A shield (&lt;shieldsymbolizer&gt;: the ski-run and road numbers) is a sprite plate with a centred label on it. The plate is
+        /// baked into the tile like a line marker (along a line every ShieldSpacing pixels, or at a point); the number is an ordinary upright label
+        /// candidate at the same spot, so it is placed, collided and drawn by the same text engine as every other label.</summary>
+        private static void DrawShield(DecodedFeature f, TextSymbolizer text, string resolved, TileTransform xform, ITileDrawSink sink,
+            ITileStore tileStore, IImageDecoder imageDecoder, Dictionary<string, SpriteImage> sprites, List<LabelCandidate> labels,
+            int drawOrderIndex, int displayX, int displayY, int outputSize, float margin, float scale)
+        {
+            SpriteImage sprite = GetSprite(text.ShieldImgSrc, tileStore, imageDecoder, sprites);
+            if (sprite == null) return;
+
+            Action<float, float> addLabel = (x, y) => labels.Add(new LabelCandidate
+            {
+                Kind = LabelGeometryKind.Point,
+                Text = resolved,
+                FaceName = text.FaceName,
+                Size = text.Size * scale,
+                Fill = text.Fill,
+                HaloFill = text.HaloFill,
+                HaloRadius = text.HaloRadius * scale,
+                VerticalAlignment = "middle",
+                HorizontalAlignment = "middle",
+                JustifyAlignment = "center",
+                X = x,
+                Y = y,
+                Margin = 0f,
+                DrawOrderIndex = drawOrderIndex,
+            });
+
+            if (f.Geometry is PointGeometry pt)
+            {
+                Vec2 anchor = xform.Apply(pt.Point);
+                if (anchor.X < 0 || anchor.X > outputSize + 2 * margin || anchor.Y < 0 || anchor.Y > outputSize + 2 * margin) return;
+                float fit = text.ShieldWidth > 0f && sprite.Width > 0 ? text.ShieldWidth / sprite.Width : 1f;
+                SpriteBlitter.Blit(sink.Buffer, sprite, anchor, fit * SpriteKeyParser.ParseScale(text.ShieldTransform) * scale, 0f);
+                addLabel(anchor.X - margin, anchor.Y - margin);
+            }
+            else if (f.Geometry is MultiLineGeometry ml)
+            {
+                var plate = new MarkersSymbolizer
+                {
+                    ImgSrc = text.ShieldImgSrc,
+                    Width = text.ShieldWidth,
+                    Height = text.ShieldHeight,
+                    Spacing = text.ShieldSpacing > 0f ? text.ShieldSpacing : 300f,
+                    DirectionAuto = false,
+                    Transform = text.ShieldTransform,
+                };
+                foreach (var line in ml.Lines)
+                {
+                    if (line.Count < 2) continue;
+                    var pts = new List<Vec2>(line.Count);
+                    foreach (var p in line) pts.Add(xform.Apply(p));
+                    var placed = new List<MapRender.Label.MarkerPlacement>();
+                    LineMarkerPlacer.PlaceAlongLine(pts, plate, 0f, sprite, sink.Buffer, placed, displayX * outputSize - margin, displayY * outputSize - margin, scale);
+                    foreach (var m in placed)
+                    {
+                        float lx = m.Center.X - displayX * outputSize, ly = m.Center.Y - displayY * outputSize;
+                        // Only inside this tile: the neighbouring tile adds its own, so a plate is not labelled twice.
+                        if (lx < 0 || lx >= outputSize || ly < 0 || ly >= outputSize) continue;
+                        addLabel(lx, ly);
+                    }
+                }
+            }
         }
 
         /// <summary>First half of Phase 4: draws a &lt;rl&gt; raster-background reference (e.g.

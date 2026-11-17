@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using SharpDX;
@@ -41,6 +41,166 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
         private readonly List<int> _drawMasks = new List<int>();
         private int _gpuNodeCount;
         private Func<QNode, bool> _visFn, _nearFn;
+        private Func<QNode, int> _ringZoomCap;
+        private Action<QNode> _ringHook;
+        private Func<QNode, double> _ringPriority;
+
+        /// <summary>Where the navigation route comes from; set by the renderer.</summary>
+        public OverlayModel Model;
+
+        // ---- the prefetch zone ----
+        // Out of view, what is kept loaded depends on whether a route is being navigated:
+        //  - with a route: a corridor along the part of it still ahead (to RouteAheadMeters), the finest (zoom 16) within 200 m of the line and coarser
+        //    with the distance from it, down to zoom 12; loaded in the order along the route, the stretch nearest the current position first;
+        //  - always: a ring around the point the camera follows (the whole 4 km without a route, 1.5 km with one), coarse with distance.
+        // The camera may look the other way (back at the vehicle), so none of this depends on the view.
+        private const double PrefetchRingMeters = 4000.0, PrefetchRingWithRouteMeters = 1500.0;
+        private const double RouteAheadMeters = 6000.0, RouteSampleMeters = 150.0, RouteZoneMeters = 3500.0;
+        private const string RouteSet = "route";
+
+        private double[] _routeX = new double[64], _routeZ = new double[64], _routeS = new double[64];
+        private int _routeCount, _routeVersion = -1;
+        private double _routeBuiltMs, _routeTargetX, _routeTargetZ;
+
+        /// <summary>The route still ahead, sampled every <see cref="RouteSampleMeters"/> from the point nearest the target (rebuilt when the route changes or the target moved on).</summary>
+        private void UpdateRouteAhead(FrameInfo f)
+        {
+            if (Model == null) { _routeCount = 0; return; }
+            double tx = f.Camera.TargetX, tz = f.Camera.TargetZ;
+            if (Model.LineVersion == _routeVersion && f.NowMs - _routeBuiltMs < 700.0 && Math.Abs(tx - _routeTargetX) + Math.Abs(tz - _routeTargetZ) < 60.0) return;
+            _routeVersion = Model.LineVersion; _routeBuiltMs = f.NowMs; _routeTargetX = tx; _routeTargetZ = tz;
+            _routeCount = 0;
+
+            var px = new List<double>(); var pz = new List<double>();
+            foreach (KeyValuePair<string, List<MapLine>> set in Model.LineSets)
+            {
+                if (set.Key != RouteSet) continue;
+                foreach (MapLine line in set.Value)
+                {
+                    if (!line.Placed || line.LocalX == null) continue;
+                    for (int i = 0; i < line.LocalX.Length; i++) { px.Add(line.LocalX[i]); pz.Add(line.LocalZ[i]); }
+                }
+            }
+            if (px.Count < 2) return;
+
+            int nearest = 0; double best = double.MaxValue;
+            for (int i = 0; i < px.Count; i++)
+            {
+                double dx = px[i] - tx, dz = pz[i] - tz, d2 = dx * dx + dz * dz;
+                if (d2 < best) { best = d2; nearest = i; }
+            }
+
+            AddRouteSample(px[nearest], pz[nearest], 0.0);
+            double along = 0.0, sinceSample = 0.0;
+            for (int i = nearest + 1; i < px.Count && along < RouteAheadMeters; i++)
+            {
+                double dx = px[i] - px[i - 1], dz = pz[i] - pz[i - 1];
+                double len = Math.Sqrt(dx * dx + dz * dz);
+                if (len > 2000.0) continue;         // a jump between two separately drawn pieces, not a stretch of road
+                along += len; sinceSample += len;
+                if (sinceSample >= RouteSampleMeters) { AddRouteSample(px[i], pz[i], along); sinceSample = 0.0; }
+            }
+        }
+
+        private void AddRouteSample(double x, double z, double along)
+        {
+            if (_routeCount == _routeX.Length)
+            {
+                Array.Resize(ref _routeX, _routeCount * 2); Array.Resize(ref _routeZ, _routeCount * 2); Array.Resize(ref _routeS, _routeCount * 2);
+            }
+            _routeX[_routeCount] = x; _routeZ[_routeCount] = z; _routeS[_routeCount] = along; _routeCount++;
+        }
+
+        private bool HasRoute { get { return _routeCount > 1; } }
+
+        /// <summary>Distance from the node's footprint to the route ahead, and how far along the route the nearest part is.</summary>
+        private double DistanceToRoute(QNode n, out double along)
+        {
+            double best = double.MaxValue; along = 0.0;
+            for (int k = 0; k < _routeCount; k++)
+            {
+                double dx = Math.Max(Math.Max(n.MinX - _routeX[k], 0.0), _routeX[k] - n.MaxX);
+                double dz = Math.Max(Math.Max(n.MinZ - _routeZ[k], 0.0), _routeZ[k] - n.MaxZ);
+                double d2 = dx * dx + dz * dz;
+                if (d2 < best) { best = d2; along = _routeS[k]; }
+            }
+            return Math.Sqrt(best);
+        }
+
+        private bool IsPrefetchNear(QNode n)
+        {
+            if (_frame.IsNodeVisible(n, 0.4f)) return true;
+            if (DistanceToTarget(n) < (HasRoute ? PrefetchRingWithRouteMeters : PrefetchRingMeters)) return true;
+            double along;
+            return HasRoute && DistanceToRoute(n, out along) < RouteZoneMeters;
+        }
+
+        private int PrefetchZoomFor(QNode n)
+        {
+            if (_frame.IsNodeVisible(n, 0.4f)) return int.MaxValue;
+            double dt = DistanceToTarget(n);
+            int zoom = dt < (HasRoute ? PrefetchRingWithRouteMeters : PrefetchRingMeters) ? RingZoom(dt) : 0;
+            if (HasRoute)
+            {
+                double along;
+                double dr = DistanceToRoute(n, out along);
+                if (dr < RouteZoneMeters) zoom = Math.Max(zoom, RouteZoom(dr));
+            }
+            return zoom;
+        }
+
+        /// <summary>Metres of route ahead that load on the same footing as what is on screen (the priority of a visible node is its distance from the target in
+        /// metres, so a stretch 1 km down the road goes before a hill 8 km away); further ahead it waits for everything visible.</summary>
+        private const double RouteUrgentMeters = 2500.0;
+
+        /// <summary>How much a metre along the route weighs against a metre of plain distance (2 = half the urgency).</summary>
+        private const double RoutePriorityFactor = 2.0;
+
+        /// <summary>The loading priority of a prefetched node: along the route for what lies near it (the nearest stretch first, the verges after the road),
+        /// otherwise after all that is visible, by distance from the target.</summary>
+        private double PrefetchMetric(QNode n)
+        {
+            if (HasRoute)
+            {
+                double along;
+                double dr = DistanceToRoute(n, out along);
+                if (dr < RouteZoneMeters)
+                {
+                    // Counted double: a prefetched stretch N metres down the road waits behind a tile on screen that is N metres away and not loaded yet.
+                    double ahead = (along + dr * 2.0) * RoutePriorityFactor;
+                    return ahead < RouteUrgentMeters * RoutePriorityFactor ? ahead : 1e5 + ahead;
+                }
+            }
+            return 1e5 + DistanceToTarget(n) + (HasRoute ? RouteAheadMeters : 0.0);
+        }
+
+        /// <summary>Zoom of the corridor by distance from the route line: 16 within 200 m, down to 12 at the edge.</summary>
+        private static int RouteZoom(double metersFromRoute)
+        {
+            if (metersFromRoute < 200) return 16;
+            if (metersFromRoute < 600) return 15;
+            if (metersFromRoute < 1200) return 14;
+            if (metersFromRoute < 2200) return 13;
+            return 12;
+        }
+
+        private double DistanceToTarget(QNode n)
+        {
+            double tx = _frame.Camera.TargetX, tz = _frame.Camera.TargetZ;
+            double dx = Math.Max(Math.Max(n.MinX - tx, 0.0), tx - n.MaxX);
+            double dz = Math.Max(Math.Max(n.MinZ - tz, 0.0), tz - n.MaxZ);
+            return Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>How detailed the out-of-view ring is at a distance from the target: fine right under it, down to zoom 12 at the far edge.</summary>
+        private static int RingZoom(double meters)
+        {
+            if (meters < 300) return 16;
+            if (meters < 800) return 15;
+            if (meters < 1600) return 14;
+            if (meters < 2600) return 13;
+            return 12;
+        }
         private Func<QNode, double> _cellFn, _distFn;
         private FrameInfo _frame;
 
@@ -165,7 +325,12 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
             if (_visFn == null)
             {
                 _visFn = n => _frame.IsNodeVisible(n);
-                _nearFn = n => _frame.IsNodeVisible(n, 0.4f);     // the view widened by 40% of the screen on every side: the prefetch zone
+                // The prefetch zone: the view widened by 40% of the screen on every side, plus a ring around the point the camera follows. The ring
+                // is what keeps a vehicle's way loaded when the camera looks the other way (back at it): the ground ahead of it is then behind
+                // the camera and outside any widened view.
+                _nearFn = IsPrefetchNear;
+                _ringZoomCap = PrefetchZoomFor;
+                _ringPriority = PrefetchMetric;
                 _cellFn = n => _frame.NodeCellPixels(n);
                 _distFn = n => _frame.NodeDistance(n);
             }
@@ -211,6 +376,11 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
             _lastSelectMs = nowMs;
             _msUpload = uploadClock.Elapsed.TotalMilliseconds;
             long tSel = Stopwatch.GetTimestamp();
+            UpdateRouteAhead(f);
+            if (_ringHook == null) _ringHook = n => _maps.Prefetch(n, _mapGateOpen, PrefetchMetric(n));
+            _tree.PrefetchPriority = _ringPriority;
+            _tree.PrefetchZoomCap = _ringZoomCap;
+            _tree.PrefetchHook = _ringHook;
             _tree.Select(f.Camera.TargetX, f.Camera.TargetZ, _visFn, _cellFn, _distFn, _drawNodes, _drawMasks, frameMs, _nearFn);
             _msSelect = (Stopwatch.GetTimestamp() - tSel) * 1000.0 / Stopwatch.Frequency;
 
@@ -362,13 +532,13 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
 
         /// <summary>Top-down scale expressed as the old 2D map's zoom: metres per screen pixel, the fractional zoom whose
         /// tiles are shown 1:1 at that scale, and the tile zoom the texture choice picks for it.</summary>
-        private static string OrthoZoomText(FrameInfo f)
+        private string OrthoZoomText(FrameInfo f)
         {
             if (f.Scene == null || f.Scene.Field == null || f.OrthoPxPerMeter <= 0f) return "";
             double zoom2D = TerrainShading.OrthoDisplayZoom(f);
             double mpp = 1.0 / f.OrthoPxPerMeter;
             return "; top-down " + mpp.ToString("0.00") + " m/px = 2D zoom " + zoom2D.ToString("0.00") + " (texture z" +
-                   (int)Math.Max(MapTileStreamer.MinZoom, Math.Min(MapTileStreamer.MaxZoom, Math.Ceiling(zoom2D + Math.Log(MapTextureManager.TexelTarget, 2)))) + ")";
+                   (int)Math.Max(MapTileStreamer.MinZoom, Math.Min(MapTileStreamer.MaxZoom, Math.Ceiling(zoom2D + Math.Log(_maps.TexelTarget, 2)))) + ")";
         }
 
         private void BindRamp(DeviceContext ctx)

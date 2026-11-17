@@ -68,11 +68,22 @@ namespace MapyCzWpClientRT.Platform
             // the UI thread", not "completed by the time this call returns".
             // A throwing callback used to be an unhandled UI-thread exception (= the app closing when run
             // standalone). Log it and carry on instead.
-            var ignored = _dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+            //
+            // RunAsync itself throws once the window is gone (the app swiped away from the running-apps list while a background thread is still
+            // finishing a tile or a request: a COMException / InvalidOperationException from the dead dispatcher). That is not an error worth
+            // reporting - there is no UI left to update - so it is swallowed here instead of escaping into whatever background thread called us.
+            try
             {
-                try { action(); }
-                catch (Exception ex) { CrashLog.Write("UI callback", ex); }
-            });
+                var ignored = _dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                {
+                    try { action(); }
+                    catch (Exception ex) { CrashLog.Write("UI callback", ex); }
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("[PhoneDispatcher] UI thread unavailable (app closing?): " + ex.GetType().Name);
+            }
         }
     }
 }

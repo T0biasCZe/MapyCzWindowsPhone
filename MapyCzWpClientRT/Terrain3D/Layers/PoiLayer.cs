@@ -322,6 +322,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
                     X = l.X, Z = l.Z,
                     Width = l.Width, R = l.R, G = l.G, B = l.B, A = l.Alpha,
                     CasingWidth = l.OWidth, CasingR = l.OR, CasingG = l.OG, CasingB = l.OB, CasingA = l.OAlpha,
+                    Pick = l.Info,
                 });
             }
             Model.SetLines(PoiLineSet, lines);

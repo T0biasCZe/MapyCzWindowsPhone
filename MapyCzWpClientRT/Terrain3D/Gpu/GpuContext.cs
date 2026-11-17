@@ -28,6 +28,10 @@ namespace MapyCzWpClientRT.Terrain3D.Gpu
         public readonly DepthStencilState DepthNoWrite;
         /// <summary>No depth at all: screen-space text, and everything when looking straight down.</summary>
         public readonly DepthStencilState DepthOff;
+        /// <summary>Like DepthWrite / DepthNoWrite, and marks the stencil (reference 1) wherever it draws: the 3D models.</summary>
+        public readonly DepthStencilState ModelWrite, ModelNoWrite;
+        /// <summary>No depth; draws only where the stencil is NOT 1 (reference 1), i.e. not over a 3D model: the screen-space text.</summary>
+        public readonly DepthStencilState TextMasked;
         /// <summary>Straight alpha (POI icons, lines).</summary>
         public readonly BlendState AlphaBlend;
         /// <summary>Premultiplied alpha (Direct2D label textures, glyph atlas).</summary>
@@ -60,6 +64,9 @@ namespace MapyCzWpClientRT.Terrain3D.Gpu
             DepthWrite = CreateDepthState(DepthWriteMask.All, true);
             DepthNoWrite = CreateDepthState(DepthWriteMask.Zero, true);
             DepthOff = CreateDepthState(DepthWriteMask.Zero, false);
+            ModelWrite = CreateDepthState(DepthWriteMask.All, true, StencilOperation.Replace, Comparison.Always);
+            ModelNoWrite = CreateDepthState(DepthWriteMask.Zero, true, StencilOperation.Replace, Comparison.Always);
+            TextMasked = CreateDepthState(DepthWriteMask.Zero, false, StencilOperation.Keep, Comparison.NotEqual);
 
             BlendStateDescription blend = BlendStateDescription.Default();
             blend.RenderTarget[0].IsBlendEnabled = true;
@@ -110,19 +117,25 @@ namespace MapyCzWpClientRT.Terrain3D.Gpu
 
         private DepthStencilState CreateDepthState(DepthWriteMask writeMask, bool enabled)
         {
+            return CreateDepthState(writeMask, enabled, StencilOperation.Keep, Comparison.Always);
+        }
+
+        private DepthStencilState CreateDepthState(DepthWriteMask writeMask, bool enabled, StencilOperation onPass, Comparison stencilTest)
+        {
+            bool stencil = onPass != StencilOperation.Keep || stencilTest != Comparison.Always;
             var keep = new DepthStencilOperationDescription
             {
                 FailOperation = StencilOperation.Keep,
                 DepthFailOperation = StencilOperation.Keep,
-                PassOperation = StencilOperation.Keep,
-                Comparison = Comparison.Always,
+                PassOperation = onPass,
+                Comparison = stencilTest,
             };
             return new DepthStencilState(Device, new DepthStencilStateDescription
             {
                 IsDepthEnabled = enabled,
                 DepthWriteMask = writeMask,
                 DepthComparison = enabled ? Comparison.LessEqual : Comparison.Always,
-                IsStencilEnabled = false,
+                IsStencilEnabled = stencil,
                 StencilReadMask = 0xFF,
                 StencilWriteMask = 0xFF,
                 FrontFace = keep,
@@ -254,6 +267,7 @@ namespace MapyCzWpClientRT.Terrain3D.Gpu
             PremultipliedBlend.Dispose();
             AlphaBlend.Dispose();
             DepthOff.Dispose();
+            ModelWrite.Dispose(); ModelNoWrite.Dispose(); TextMasked.Dispose();
             DepthNoWrite.Dispose();
             DepthWrite.Dispose();
             Rasterizer.Dispose();

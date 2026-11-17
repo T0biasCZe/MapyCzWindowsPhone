@@ -31,7 +31,36 @@ namespace MapyCzWpClientRT.Pages
             // everything else on this page lives inside the HubSection's DataTemplate and has no
             // field until that template is instantiated - see LocalizePanel.
             HeaderBand.Title = Loc.S("Settings_Title", "Nastavení");
-            GeneralSection.Header = Loc.S("Settings_SectionGeneral", "Obecné");
+            GeneralSection.Header = Loc.S("Settings_SectionMap", "Mapa");
+            DataSection.Header = Loc.S("Settings_SectionData", "Data");
+            NetworkSection.Header = Loc.S("Settings_SectionNetwork", "Síť");
+            PositionSection.Header = Loc.S("Settings_SectionPosition", "Poloha");
+            DiagnosticsSection.Header = Loc.S("Settings_SectionDiagnostics", "Diagnostika");
+            AboutSection.Header = Loc.S("Settings_SectionAbout", "O aplikaci");
+        }
+
+        private void AboutPanel_Loaded(object sender, RoutedEventArgs e)
+        {
+            var panel = (Panel)sender;
+            var text = panel.FindName("AboutVersionText") as TextBlock;
+            if (text == null) return;
+            Loc.ApplyText(panel.FindName("AboutTitle") as TextBlock, "About_Title");
+            Loc.ApplyText(panel.FindName("AboutModelsHeading") as TextBlock, "About_ModelsHeading");
+            Loc.ApplyText(panel.FindName("AboutModelsText") as TextBlock, "About_ModelsText");
+            Loc.ApplyText(panel.FindName("AboutLibsHeading") as TextBlock, "About_LibsHeading");
+            Loc.ApplyText(panel.FindName("AboutLibsText") as TextBlock, "About_LibsText");
+            Loc.ApplyText(panel.FindName("AboutDataHeading") as TextBlock, "About_DataHeading");
+            Loc.ApplyText(panel.FindName("AboutDataText") as TextBlock, "About_DataText");
+            string version = "?";
+            try
+            {
+                var v = Windows.ApplicationModel.Package.Current.Id.Version;
+                version = v.Major + "." + v.Minor + "." + v.Build + "." + v.Revision;
+            }
+            catch { }
+            string architecture = "";
+            try { architecture = ", " + Windows.ApplicationModel.Package.Current.Id.Architecture; } catch { }
+            text.Text = Loc.S("About_Version", "Verze") + " " + version + architecture;
         }
 
         /// <summary>See SettingsPage.xaml's comment on why this can't just be three x:Name
@@ -81,13 +110,19 @@ namespace MapyCzWpClientRT.Pages
             }
             finally { _syncingFromStorage = false; }
 
-            _crashLogText = panel.FindName("CrashLogText") as TextBlock;
-            RefreshCrashLog();
+            // This handler runs for every section's panel (each has its own namescope and only its own elements), so a field is set only
+            // when this panel has the element - otherwise the next panel would overwrite it with null.
+            var crashText = panel.FindName("CrashLogText") as TextBlock;
+            if (crashText != null) { _crashLogText = crashText; RefreshCrashLog(); }
 
-            _renderedCacheStatsText = panel.FindName("RenderedCacheStatsText") as TextBlock;
-            _sourceCacheStatsText = panel.FindName("SourceCacheStatsText") as TextBlock;
-            var ignoredRendered = RefreshRenderedCacheStatsAsync();
-            var ignoredSource = RefreshSourceCacheStatsAsync();
+            var renderedStats = panel.FindName("RenderedCacheStatsText") as TextBlock;
+            if (renderedStats != null)
+            {
+                _renderedCacheStatsText = renderedStats;
+                _sourceCacheStatsText = panel.FindName("SourceCacheStatsText") as TextBlock;
+                var ignoredRendered = RefreshRenderedCacheStatsAsync();
+                var ignoredSource = RefreshSourceCacheStatsAsync();
+            }
 
             var hillshadeToggle = panel.FindName("HillshadeToggle") as ToggleSwitch;
             if (hillshadeToggle != null)
@@ -104,6 +139,26 @@ namespace MapyCzWpClientRT.Pages
                 try { gpsSmoothingToggle.IsOn = GpsSmoothingSettings.Load(); }
                 finally { _syncingFromStorage = false; }
             }
+
+            var coarseToggle = panel.FindName("CoarseFirstToggle") as ToggleSwitch;
+            var abortToggle = panel.FindName("AbortFarToggle") as ToggleSwitch;
+            _syncingFromStorage = true;
+            try
+            {
+                if (coarseToggle != null) coarseToggle.IsOn = TileLoadingSettings.CoarseFirst;
+                if (abortToggle != null) abortToggle.IsOn = TileLoadingSettings.AbortFar;
+            }
+            finally { _syncingFromStorage = false; }
+
+            var tlsToggle = panel.FindName("BuiltInTlsToggle") as ToggleSwitch;
+            if (tlsToggle != null)
+            {
+                _syncingFromStorage = true;
+                try { tlsToggle.IsOn = ProxySettings.LoadBuiltInTls(); }
+                finally { _syncingFromStorage = false; }
+            }
+            var tlsStatus = panel.FindName("BuiltInTlsStatusText") as TextBlock;
+            if (tlsStatus != null) { _tlsStatusText = tlsStatus; RefreshTlsStatus(); }
 
             // Same DataTemplate-namescope FindName reasoning as everything else on this panel.
             var proxyUrlBox = panel.FindName("ProxyUrlBox") as TextBox;
@@ -153,6 +208,22 @@ namespace MapyCzWpClientRT.Pages
 
             Loc.ApplyText(panel.FindName("ProxyHeading") as TextBlock, "Settings_ProxyHeading");
             Loc.ApplyText(panel.FindName("ProxyHintText") as TextBlock, "Settings_ProxyHint");
+
+            var tlsToggle = panel.FindName("BuiltInTlsToggle") as ToggleSwitch;
+            if (tlsToggle != null)
+            {
+                tlsToggle.Header = Loc.S("Settings_BuiltInTls", "Přímé připojení k vectmap (vlastní TLS)");
+                tlsToggle.OnContent = Loc.S("Settings_BuiltInTlsOn", "Vestavěné TLS");
+                tlsToggle.OffContent = Loc.S("Settings_BuiltInTlsOff", "Proxy");
+            }
+            Loc.ApplyText(panel.FindName("BuiltInTlsHintText") as TextBlock, "Settings_BuiltInTlsHint");
+
+            var coarseToggle = panel.FindName("CoarseFirstToggle") as ToggleSwitch;
+            if (coarseToggle != null) coarseToggle.Header = Loc.S("Settings_CoarseFirst", "Nejdřív hrubá mapa (z13)");
+            Loc.ApplyText(panel.FindName("CoarseFirstHintText") as TextBlock, "Settings_CoarseFirstHint");
+            var abortToggle = panel.FindName("AbortFarToggle") as ToggleSwitch;
+            if (abortToggle != null) abortToggle.Header = Loc.S("Settings_AbortFar", "Rušit vzdálené rozpracované dlaždice (pokročilé)");
+            Loc.ApplyText(panel.FindName("AbortFarHintText") as TextBlock, "Settings_AbortFarHint");
         }
 
         /// <summary>Shared by both caches' stat lines, which differ only in which cache they
@@ -188,13 +259,35 @@ namespace MapyCzWpClientRT.Pages
             ProxySettings.Save(((TextBox)sender).Text);
         }
 
+        private TextBlock _tlsStatusText;
+
+        private void BuiltInTlsToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            ProxySettings.SaveBuiltInTls(((ToggleSwitch)sender).IsOn);
+            RefreshTlsStatus();
+        }
+
+        private void BuiltInTlsRefreshButton_Click(object sender, RoutedEventArgs e) { RefreshTlsStatus(); }
+
+        private void BuiltInTlsResetButton_Click(object sender, RoutedEventArgs e)
+        {
+            MapyCzWpClientRT.Platform.BuiltInTls.ResetStats();
+            RefreshTlsStatus();
+        }
+
+        private void RefreshTlsStatus()
+        {
+            if (_tlsStatusText != null) _tlsStatusText.Text = MapyCzWpClientRT.Platform.BuiltInTls.StatusText;
+        }
+
         private TextBlock _crashLogText;
 
         private void RefreshCrashLog()
         {
             if (_crashLogText == null) return;
             string log = MapyCzWpClientRT.Platform.CrashLog.ReadAll();
-            _crashLogText.Text = log.Length == 0 ? "(žádné chyby)" : (log.Length > 3000 ? log.Substring(0, 3000) + "\n…" : log);
+            _crashLogText.Text = log.Length == 0 ? Loc.S("Settings_NoErrors", "(žádné chyby)") : (log.Length > 3000 ? log.Substring(0, 3000) + "\n…" : log);
         }
 
         private void ClearCrashLogButton_Click(object sender, RoutedEventArgs e)
@@ -274,6 +367,18 @@ namespace MapyCzWpClientRT.Pages
             await Task.Run(() => SourceTileDiskCache.ClearAll());
             button.IsEnabled = true;
             await RefreshSourceCacheStatsAsync();
+        }
+
+        private void CoarseFirstToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            TileLoadingSettings.CoarseFirst = ((ToggleSwitch)sender).IsOn;
+        }
+
+        private void AbortFarToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_syncingFromStorage) return;
+            TileLoadingSettings.AbortFar = ((ToggleSwitch)sender).IsOn;
         }
 
         private void HillshadeToggle_Toggled(object sender, RoutedEventArgs e)

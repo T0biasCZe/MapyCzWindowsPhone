@@ -279,4 +279,14 @@ namespace MapyCzWpClientRT.Core
         /// carries it across the page-navigation gap the same way it carries the plan itself).</summary>
         public int Criterion;
     }
+
+    /// <summary>How far the phone's magnetometer can be trusted (Windows.Devices.Sensors.MagnetometerAccuracy). Unknown = the sensor does not say.</summary>
+    public enum CompassQuality { Unknown, Unreliable, Approximate, High }
+
+    /// <summary>The compass' reported accuracy changed. GpsMarkerModule publishes it; the heading arrow is tinted by it and CompassCalibrationModule
+    /// offers the calibration help while it is not High.</summary>
+    public sealed class CompassAccuracyChanged
+    {
+        public CompassQuality Quality;
+    }
 }

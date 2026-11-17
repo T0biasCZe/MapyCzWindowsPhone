@@ -28,8 +28,8 @@ namespace MapyCzWpClientRT.Modules.Compass
         public string Id => "Compass";
         public MapLayerBand Band => MapLayerBand.Chrome;
 
-        private const double Size = 96; // 1.5x the original 64, per explicit user request
-        private const double Margin = 16;
+        internal const double Size = 96; // 1.5x the original 64, per explicit user request
+        internal const double Margin = 16;
 
         private IModuleContext _context;
         private Canvas _root;

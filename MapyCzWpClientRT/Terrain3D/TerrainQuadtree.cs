@@ -432,7 +432,7 @@ namespace MapyCzWpClientRT.Terrain3D
             double px = cellPixels(n);
             // Prefetch one level COARSER than the visible detail (twice the cell size): enough that a
             // pan finds a rough mesh already there, and 4x fewer nodes than the visible rule asks for.
-            if (n.Z < MaxZoom && n.Z < MeshZoomCap && px > TauCellPixels * 2.0 && !(n.Z >= 10 && n.Z >= DistanceZoomCap(_dist(n))))
+            if (n.Z < MaxZoom && n.Z < MeshZoomCap && px > TauCellPixels * 2.0 && !(n.Z >= 10 && n.Z >= DistanceZoomCap(_dist(n))) && !(PrefetchZoomCap != null && n.Z >= PrefetchZoomCap(n)))
             {
                 if (n.Children == null)
                 {
@@ -443,15 +443,23 @@ namespace MapyCzWpClientRT.Terrain3D
                 for (int i = 0; i < 4; i++) Prefetch(n.Children[i], cellPixels);
                 return;
             }
+            if (PrefetchHook != null) PrefetchHook(n);
             if (n.Gpu == null && !n.Requested && _prefetchBudget > 0)
             {
                 lock (_queueLock) { if (_queue.Count > 64) return; }
                 _prefetchBudget--;
-                Want(n, 1e5 + TargetDistance(n));
+                Want(n, PrefetchPriority != null ? PrefetchPriority(n) : 1e5 + TargetDistance(n));
             }
         }
 
         private Func<QNode, bool> _isNear;
+
+        /// <summary>The deepest zoom the prefetch of a node may go to (the layer lowers it for the far part of the ring around the camera's target); null = no limit.</summary>
+        public Func<QNode, int> PrefetchZoomCap;
+        /// <summary>Called for every node the prefetch settles on, so the map textures for it can be asked for too.</summary>
+        public Action<QNode> PrefetchHook;
+        /// <summary>The loading priority of a prefetched node (smaller = sooner; the visible nodes have their distance in metres, so a value on that scale interleaves with them); null = after all visible ones, by distance from the target.</summary>
+        public Func<QNode, double> PrefetchPriority;
 
         /// <summary>Distance in metres from the camera's look-at point (screen centre) to the node's
         /// footprint: the loading priority, so the middle of the screen sharpens first.</summary>
@@ -492,7 +500,7 @@ namespace MapyCzWpClientRT.Terrain3D
                 if (_workers < WorkerCount)
                 {
                     _workers++;
-                    Task.Run(() => WorkerLoop());
+                    LowPriorityWork.Run(WorkerLoop);
                 }
             }
         }

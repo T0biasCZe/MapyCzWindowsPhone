@@ -261,6 +261,57 @@
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Maps for Windows Phone 8.1</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="About_ModelsHeading" xml:space="preserve">
+    <value>3D models</value>
+  </data>
+  <data name="About_ModelsText" xml:space="preserve">
+    <value>Car: "2015 Mazda MX-5" (https://skfb.ly/pFXzK) by Ddiaz Design, licensed under CC Attribution-NonCommercial-ShareAlike (http://creativecommons.org/licenses/by-nc-sa/4.0/). Modified (simplified mesh, textures, transparency).
+
+Bus: Solaris Urbino 12 CNG DPO (https://skfb.ly/6wCHX) by MaRt1An.
+
+Tram: Tatra T3, own model.
+
+Train: class 460 from MSTS, by cetoš (https://forum.msts.cz/threads/6098/).
+
+Mii: own model.</value>
+  </data>
+  <data name="About_LibsHeading" xml:space="preserve">
+    <value>Libraries</value>
+  </data>
+  <data name="About_LibsText" xml:space="preserve">
+    <value>SharpDX 4.2 (MIT) - Direct3D / Direct2D / DirectWrite
+Bouncy Castle C# 1.8.1 (MIT) - built-in TLS</value>
+  </data>
+  <data name="About_DataHeading" xml:space="preserve">
+    <value>Map data</value>
+  </data>
+  <data name="About_DataText" xml:space="preserve">
+    <value>Map tiles and search: Mapy.cz (Seznam.cz), data from OpenStreetMap and other sources. Unofficial client.</value>
+  </data>
+  <data name="Settings_SectionMap" xml:space="preserve">
+    <value>map</value>
+  </data>
+  <data name="Settings_SectionData" xml:space="preserve">
+    <value>data</value>
+  </data>
+  <data name="Settings_SectionNetwork" xml:space="preserve">
+    <value>network</value>
+  </data>
+  <data name="Settings_SectionPosition" xml:space="preserve">
+    <value>location</value>
+  </data>
+  <data name="Settings_SectionDiagnostics" xml:space="preserve">
+    <value>diagnostics</value>
+  </data>
+  <data name="Settings_SectionAbout" xml:space="preserve">
+    <value>about</value>
+  </data>
   <data name="Settings_SectionGeneral" xml:space="preserve">
     <value>general</value>
     <comment>Hub section headers on this platform are rendered lower-case by the Hub's own style, matching the Czech "Obecné" as it appears.</comment>
@@ -326,6 +377,30 @@
   </data>
   <data name="Settings_ProxyHeading" xml:space="preserve">
     <value>Proxy for map downloads</value>
+  </data>
+  <data name="Settings_CoarseFirst" xml:space="preserve">
+    <value>Coarse map first (z13)</value>
+  </data>
+  <data name="Settings_CoarseFirstHint" xml:space="preserve">
+    <value>When zoomed in, one coarser tile covering the whole view is drawn first, and the sharp ones fill in after it.</value>
+  </data>
+  <data name="Settings_AbortFar" xml:space="preserve">
+    <value>Give up far half-drawn tiles (advanced)</value>
+  </data>
+  <data name="Settings_AbortFarHint" xml:space="preserve">
+    <value>After a big pan, tiles far from the new view that are not even half drawn are dropped. Small pans cancel nothing.</value>
+  </data>
+  <data name="Settings_BuiltInTls" xml:space="preserve">
+    <value>Direct connection to vectmap (own TLS)</value>
+  </data>
+  <data name="Settings_BuiltInTlsOn" xml:space="preserve">
+    <value>Built-in TLS</value>
+  </data>
+  <data name="Settings_BuiltInTlsOff" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="Settings_BuiltInTlsHint" xml:space="preserve">
+    <value>On: tiles are downloaded directly, without the proxy (experimental). Off: the proxy above is used.</value>
   </data>
   <data name="Settings_ProxyHint" xml:space="preserve">
     <value>Leave empty to connect directly. For example http://server.cz/mapyczproxy/</value>
@@ -521,5 +596,50 @@
   </data>
   <data name="MapLayers_3D" xml:space="preserve">
     <value>3D view</value>
+  </data>
+  <data name="Compass_QualityUnreliable" xml:space="preserve">
+    <value>Compass accuracy: unreliable</value>
+  </data>
+  <data name="Compass_QualityApproximate" xml:space="preserve">
+    <value>Compass accuracy: approximate</value>
+  </data>
+  <data name="Compass_QualityHigh" xml:space="preserve">
+    <value>Compass accuracy: high</value>
+  </data>
+  <data name="Compass_HelpTitle" xml:space="preserve">
+    <value>Calibrate the compass</value>
+  </data>
+  <data name="Compass_HelpIntro" xml:space="preserve">
+    <value>The compass reports low accuracy, so the direction arrow may point the wrong way. Moving the phone helps:</value>
+  </data>
+  <data name="Compass_HelpFigure8" xml:space="preserve">
+    <value>Hold your phone and make a figure 8 pattern in the air until your compass is calibrated. Usually, you will have to do the figure 8 motion only a few times.</value>
+  </data>
+  <data name="Compass_HelpTilt" xml:space="preserve">
+    <value>Tilt your phone backwards and forwards (like nodding your head). Then move it from left to right. Then tilt it to the left and to the right. Keep repeating until the compass is calibrated.</value>
+  </data>
+  <data name="Compass_HelpInterference" xml:space="preserve">
+    <value>Metal, magnets (in a case, for example) and electronics nearby disturb the compass.</value>
+  </data>
+  <data name="Settings_CacheSizeHeading" xml:space="preserve">
+    <value>Cache size</value>
+  </data>
+  <data name="Settings_CacheSizeHint" xml:space="preserve">
+    <value>A multiple of the default limit (500 rendered and 1000 source tiles). A bigger cache means less downloading but more disk space.</value>
+  </data>
+  <data name="Settings_NoErrors" xml:space="preserve">
+    <value>(no errors)</value>
+  </data>
+  <data name="Route_ResumeTitle" xml:space="preserve">
+    <value>Resume navigation</value>
+  </data>
+  <data name="Route_ResumeText" xml:space="preserve">
+    <value>You were navigating when the app last closed. Continue with the route?</value>
+  </data>
+  <data name="Route_ResumeYes" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Route_ResumeNo" xml:space="preserve">
+    <value>Cancel route</value>
   </data>
 </root>

@@ -35,6 +35,7 @@ namespace MapyCzWpClientRT.Terrain3D
         public float[] Y;
         public float R, G, B, Alpha, Width;                 // main stroke: colour, opacity, width in screen pixels
         public float OR, OG, OB, OAlpha, OWidth;            // casing: the same, OWidth = total width (0 = none)
+        public TerrainPickInfo Info;                        // the POI this line belongs to: a tap on the line opens it
     }
 
     internal sealed class PoiIconPixels
@@ -128,7 +129,7 @@ namespace MapyCzWpClientRT.Terrain3D
                     if (_workers < 1 && !_cancelled)
                     {
                         _workers++;
-                        Task.Factory.StartNew(WorkerLoop, TaskCreationOptions.LongRunning);
+                        LowPriorityWork.Run(WorkerLoop);
                     }
                 }
             }
@@ -208,7 +209,7 @@ namespace MapyCzWpClientRT.Terrain3D
         }
 
         /// <summary>The line parts of a linestring POI, in world metres, with the server's style.</summary>
-        private void AddLines(PoiMarker m, int zoom, List<StreamedLine> into)
+        private void AddLines(PoiMarker m, int zoom, List<StreamedLine> into, TerrainPickInfo info)
         {
             if (m.Geometry == null || m.Geometry.Type != "linestring" || m.Geometry.Data == null || into.Count >= MaxLinesPerCell) return;
             var style = m.Geometry.Style;
@@ -246,7 +247,7 @@ namespace MapyCzWpClientRT.Terrain3D
                 {
                     Id = (ulong)m.Id * 16UL + (ulong)Math.Min(part, 15), Zoom = zoom, X = xs, Z = zs, Y = ys,
                     R = line.R, G = line.G, B = line.B, Alpha = line.Alpha, Width = line.Width,
-                    OR = line.OR, OG = line.OG, OB = line.OB, OAlpha = line.OAlpha, OWidth = line.OWidth,
+                    OR = line.OR, OG = line.OG, OB = line.OB, OAlpha = line.OAlpha, OWidth = line.OWidth, Info = info,
                 });
                 if (into.Count >= MaxLinesPerCell) return;
             }
@@ -358,7 +359,18 @@ namespace MapyCzWpClientRT.Terrain3D
             foreach (PoiMarker m in result.Markers)
             {
                 if (list.Count >= MaxPerCell) break;
-                AddLines(m, cell.Zoom, lines);
+                // What a tap on this POI (its icon, or its line: a lift is a line plus an icon) resolves to.
+                var info = new TerrainPickInfo
+                {
+                    Title = string.IsNullOrEmpty(m.Title) ? "(unnamed)" : m.Title,
+                    Subtitle = m.Lat.ToString("F5", System.Globalization.CultureInfo.InvariantCulture) + ", " +
+                               m.Lon.ToString("F5", System.Globalization.CultureInfo.InvariantCulture),
+                    PoiId = m.Id,
+                    Source = m.Source,
+                    Lat = m.Lat,
+                    Lon = m.Lon,
+                };
+                AddLines(m, cell.Zoom, lines, info);
                 // Line-geometry POIs (cable cars, lifts, metro lines) have their own icon at their lat/lon, as on the 2D map; only the
                 // line is not drawn here. They used to be skipped altogether, which is why the lift icons were missing.
                 if (m.Lat == 0 && m.Lon == 0) continue;
@@ -374,22 +386,9 @@ namespace MapyCzWpClientRT.Terrain3D
                     IconId = icon.Id,
                     Id = (ulong)m.Id,
                     Zoom = cell.Zoom,
-                    Pick = new TerrainPickable
-                    {
-                        X = (float)x, Z = (float)z,
-                        Info = new TerrainPickInfo
-                        {
-                            Title = string.IsNullOrEmpty(m.Title) ? "(unnamed)" : m.Title,
-                            Subtitle = m.Lat.ToString("F5", System.Globalization.CultureInfo.InvariantCulture) + ", " +
-                                       m.Lon.ToString("F5", System.Globalization.CultureInfo.InvariantCulture),
-                            PoiId = m.Id,
-                            Source = m.Source,
-                            Lat = m.Lat,
-                            Lon = m.Lon,
-                            IconId = icon.Id,
-                        },
-                    },
+                    Pick = new TerrainPickable { X = (float)x, Z = (float)z, Info = info },
                 });
+                info.IconId = icon.Id;
                 iconIds.Add(icon.Id);
             }
             cell.Lines = lines;

@@ -18,7 +18,7 @@ namespace MapyCzWpClientRT.Core
         {
             int c = _cached;
             if (c > 0) return c;
-            c = 1;
+            c = 4;
             try
             {
                 object stored;
@@ -41,7 +41,7 @@ namespace MapyCzWpClientRT.Core
         private static int Normalize(int m)
         {
             foreach (int a in Allowed) if (a == m) return m;
-            return 1;
+            return 4;
         }
     }
 }

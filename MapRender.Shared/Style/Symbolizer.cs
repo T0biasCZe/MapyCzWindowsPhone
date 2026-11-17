@@ -85,7 +85,7 @@ namespace MapRender.Style
         /// <summary>Same per-feature-formula caveat as LineSymbolizer.OffsetExpr - see
         /// OffsetExpression's doc comment.</summary>
         public OffsetExpression OffsetExpr = OffsetExpression.Zero;
-        public bool DirectionAuto;       // direction="auto": rotate the sprite to the line's tangent
+        public bool DirectionAuto;       // everything but direction="up": rotate the sprite to the line's tangent
         public string Transform;         // raw "scale(N)" string, applied at blit time - not parsed further yet
     }
 
@@ -161,6 +161,14 @@ namespace MapRender.Style
         /// RepeatDistance below.</summary>
         public float MaxCharAngleDelta = 30f;
         public float Spacing = 300f;
+
+        /// <summary>A &lt;shieldsymbolizer&gt; is this text on a sprite plate: the plate (imgSrc, the frame size, the "scale(N)" transform) and the distance
+        /// between plates along a line. ShieldImgSrc is null for an ordinary text symbolizer.</summary>
+        public string ShieldImgSrc;
+        public float ShieldWidth;
+        public float ShieldHeight;
+        public string ShieldTransform;
+        public float ShieldSpacing;
 
         /// <summary>Curved engine only - real `repeat-distance` (e.g. repeat-distance="200" on
         /// both the cycleroute-nazvy and hiking-route-nazvy symbolizers, confirmed alongside a

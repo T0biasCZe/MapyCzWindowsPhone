@@ -55,7 +55,7 @@ namespace MapRender.Style
                             style.RasterLayers[currentRasterLayer.Name] = currentRasterLayer;
                             currentRasterLayer = null;
                         }
-                        else if (reader.Name == "textsymbolizer" && currentTextSymbolizer != null)
+                        else if ((reader.Name == "textsymbolizer" || reader.Name == "shieldsymbolizer") && currentTextSymbolizer != null)
                         {
                             AddSymbolizer(style, currentTextSymbolizer);
                             currentTextSymbolizer = null;
@@ -114,7 +114,15 @@ namespace MapRender.Style
                                 currentTextSymbolizer = null;
                             }
                             break;
-                        case "shieldsymbolizer": AddSymbolizer(style, ParseSkipped(reader, "shield")); break;
+                        case "shieldsymbolizer":
+                            // A shield is a text label on a sprite: parsed as a text symbolizer that also carries the sprite.
+                            currentTextSymbolizer = ParseShield(reader, style);
+                            if (reader.IsEmptyElement)
+                            {
+                                AddSymbolizer(style, currentTextSymbolizer);
+                                currentTextSymbolizer = null;
+                            }
+                            break;
 
                         case "fontset":
                             currentFontSetName = reader.GetAttribute("name");
@@ -291,7 +299,9 @@ namespace MapRender.Style
                 Height = ParseFloat(r.GetAttribute("height"), 0f),
                 Spacing = spacing == null ? (float?)null : ParseFloat(spacing, 0f),
                 OffsetExpr = OffsetExpression.Parse(r.GetAttribute("offset")),
-                DirectionAuto = r.GetAttribute("direction") == "auto",
+                // direction="up" keeps the sprite upright; anything else (the attribute is absent on most markers, e.g. all the lift and one-way
+                // markers of the winter style) follows the line, as in the real engine
+                DirectionAuto = r.GetAttribute("direction") != "up",
                 Transform = r.GetAttribute("transform"),
             };
         }
@@ -334,11 +344,18 @@ namespace MapRender.Style
             };
         }
 
-        private static SkippedSymbolizer ParseSkipped(XmlReader r, string kind) => new SkippedSymbolizer
+        private static TextSymbolizer ParseShield(XmlReader r, MapStyle style)
         {
-            Name = r.GetAttribute("symbolizerName"),
-            Kind = kind,
-        };
+            TextSymbolizer t = ParseText(r, style);
+            t.ShieldImgSrc = r.GetAttribute("imgSrc");
+            t.ShieldWidth = ParseFloat(r.GetAttribute("width"), 0f);
+            t.ShieldHeight = ParseFloat(r.GetAttribute("height"), 0f);
+            t.ShieldTransform = r.GetAttribute("transform");
+            string spacing = r.GetAttribute("spacing");
+            t.ShieldSpacing = spacing == null ? 0f : ParseFloat(spacing, 0f);
+            if (t.HorizontalAlignment == null) t.HorizontalAlignment = "middle";
+            return t;
+        }
 
         private static int ParseInt(string s, int fallback)
         {

@@ -49,6 +49,7 @@ namespace MapyCzWpClientRT.Terrain3D
         private readonly PoiLayer _poi;
         private readonly PolylineLayer _lines;
         private readonly MarkerLayer _markers;
+        private readonly ModelLayer _models;
         private readonly TextLayer _text;
 
         private SceneInfo _scene;
@@ -75,12 +76,16 @@ namespace MapyCzWpClientRT.Terrain3D
             _lines = new PolylineLayer(_gpu);
             var peaks = new PeakLabelLayer(_gpu, _billboards, _picking);
             _markers = new MarkerLayer(_gpu, _billboards, _picking);
+            _models = new ModelLayer(_gpu);
+            _markers.Models = _models;
+            _models.Picking = _picking;
             _text = new TextLayer(_gpu, _maps, _picking);       // last: its obstacles are everything tappable on screen
             // Update order = this order: the POI layer publishes its lines before the line layer reads them, and every
             // layer that registers tappable things comes before the text layer.
             AddLayer(_terrain);
             AddLayer(_poi);
             AddLayer(_lines);
+            AddLayer(_models);
             AddLayer(peaks);
             AddLayer(_markers);
             AddLayer(_text);
@@ -125,7 +130,7 @@ namespace MapyCzWpClientRT.Terrain3D
         /// <summary>The sprites, markers and lines the host app wants on the map (see <see cref="OverlayModel"/>).</summary>
         public OverlayModel Overlays
         {
-            set { _lines.Model = value; _markers.Model = value; _poi.Model = value; }
+            set { _terrain.Model = value; _lines.Model = value; _models.Model = value; _markers.Model = value; _poi.Model = value; _picking.Overlays = value; }
         }
 
         /// <summary>Physical pixels per DIP, so map text is the size the 2D map shows it (set by the page).</summary>
@@ -257,7 +262,7 @@ namespace MapyCzWpClientRT.Terrain3D
             heightPx = Math.Max(1, heightPx);
             EnsureDepthBuffer(widthPx, heightPx);
             DeviceContext ctx = _gpu.Context;
-            ctx.ClearDepthStencilView(_depthView, DepthStencilClearFlags.Depth, 1.0f, 0);
+            ctx.ClearDepthStencilView(_depthView, DepthStencilClearFlags.Depth | DepthStencilClearFlags.Stencil, 1.0f, 0);
             if (_scene == null) return;
 
             BeginFrame(camera, exaggeration, widthPx, heightPx);

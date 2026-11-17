@@ -1,4 +1,4 @@
-using Windows.Storage;
+﻿using Windows.Storage;
 
 namespace MapyCzWpClientRT.Core
 {
@@ -14,16 +14,19 @@ namespace MapyCzWpClientRT.Core
     /// it's directly readable when debugging, and it matches the shape of the fallback below
     /// (which came from a real mapy.cz URL's own ?x=lon&amp;y=lat&amp;z=zoom parameters).
     ///
-    /// Rotation is deliberately NOT persisted - launching into a rotated map with no memory of
-    /// having rotated it reads as a bug, and CompassModule's reset-to-north tap is the only
-    /// affordance for undoing it. Position and zoom carry the user's actual place; heading is
-    /// part of a gesture, not a location.
+    /// The camera is remembered too (SaveCamera/LoadCamera): whether the 3D view was on, its tilt, and the map's rotation - by the user's request, so
+    /// the app reopens looking at the map exactly the way it was left.
     /// </summary>
     public static class ViewStateSettings
     {
         private const string LatKey = "ViewCenterLat";
         private const string LonKey = "ViewCenterLon";
         private const string ZoomKey = "ViewZoom";
+        private const string Is3DKey = "View3D";
+        private const string PitchKey = "ViewPitch";
+        private const string RotationKey = "ViewRotation";
+
+        public const double DefaultPitch = 50.0;
 
         /// <summary>Fallback for a first run (or any unreadable/partial saved state) - the
         /// user's chosen default view, given as a real mapy.cz URL:
@@ -64,6 +67,28 @@ namespace MapyCzWpClientRT.Core
             values[LatKey] = latitude;
             values[LonKey] = longitude;
             values[ZoomKey] = zoom;
+        }
+
+        /// <summary>The 3D switch, the tilt (degrees below the horizon) and the map rotation (degrees clockwise) as last left; a flat, north-up view with the default
+        /// tilt when nothing was saved.</summary>
+        public static void LoadCamera(out bool is3D, out double pitch, out double rotation)
+        {
+            is3D = false;
+            pitch = DefaultPitch;
+            rotation = 0;
+            var values = ApplicationData.Current.LocalSettings.Values;
+            object v;
+            if (values.TryGetValue(Is3DKey, out v) && v is bool) is3D = (bool)v;
+            if (values.TryGetValue(PitchKey, out v) && v is double) pitch = (double)v;
+            if (values.TryGetValue(RotationKey, out v) && v is double) rotation = (double)v;
+        }
+
+        public static void SaveCamera(bool is3D, double pitch, double rotation)
+        {
+            var values = ApplicationData.Current.LocalSettings.Values;
+            values[Is3DKey] = is3D;
+            values[PitchKey] = pitch;
+            values[RotationKey] = rotation;
         }
     }
 }

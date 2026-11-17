@@ -82,7 +82,7 @@
                         <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
                                  Foreground="#FF202020" FontSize="16" VerticalAlignment="Center"
                                  Margin="0,0,12,0" InputScope="Search"
-                                 TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"/>
+                                 TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" GotFocus="SearchBox_GotFocus"/>
                     </Grid>
 
                     <!-- Clear ("x") button - collapsed until there's text, see

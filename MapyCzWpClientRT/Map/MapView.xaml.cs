@@ -81,6 +81,17 @@ namespace MapyCzWpClientRT.Map
         /// the raw viewport.</summary>
         private const double FollowAnchorFraction = 2.0 / 3.0;
 
+        /// <summary>While navigating with the map turning to the route (FollowPath) in the 3D view, the camera tilts to this (degrees below the
+        /// horizon) so the road ahead is seen in perspective, as in Google Maps or the mapy.cz app; the tilt before it comes back when
+        /// navigation ends. The user's own tilt gesture still overrides it.</summary>
+        private const double NavigationPitchDegrees = 62.0;
+        private const double PitchAnimationSeconds = 0.6;
+
+        private bool _navPitchActive;
+        private double _pitchBeforeNavigation;
+        private DispatcherTimer _pitchTimer;
+        private double _pitchFrom, _pitchTo, _pitchElapsed;
+
         /// <summary>Height in DIPs of the bottom panel currently covering the map, mirrored here
         /// from BottomPanelHeightChanged so the follow anchor can exclude it.</summary>
         private double _bottomObscuredHeightDips;
@@ -165,6 +176,7 @@ namespace MapyCzWpClientRT.Map
                 double latitude, longitude;
                 _transform.GetCenterLatLon(out latitude, out longitude);
                 ViewStateSettings.Save(latitude, longitude, _transform.Current.Zoom);
+                if (_surface != null) ViewStateSettings.SaveCamera(_surface.Is3D, _surface.PitchDegrees, _transform.Current.RotationDegrees);
             }
             catch
             {
@@ -241,6 +253,47 @@ namespace MapyCzWpClientRT.Map
             // back to the plain centre rather than producing an off-screen anchor.
             if (visible <= 0) return viewportHeight / 2.0;
             return topInset + visible * FollowAnchorFraction;
+        }
+
+        /// <summary>Tilts into the navigation view when the map is following the route in 3D, and back out when it no longer is.</summary>
+        private void UpdateNavigationPitch()
+        {
+            if (_surface == null) return;
+            bool navigating = _rotationMode == RotationMode.FollowPath || (_rotationMode == RotationMode.Manual && _lastAutoRotationMode == RotationMode.FollowPath);
+            bool want = _surface.Is3D && navigating;
+            if (want == _navPitchActive) return;
+            _navPitchActive = want;
+            if (want)
+            {
+                _pitchBeforeNavigation = _surface.PitchDegrees;
+                AnimatePitchTo(Math.Min(Terrain3D.TerrainCameraState.MaxPitch, NavigationPitchDegrees));
+            }
+            else
+            {
+                AnimatePitchTo(_pitchBeforeNavigation);
+            }
+        }
+
+        private void AnimatePitchTo(double target)
+        {
+            _pitchFrom = _surface.PitchDegrees;
+            _pitchTo = target;
+            _pitchElapsed = 0;
+            if (_pitchTimer == null)
+            {
+                _pitchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+                _pitchTimer.Tick += (s, e) =>
+                {
+                    _pitchElapsed += _pitchTimer.Interval.TotalSeconds;
+                    double t = Math.Min(1.0, _pitchElapsed / PitchAnimationSeconds);
+                    double eased = t * t * (3 - 2 * t);
+                    _surface.PitchDegrees = _pitchFrom + (_pitchTo - _pitchFrom) * eased;
+                    _surface.MarkActive();
+                    NotifyViewChanged();
+                    if (t >= 1.0) _pitchTimer.Stop();
+                };
+            }
+            _pitchTimer.Start();
         }
 
         private void ApplyFollowGps(double latitude, double longitude)
@@ -350,6 +403,7 @@ namespace MapyCzWpClientRT.Map
                 _lastAutoRotationMode = _rotationMode;
             }
 
+            UpdateNavigationPitch();
             if (_rotationMode == RotationMode.NorthUp)
             {
                 // An explicit "north up" tap snaps - the user asked for north and should get it,
@@ -391,7 +445,7 @@ namespace MapyCzWpClientRT.Map
             var context = new ModuleContext(_surface, _transform, background, ui, log, bus);
             _host = new ModuleHost(context);
             Layers.StyleSelected += Layers_StyleSelected;
-            Layers.Mode3DChanged += on3D => { _surface.Is3D = on3D; _surface.MarkActive(); NotifyViewChanged(); };
+            Layers.Mode3DChanged += on3D => { _surface.Is3D = on3D; UpdateNavigationPitch(); _surface.MarkActive(); NotifyViewChanged(); };
 
             // MapView owns _transform (the only mutable IMapViewTransform instance) - see
             // ResetRotationRequested's doc comment for why this is a Bus subscription rather
@@ -470,6 +524,7 @@ namespace MapyCzWpClientRT.Map
                 _followGps = true;
                 _rotationMode = RotationMode.FollowPath;
                 _lastAutoRotationMode = RotationMode.FollowPath;
+                UpdateNavigationPitch();
                 if (_haveFix) ApplyFollowGps(_followLat, _followLon);
             });
 
@@ -480,6 +535,7 @@ namespace MapyCzWpClientRT.Map
                 _lastAutoRotationMode = RotationMode.NorthUp;
                 _rotationSlewActive = false;
                 _transform.ResetRotation();
+                UpdateNavigationPitch();
                 NotifyViewChanged();
             });
 
@@ -541,6 +597,20 @@ namespace MapyCzWpClientRT.Map
                 SearchHintText.Visibility = string.IsNullOrEmpty(text) ? Visibility.Visible : Visibility.Collapsed;
                 SearchClearButton.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
             };
+        }
+
+        /// <summary>Puts the camera back the way it was left: the 3D switch, the tilt and the map rotation (see ViewStateSettings). The main map page calls
+        /// this once at start; the stop map keeps its flat north-up view.</summary>
+        public void RestoreCamera()
+        {
+            bool is3D;
+            double pitch, rotation;
+            ViewStateSettings.LoadCamera(out is3D, out pitch, out rotation);
+            _surface.Is3D = is3D;
+            _surface.PitchDegrees = Math.Max(Terrain3D.TerrainCameraState.MinPitch, Math.Min(Terrain3D.TerrainCameraState.MaxPitch, pitch));
+            Layers.Is3D = is3D;
+            _transform.SetRotation(rotation);
+            NotifyViewChanged();
         }
 
         public void CenterOnGps(double latitude, double longitude, int zoom)
@@ -646,6 +716,7 @@ namespace MapyCzWpClientRT.Map
             }
             if (_twoFingerMode != TwoFingerMode.Tilt) return false;
 
+            if (_pitchTimer != null) _pitchTimer.Stop();
             double pitch = _surface.PitchDegrees + e.Delta.Translation.Y * TiltDegreesPerDip;
             _surface.PitchDegrees = Math.Max(Terrain3D.TerrainCameraState.MinPitch, Math.Min(Terrain3D.TerrainCameraState.MaxPitch, pitch));
             NotifyViewChanged();
@@ -721,6 +792,7 @@ namespace MapyCzWpClientRT.Map
                 // compass tap.
                 if (_rotationMode != RotationMode.Manual) _lastAutoRotationMode = _rotationMode;
                 _rotationMode = RotationMode.Manual;
+                UpdateNavigationPitch();
                 // Abandon any slew in flight, or the map would keep turning under the user's
                 // fingers for up to a second after they took over.
                 _rotationSlewActive = false;
@@ -810,6 +882,11 @@ namespace MapyCzWpClientRT.Map
             SearchClearButton.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
             if (_syncingSearchBoxFromPanel) return;
             SearchPanel.OnQueryChanged(text);
+        }
+
+        private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(SearchBox.Text)) SearchPanel.ShowHistory();
         }
 
         private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)

@@ -18,6 +18,10 @@ namespace MapyCzWpClientRT.Core
         /// revisions, so a style drawn from another revision loses most roads and all text. Revision 19 is identical in structure to the "17" the
         /// tourist style file names.</summary>
         public string TileRevision;
+        /// <summary>The fewest map texels per screen pixel the texture level may have before the next coarser level takes over (the level in use then has between this and
+        /// twice this). Lower = coarser levels sooner, which looks softer and draws the style's widths larger (the winter ski runs are fat in a coarse level); higher =
+        /// the finer level is kept longer, so it is crisper but a little smaller than the style's nominal size just before the switch.</summary>
+        public double TexelTarget = 0.71;
 
         public string Name { get { return Loc.S("MapStyle_" + Id, NameCs); } }
     }
@@ -43,7 +47,7 @@ namespace MapyCzWpClientRT.Core
         {
             Id = "winter", NameCs = "Zimní", NameEn = "Winter",
             ThumbnailUri = "ms-appx:///Assets/icons/style_winter.png",
-            Suffix = "w", PoiMapsetId = 7, FileName = "map_winter.xml", TileRevision = "30",
+            Suffix = "v", PoiMapsetId = 7, FileName = "map_winter.xml", TileRevision = "30", TexelTarget = 1.0,
         };
 
         /// <summary>The styles the app can draw, in the order of the layers panel.</summary>

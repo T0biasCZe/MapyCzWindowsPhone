@@ -24,37 +24,10 @@
         <controls:PageHeaderBand x:Name="HeaderBand" Grid.Row="0" Title="Nastavení"/>
 
         <Hub Grid.Row="1">
-            <HubSection x:Name="GeneralSection" Header="Obecné">
+            <HubSection x:Name="GeneralSection" Header="Mapa">
                 <DataTemplate>
-                    <!--
-                    PHONE-TILE-SCALE-PLAN.md - re-renders each tile's vector content at a
-                    bigger pixel budget instead of DPI-stretching 256px tiles, so text/roads
-                    stay crisp AND grow physically bigger on this 4.5" screen. Set-once-forget:
-                    persisted via Core/TileScaleSettings.cs, read back by a fresh
-                    MapViewTransform the next time MapPage is navigated to - see that file's
-                    doc comment for why this isn't a live bus message.
-
-                    No x:Name on the RadioButtons below - elements inside a HubSection's
-                    DataTemplate don't get code-behind fields the way a page's own direct
-                    children do (a DataTemplate can be instantiated more than once, so the XAML
-                    compiler can't wire a single field to it). ScalePanel_Loaded walks the
-                    StackPanel's children instead, once it's actually in the visual tree.
-                    -->
-                    <!--
-                    HubSection itself does NOT scroll its content - it just clips whatever
-                    doesn't fit, which is exactly what "can't see anything below tile cache"
-                    was: this panel grew past the visible height as toggles were added over
-                    time, with nothing to scroll it. ScrollViewer wrapping fixes that; Loaded
-                    still fires on the inner StackPanel and FindName still works off it
-                    unchanged (the namescope is the DataTemplate root's, not the StackPanel's -
-                    an intermediate ScrollViewer doesn't break it).
-                    -->
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12,24,12,12" Loaded="ScalePanel_Loaded">
-                        <!-- x:Name on every literal-bearing element below exists SOLELY so
-                             LocalizePanel (SettingsPage.xaml.cs) can FindName it - the Czech text
-                             stays inline here and is what a Czech phone actually shows. See
-                             Platform/Loc.cs for why this is done in code rather than with x:Uid. -->
                         <TextBlock x:Name="TileScaleHeading" Text="Velikost dlaždic mapy" FontSize="20" Foreground="#FF202020"/>
                         <TextBlock x:Name="TileScaleHintText" Text="Větší dlaždice = ostřejší text a čáry, ale náročnější na výkon."
                                    FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,12"/>
@@ -70,6 +43,36 @@
                                      GroupName="TileScale" Tag="2.0" Checked="TileScaleOption_Checked"/>
 
                         <!--
+                        Persisted via Core/HillshadeSettings.cs, same set-once-forget shape as the tile-scale radio buttons above -
+                        read when the map's renderer is created (Map/MapSurface.cs). Foreground set explicitly for the same reason as
+                        everywhere else on this page - ToggleSwitch's Header/OnContent/OffContent default to the app's (white) theme
+                        foreground, invisible against this page's White background.
+                        -->
+                        <ToggleSwitch x:Name="HillshadeToggle" Header="Stínování terénu (hillshade)"
+                                      Foreground="#FF202020" Margin="0,24,0,0"
+                                      Toggled="HillshadeToggle_Toggled"/>
+
+                        <!-- Core/TileLoadingSettings.cs: how the 3D map's tiles load. Read live, so a change applies at once. -->
+                        <ToggleSwitch x:Name="CoarseFirstToggle" Header="Nejdřív hrubá mapa (z13)"
+                                      Foreground="#FF202020" Margin="0,24,0,0"
+                                      Toggled="CoarseFirstToggle_Toggled"/>
+                        <TextBlock x:Name="CoarseFirstHintText" Text="Při přiblížené mapě se nejdřív vykreslí jedna hrubší dlaždice, která pokryje celý pohled, a ostré se doplní postupně."
+                                   FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <ToggleSwitch x:Name="AbortFarToggle" Header="Rušit vzdálené rozpracované dlaždice (pokročilé)"
+                                      Foreground="#FF202020" Margin="0,12,0,0"
+                                      Toggled="AbortFarToggle_Toggled"/>
+                        <TextBlock x:Name="AbortFarHintText" Text="Po velkém posunu mapy se zahodí dlaždice, které jsou daleko od nového pohledu a nejsou ani z poloviny hotové. Malé posuny nic neruší."
+                                   FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
+
+            <HubSection x:Name="DataSection" Header="Data">
+                <DataTemplate>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,24,12,12" Loaded="ScalePanel_Loaded">
+                        <!--
                         Two separate on-disk caches (Modules/Renderer/DiskTileCache.cs +
                         SourceTileDiskCache.cs), shown/cleared as two distinct blocks per explicit
                         request (2026-09-10) - previously folded into one combined "map data"
@@ -79,13 +82,13 @@
                         DataTemplate's own root DOES register a namescope, so FindName works even
                         though a compiler-generated field wouldn't).
                         -->
-                        <TextBlock x:Name="CacheSizeHeading" Text="Velikost mezipaměti" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
+                        <TextBlock x:Name="CacheSizeHeading" Text="Velikost mezipaměti" FontSize="20" Foreground="#FF202020"/>
                         <TextBlock x:Name="CacheSizeHintText" Text="Násobek výchozího limitu (500 vykreslených a 1000 zdrojových dlaždic). Větší mezipaměť = méně stahování, ale víc místa na disku."
                                    FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,12"/>
-                        <RadioButton x:Name="CacheSize1Option" Content="1x" Foreground="#FF202020" GroupName="CacheSize" Tag="1" Checked="CacheSizeOption_Checked"/>
-                        <RadioButton x:Name="CacheSize2Option" Content="2x" Foreground="#FF202020" GroupName="CacheSize" Tag="2" Checked="CacheSizeOption_Checked"/>
-                        <RadioButton x:Name="CacheSize4Option" Content="4x" Foreground="#FF202020" GroupName="CacheSize" Tag="4" Checked="CacheSizeOption_Checked"/>
-                        <RadioButton x:Name="CacheSize8Option" Content="8x" Foreground="#FF202020" GroupName="CacheSize" Tag="8" Checked="CacheSizeOption_Checked"/>
+                        <RadioButton x:Name="CacheSize1Option" Content="1x (~80 MB)" Foreground="#FF202020" GroupName="CacheSize" Tag="1" Checked="CacheSizeOption_Checked"/>
+                        <RadioButton x:Name="CacheSize2Option" Content="2x (~160 MB)" Foreground="#FF202020" GroupName="CacheSize" Tag="2" Checked="CacheSizeOption_Checked"/>
+                        <RadioButton x:Name="CacheSize4Option" Content="4x (~320 MB)" Foreground="#FF202020" GroupName="CacheSize" Tag="4" Checked="CacheSizeOption_Checked"/>
+                        <RadioButton x:Name="CacheSize8Option" Content="8x (~640 MB)" Foreground="#FF202020" GroupName="CacheSize" Tag="8" Checked="CacheSizeOption_Checked"/>
 
                         <TextBlock x:Name="RenderedCacheHeading" Text="Mezipaměť vykreslených dlaždic" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
                         <TextBlock x:Name="RenderedCacheStatsText" Text="Načítání…" FontSize="14"
@@ -98,30 +101,15 @@
                                    Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,12"/>
                         <Button x:Name="ClearSourceCacheButton" Content="Vymazat zdrojová data"
                                 Foreground="#FF202020" Click="ClearSourceCacheButton_Click"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
 
-                        <!--
-                        Persisted via Core/HillshadeSettings.cs, same set-once-forget shape as the tile-scale radio buttons above -
-                        read when the map's renderer is created (Map/MapSurface.cs). Foreground set explicitly for the same reason as
-                        everywhere else on this page - ToggleSwitch's Header/OnContent/OffContent default to the app's (white) theme
-                        foreground, invisible against this page's White background.
-                        -->
-                        <ToggleSwitch x:Name="HillshadeToggle" Header="Stínování terénu (hillshade)"
-                                      Foreground="#FF202020" Margin="0,24,0,0"
-                                      Toggled="HillshadeToggle_Toggled"/>
-
-                        <!--
-                        Core/GpsSmoothingSettings.cs. NOT set-once-forget like the two toggles
-                        above - GpsSmoothingModule re-reads it every fix so this takes effect
-                        immediately, because MapPage is NavigationCacheMode="Required" and would
-                        otherwise need a full app restart to switch. See that settings class's own
-                        doc comment for the bus-jump diagnosis it was added for.
-                        -->
-                        <ToggleSwitch x:Name="GpsSmoothingToggle" Header="Vyhlazování polohy GPS"
-                                      Foreground="#FF202020" Margin="0,12,0,0"
-                                      Toggled="GpsSmoothingToggle_Toggled"/>
-                        <TextBlock x:Name="GpsSmoothingHintText" Text="Předpovídá pohyb mezi měřeními, aby se značka pohybovala plynule. Vypněte pro zobrazení surových poloh z GPS."
-                                   FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
-
+            <HubSection x:Name="NetworkSection" Header="Síť">
+                <DataTemplate>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,24,12,12" Loaded="ScalePanel_Loaded">
                         <!--
                         Proxy for map-tile downloads - see Core/ProxySettings.cs. This phone
                         cannot complete a TLS handshake with vectmap.mapy.cz (RSA cert, AEAD-only
@@ -131,20 +119,86 @@
                         every keystroke - a half-typed URL is not worth persisting.
                         -->
                         <TextBlock x:Name="ProxyHeading" Text="Proxy pro stahování mapy" FontSize="20"
-                                   Foreground="#FF202020" Margin="0,24,0,0"/>
+                                   Foreground="#FF202020"/>
                         <TextBlock x:Name="ProxyHintText" Text="Nechte prázdné pro přímé připojení. Např. http://server.cz/mapyczproxy/"
                                    FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <TextBox x:Name="ProxyUrlBox" Foreground="#FF202020"
                                  InputScope="Url" TextChanged="ProxyUrlBox_TextChanged"/>
 
+                        <!-- Platform/BuiltInTls.cs: the app's own TLS (BouncyCastle) for vectmap instead of the proxy. Takes effect on the next fetch. -->
+                        <ToggleSwitch x:Name="BuiltInTlsToggle" Header="Přímé připojení k vectmap (vlastní TLS)"
+                                      OnContent="Vestavěné TLS" OffContent="Proxy"
+                                      Foreground="#FF202020" Margin="0,24,0,0"
+                                      Toggled="BuiltInTlsToggle_Toggled"/>
+                        <TextBlock x:Name="BuiltInTlsHintText" Text="Zapnuto: dlaždice se stahují přímo, bez proxy (experimentální). Vypnuto: použije se proxy výše."
+                                   FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="BuiltInTlsStatusText" Text="" FontSize="11" Foreground="Gray"
+                                   TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Button x:Name="BuiltInTlsRefreshButton" Content="Obnovit" Foreground="#FF202020" Click="BuiltInTlsRefreshButton_Click"/>
+                            <Button x:Name="BuiltInTlsResetButton" Content="Vynulovat měření" Foreground="#FF202020" Click="BuiltInTlsResetButton_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
+
+            <HubSection x:Name="PositionSection" Header="Poloha">
+                <DataTemplate>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,24,12,12" Loaded="ScalePanel_Loaded">
+                        <!--
+                        Core/GpsSmoothingSettings.cs. NOT set-once-forget like the two toggles
+                        above - GpsSmoothingModule re-reads it every fix so this takes effect
+                        immediately, because MapPage is NavigationCacheMode="Required" and would
+                        otherwise need a full app restart to switch. See that settings class's own
+                        doc comment for the bus-jump diagnosis it was added for.
+                        -->
+                        <ToggleSwitch x:Name="GpsSmoothingToggle" Header="Vyhlazování polohy GPS"
+                                      Foreground="#FF202020" Margin="0,0,0,0"
+                                      Toggled="GpsSmoothingToggle_Toggled"/>
+                        <TextBlock x:Name="GpsSmoothingHintText" Text="Předpovídá pohyb mezi měřeními, aby se značka pohybovala plynule. Vypněte pro zobrazení surových poloh z GPS."
+                                   FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
+
+            <HubSection x:Name="DiagnosticsSection" Header="Diagnostika">
+                <DataTemplate>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,24,12,12" Loaded="ScalePanel_Loaded">
                         <TextBlock x:Name="CrashLogHeading" Text="Chybový záznam" FontSize="20"
-                                   Foreground="#FF202020" Margin="0,32,0,0"/>
+                                   Foreground="#FF202020"/>
                         <TextBlock x:Name="CrashLogText" Text="" FontSize="11" Foreground="Gray"
                                    TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <Button x:Name="ClearCrashLogButton" Content="Vymazat záznam"
                                 Foreground="#FF202020" Click="ClearCrashLogButton_Click"/>
-
                     </StackPanel>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
+
+
+            <HubSection x:Name="AboutSection" Header="O aplikaci">
+                <DataTemplate>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="12,24,12,12" Loaded="AboutPanel_Loaded">
+                            <TextBlock x:Name="AboutTitle" Text="Mapy pro Windows Phone 8.1" FontSize="20" Foreground="#FF202020"/>
+                            <TextBlock x:Name="AboutVersionText" Text="" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                            <TextBlock x:Name="AboutModelsHeading" Text="3D modely" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
+                            <TextBlock x:Name="AboutModelsText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Text="Auto: &quot;2015 Mazda MX-5&quot; (https://skfb.ly/pFXzK) od Ddiaz Design, licence CC Attribution-NonCommercial-ShareAlike (http://creativecommons.org/licenses/by-nc-sa/4.0/). Upraveno (zjednodušená síť, textury, průhlednost).&#x0a;&#x0a;Autobus: Solaris Urbino 12 CNG DPO (https://skfb.ly/6wCHX) od MaRt1An.&#x0a;&#x0a;Tramvaj: Tatra T3, vlastní model.&#x0a;&#x0a;Vlak: řada 460 z MSTS, autor cetoš (https://forum.msts.cz/threads/6098/).&#x0a;&#x0a;Mii: Vlastní model."/>
+
+                            <TextBlock x:Name="AboutLibsHeading" Text="Knihovny" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
+                            <TextBlock x:Name="AboutLibsText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Text="SharpDX 4.2 (MIT) - Direct3D / Direct2D / DirectWrite&#x0a;Bouncy Castle C# 1.8.1 (MIT) - vestavěné TLS"/>
+
+                            <TextBlock x:Name="AboutDataHeading" Text="Mapová data" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
+                            <TextBlock x:Name="AboutDataText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Text="Mapové podklady a vyhledávání: Mapy.cz (Seznam.cz), data z OpenStreetMap a dalších zdrojů. Neoficiální klient."/>
+                        </StackPanel>
                     </ScrollViewer>
                 </DataTemplate>
             </HubSection>

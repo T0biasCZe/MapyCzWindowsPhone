@@ -182,7 +182,7 @@ namespace MapyCzWpClientRT.Terrain3D
                 if (!_workerStarted)
                 {
                     _workerStarted = true;
-                    Task.Factory.StartNew(WorkerLoop, TaskCreationOptions.LongRunning);
+                    LowPriorityWork.Run(WorkerLoop);
                 }
             }
             _wake.Release();

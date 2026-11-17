@@ -45,6 +45,15 @@ namespace MapyCzWpClientRT.Platform
             catch { return ""; }
         }
 
+        /// <summary>The text shown to the user for an exception: message, then the stack (trimmed to what a dialog can hold).</summary>
+        public static string Describe(string source, Exception ex)
+        {
+            string text = source + "\n\n" + (ex != null ? ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace : "(no exception)");
+            Exception inner = ex != null ? ex.InnerException : null;
+            if (inner != null) text += "\n\nInner: " + inner.GetType().Name + ": " + inner.Message + "\n" + inner.StackTrace;
+            return text.Length > 2500 ? text.Substring(0, 2500) + "\n…" : text;
+        }
+
         public static void Clear()
         {
             try

@@ -33,3 +33,5 @@ To check on the phone first: map shows and pans/zooms/rotates like before; GPS d
 POI tap (one hit -> place page, several -> chooser); style switch; 3D switch (fixed pitch); Settings > hillshade toggle (read when the map is created);
 StopMapPage (its own MapView, stop badges are an XAML overlay); coming back from another page (the renderer is rebuilt from the loaded terrain).
 Open: tilt gesture, GPS accuracy fill, dashed walking legs, XAML chrome in tilted mode, unused .resw strings, debug logging, Model3D/Buildings/Lifts layers.
+
+## Update (night): see memory phone-terrain-3d.md "STATUS UPDATE 2026-11-13 (night)" for the uncommitted fixes (winter tile revision 30, line markers, line taps, persisted 3D camera, picker restyle, per-style texel target).

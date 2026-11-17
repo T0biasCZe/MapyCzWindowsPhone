@@ -38,7 +38,11 @@ namespace MapRender.Render
             float spacing = sym.Spacing.Value * tileScale;
             if (spacing <= 0f) return;
 
-            float scale = SpriteKeyParser.ParseScale(sym.Transform) * tileScale;
+            // The sprite files are authored at 1.5x of the size the style gives the marker (width/height): the style's own size is what the real
+            // engine draws, so the sprite is brought to it first - otherwise every marker along a line comes out one and a half times too big.
+            float styleFit = sym.Width > 0f && sprite.Width > 0 ? sym.Width / sprite.Width : 1f;
+            float scale = styleFit * SpriteKeyParser.ParseScale(sym.Transform) * tileScale;
+            float rotate = SpriteKeyParser.ParseRotateDegrees(sym.Transform) * (float)Math.PI / 180f;
             float traveled = 0f;
             float next = spacing / 2f; // start half a spacing in, not right at the line's own start
 
@@ -63,7 +67,7 @@ namespace MapRender.Render
                     // guess made a horizontal, due-east line's markers point straight down
                     // instead of east, which was clearly wrong once actually rendered. No
                     // offset needed - the marker's own angle already lines up with atan2.
-                    float angle = sym.DirectionAuto ? (float)Math.Atan2(dir.Y, dir.X) : 0f;
+                    float angle = (sym.DirectionAuto ? (float)Math.Atan2(dir.Y, dir.X) : 0f) + rotate;
                     SpriteBlitter.Blit(target, sprite, pos, scale, angle);
 
                     if (outMarkers != null)

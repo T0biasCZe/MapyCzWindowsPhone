@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Windows.Devices.Geolocation;
 using Windows.UI.Xaml;
@@ -37,7 +37,7 @@ namespace MapyCzWpClientRT.Modules.Gps
         public string Id => "GpsMarker";
 
         private const string MarkerSet = "gps", AccuracySet = "gps-accuracy";
-        private const string LiveSprite = "gps-live", StaleSprite = "gps-stale";
+        private const string LiveSprite = "gps-live", StaleSprite = "gps-stale", RedSprite = "gps-red", PurpleSprite = "gps-purple";
 
         // Glyph geometry, measured from the PNGs: the compass art is 38x57 (a ~19px arrow above the 38-wide dot) with the dot centre low, at (19, 34);
         // the plain art is 38x38. The anchor is both where the image sits on the real position and the centre the arrow swings around.
@@ -88,6 +88,7 @@ namespace MapyCzWpClientRT.Modules.Gps
         private double _renderLatitude, _renderLongitude;
         private double _headingDegrees;
         private bool _hasHeading;
+        private CompassQuality _quality = CompassQuality.Unknown;
 
         private bool _stale = true; // nothing has arrived yet, so start in the "not live" look
         private DateTime _lastFixUtc = DateTime.MinValue;
@@ -113,6 +114,12 @@ namespace MapyCzWpClientRT.Modules.Gps
             OverlayModel overlays = context.Scene.Overlays;
             float ax = _hasCompass ? CompassAnchorX : PlainAnchorX, ay = _hasCompass ? CompassAnchorY : PlainAnchorY;
             var ignored1 = AssetImages.DefineSpriteAsync(overlays, LiveSprite, "ms-appx:///Assets/gpsglyph/" + (_hasCompass ? "GpsPoint.png" : "GpsPointNoCompass.png"), ax, ay);
+            // The arrow turns red / purple while the compass says it cannot be trusted (see CompassQuality).
+            if (_hasCompass)
+            {
+                var ignored3 = AssetImages.DefineSpriteAsync(overlays, RedSprite, "ms-appx:///Assets/gpsglyph/GpsPointRed.png", ax, ay);
+                var ignored4 = AssetImages.DefineSpriteAsync(overlays, PurpleSprite, "ms-appx:///Assets/gpsglyph/GpsPointPurple.png", ax, ay);
+            }
             var ignored2 = AssetImages.DefineSpriteAsync(overlays, StaleSprite, "ms-appx:///Assets/gpsglyph/" + (_hasCompass ? "GpsPointGray.png" : "GpsPointGrayNoCompass.png"), ax, ay);
 
             _staleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -253,13 +260,31 @@ namespace MapyCzWpClientRT.Modules.Gps
             // HeadingTrueNorth is nullable and absent without a location fix to derive declination from; magnetic north is the always-available fallback.
             double? trueNorth = reading.HeadingTrueNorth;
             double heading = trueNorth.HasValue ? trueNorth.Value : reading.HeadingMagneticNorth;
+            CompassQuality quality = ToQuality(reading.HeadingAccuracy);
 
             _context.Ui.RunOnUiThread(() =>
             {
                 _headingDegrees = heading;
                 _hasHeading = true;
+                if (quality != _quality)
+                {
+                    _context.Log.Info(Id, "compass accuracy " + _quality + " -> " + quality);
+                    _quality = quality;
+                    _context.Bus.Publish(new CompassAccuracyChanged { Quality = quality });
+                }
                 UpdateMarker();
             });
+        }
+
+        private static CompassQuality ToQuality(Windows.Devices.Sensors.MagnetometerAccuracy accuracy)
+        {
+            switch (accuracy)
+            {
+                case Windows.Devices.Sensors.MagnetometerAccuracy.Unreliable: return CompassQuality.Unreliable;
+                case Windows.Devices.Sensors.MagnetometerAccuracy.Approximate: return CompassQuality.Approximate;
+                case Windows.Devices.Sensors.MagnetometerAccuracy.High: return CompassQuality.High;
+                default: return CompassQuality.Unknown;
+            }
         }
 
         private void UpdateStaleState()
@@ -315,7 +340,7 @@ namespace MapyCzWpClientRT.Modules.Gps
             float rotation = _hasCompass && _hasHeading ? (float)(_headingDegrees - _view.RotationDegrees) : 0f;
             overlays.SetMarkers(MarkerSet, new List<MapMarker>
             {
-                new MapMarker { Texture = _stale ? StaleSprite : LiveSprite, Lat = _renderLatitude, Lon = _renderLongitude, Rotation = rotation, LiftMeters = 1f },
+                new MapMarker { Texture = _stale ? StaleSprite : (_quality == CompassQuality.Unreliable ? RedSprite : _quality == CompassQuality.Approximate ? PurpleSprite : LiveSprite), Lat = _renderLatitude, Lon = _renderLongitude, Rotation = rotation, LiftMeters = 1f, HideUnderModel = true },
             });
         }
 

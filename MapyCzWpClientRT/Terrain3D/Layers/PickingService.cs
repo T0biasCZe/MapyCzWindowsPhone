@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SharpDX;
 
@@ -18,6 +18,9 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
         /// <summary>What the last Pick call saw, in one line, shown on the test page: a tap that "does nothing" is otherwise
         /// indistinguishable from one that missed, was occluded, or never reached the renderer.</summary>
         public string LastReport { get; private set; }
+
+        /// <summary>The line sets whose lines can be tapped (those carrying a <see cref="MapLine.Pick"/>); set by the renderer.</summary>
+        public OverlayModel Overlays;
 
         public IList<TerrainPickable> Items { get { return _items; } }
         public int StaticCount { get { return _staticCount; } }
@@ -57,18 +60,57 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
         public TerrainPickInfo Pick(FrameInfo f, float tapXPx, float tapYPx, float radiusPx)
         {
             List<Hit> hits = Collect(f, tapXPx, tapYPx, radiusPx, true);
-            return hits.Count > 0 ? hits[0].Pickable.Info : null;
+            return hits.Count > 0 ? hits[0].Info : null;
         }
 
         /// <summary>Every visible target within the radius, nearest first (the POI chooser).</summary>
         public List<TerrainPickInfo> PickAll(FrameInfo f, float tapXPx, float tapYPx, float radiusPx)
         {
             var result = new List<TerrainPickInfo>();
-            foreach (Hit h in Collect(f, tapXPx, tapYPx, radiusPx, false)) result.Add(h.Pickable.Info);
+            foreach (Hit h in Collect(f, tapXPx, tapYPx, radiusPx, false)) result.Add(h.Info);
             return result;
         }
 
-        private struct Hit { public TerrainPickable Pickable; public float Dist, Depth; }
+        /// <summary>Taps on lines (a lift, a metro line): the distance from the tap to the line on the screen, in this frame's projection. A segment with an end
+        /// behind the camera is skipped. Terrain occlusion is not tested - a line is on the ground, and a tap is a deliberate act.</summary>
+        private void CollectLines(FrameInfo f, float tapX, float tapY, float radiusPx, List<Hit> hits)
+        {
+            if (Overlays == null) return;
+            foreach (KeyValuePair<string, List<MapLine>> set in Overlays.LineSets)
+            {
+                foreach (MapLine line in set.Value)
+                {
+                    if (line.Pick == null || !line.Placed || line.LocalX == null) continue;
+                    float best = float.MaxValue, depth = 0f;
+                    float px = 0, py = 0, pw = 0;
+                    bool havePrev = false;
+                    for (int i = 0; i < line.LocalX.Length; i++)
+                    {
+                        Vector4 clip = Vector4.Transform(new Vector4((float)line.LocalX[i], (line.LocalY[i] - f.Drop((float)line.LocalX[i], (float)line.LocalZ[i])) * f.Exaggeration, (float)line.LocalZ[i], 1f), f.ViewProj);
+                        if (clip.W <= 0.0001f) { havePrev = false; continue; }
+                        float sx = (clip.X / clip.W * 0.5f + 0.5f) * f.WidthPx, sy = (0.5f - clip.Y / clip.W * 0.5f) * f.HeightPx;
+                        if (havePrev)
+                        {
+                            float d = DistanceToSegment(tapX, tapY, px, py, sx, sy);
+                            if (d < best) { best = d; depth = (pw + clip.W) * 0.5f; }
+                        }
+                        px = sx; py = sy; pw = clip.W; havePrev = true;
+                    }
+                    if (best <= radiusPx) hits.Add(new Hit { Info = line.Pick, Dist = best, Depth = depth });
+                }
+            }
+        }
+
+        private static float DistanceToSegment(float x, float y, float ax, float ay, float bx, float by)
+        {
+            float dx = bx - ax, dy = by - ay;
+            float len2 = dx * dx + dy * dy;
+            float t = len2 > 0f ? Math.Max(0f, Math.Min(1f, ((x - ax) * dx + (y - ay) * dy) / len2)) : 0f;
+            float cx = ax + t * dx - x, cy = ay + t * dy - y;
+            return (float)Math.Sqrt(cx * cx + cy * cy);
+        }
+
+        private struct Hit { public TerrainPickInfo Info; public float Dist, Depth; }
 
         private List<Hit> Collect(FrameInfo f, float tapXPx, float tapYPx, float radiusPx, bool report)
         {
@@ -86,6 +128,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
 
             foreach (TerrainPickable p in _items)
             {
+                if (p.ObstacleOnly) continue;
                 float l, t, r, b, w;
                 if (!f.ScreenRect(p, out l, out t, out r, out b, out w)) { behind++; continue; }
 
@@ -108,7 +151,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
                     else
                     {
                         why = "candidate";
-                        hits.Add(new Hit { Pickable = p, Dist = dist, Depth = w });
+                        hits.Add(new Hit { Info = p.Info, Dist = dist, Depth = w });
                     }
                 }
 
@@ -122,6 +165,8 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
                 }
             }
 
+            CollectLines(f, tapXPx, tapYPx, radiusPx, hits);
+
             // Closest wins; within 2 px of a tie the nearer-to-camera one does.
             hits.Sort((a, b) =>
             {
@@ -134,7 +179,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
                 LastReport = "tap " + (int)tapXPx + "," + (int)tapYPx + " of " + f.WidthPx + "x" + f.HeightPx +
                              ", radius " + (int)radiusPx + "px | " + _items.Count + " targets (" + behind + " behind cam, " +
                              inRadius + " in radius, " + occludedCount + " hidden) | RESULT " +
-                             (hits.Count > 0 ? "'" + hits[0].Pickable.Info.Title + "'" : "nothing") +
+                             (hits.Count > 0 ? "'" + hits[0].Info.Title + "'" : "nothing") +
                              " | nearest: " + string.Join(" ; ", closest);
             }
             return hits;

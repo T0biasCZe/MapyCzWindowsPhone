@@ -154,6 +154,19 @@ namespace MapyCzWpClientRT.Platform
             // from one decision. PostFrpc/GetMediaBytes deliberately stay direct: they target
             // mapy.com/api.mapy.com, which this phone reaches fine, and GetMediaBytes' auth
             // headers would have to be forwarded by the proxy to work.
+            // The built-in TLS (Platform/BuiltInTls.cs) takes the hosts schannel cannot reach when the Settings switch is on. A complete HTTP answer ends
+            // the matter (a 404 is a 404); only a transport failure falls through to the proxy / the system stack below.
+            if (ProxySettings.LoadBuiltInTls() && BuiltInTls.Handles(url))
+            {
+                byte[] body; int status;
+                if (BuiltInTls.TryGet(url, out body, out status))
+                {
+                    if (body != null) return body;
+                    LogFailure("GetBytes", url + " (built-in TLS)", "HTTP " + status);
+                    return null;
+                }
+            }
+
             string requestUrl = ProxySettings.Apply(url);
 
             // Says which PATH the request actually took. The first version logged only the

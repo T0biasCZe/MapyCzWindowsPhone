@@ -55,6 +55,8 @@ namespace MapyCzWpClientRT.Platform
     {
         private const string Root = "ms-appx:///Assets/MapData/";
         private readonly Dictionary<string, byte[]> _cache = new Dictionary<string, byte[]>();
+        private const int MaxMemoryEntries = 600;
+        private readonly Queue<string> _cacheOrder = new Queue<string>();       // keys in the order they entered _cache (oldest first)
 
         /// <summary>The map style this store serves. Fixed at construction: a streamer that outlives a style switch keeps
         /// rendering (and caching under the suffix of) the style it started with.</summary>
@@ -138,13 +140,13 @@ namespace MapyCzWpClientRT.Platform
                     var keys = new HashSet<string>();
                     foreach (Match m in SymbolKeyPattern.Matches(System.Text.Encoding.UTF8.GetString(styleBytes, 0, styleBytes.Length)))
                         keys.Add(m.Groups[1].Value);
-                    int fetched = 0;
+                    int fetched = 0, failed = 0;
                     foreach (string key in keys)
                     {
                         if (BundledSpriteNames.Contains(key) || SourceTileDiskCache.TryLoadStale("sym_" + key, 0, 0, 0) != null) continue;
-                        if (GetSpriteBytes(key) != null) fetched++;
+                        if (GetSpriteBytes(key) != null) fetched++; else failed++;
                     }
-                    System.Diagnostics.Debug.WriteLine("[RTTileStore] sprite prefetch for " + Style.Id + ": " + keys.Count + " in style, " + fetched + " downloaded");
+                    Terrain3D.Terrain3DLog.Write("sprites for style " + Style.Id + ": " + keys.Count + " in the style, " + fetched + " downloaded, " + failed + " FAILED (those symbols are missing on the map)");
                 }
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[RTTileStore] sprite prefetch failed: " + ex.GetType().Name); }
             }, TaskCreationOptions.LongRunning);
@@ -330,9 +332,26 @@ namespace MapyCzWpClientRT.Platform
             // (same bytes either way) and rare.
             byte[] result = produce();
 
-            lock (_lock)
+            // A miss (null) is not remembered: the store now lives as long as the app (see MapTileStreamer's shared backend), and one failed
+            // download must not hide a tile until the app is restarted.
+            if (result != null)
             {
-                _cache[cacheKey] = result;
+                lock (_lock)
+                {
+                    // The memory copies are only a shortcut over the disk cache. When they pile up (the store now lives as long as the app), the OLDEST
+                    // half goes (in the order they were added), not everything - dropping all of them would make the next burst of renders re-read
+                    // every tile from disk at once. The style is never dropped.
+                    if (_cache.Count >= MaxMemoryEntries)
+                    {
+                        while (_cache.Count > MaxMemoryEntries / 2 && _cacheOrder.Count > 0)
+                        {
+                            string oldest = _cacheOrder.Dequeue();
+                            if (!oldest.StartsWith("style:", StringComparison.Ordinal)) _cache.Remove(oldest);
+                        }
+                    }
+                    if (!_cache.ContainsKey(cacheKey)) _cacheOrder.Enqueue(cacheKey);
+                    _cache[cacheKey] = result;
+                }
             }
             return result;
         }

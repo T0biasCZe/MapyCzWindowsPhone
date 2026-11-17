@@ -26,7 +26,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
     internal sealed class FrameInfo
     {
         private const float EarthRadiusMeters = 6371000f;
-        public const float NearPlane = 30f;
+        public const float NearPlane = 10f;
         public const float FarPlane = 300000f;
 
         public SceneInfo Scene;

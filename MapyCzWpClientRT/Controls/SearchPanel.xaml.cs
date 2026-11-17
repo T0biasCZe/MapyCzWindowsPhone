@@ -177,11 +177,20 @@ namespace MapyCzWpClientRT.Controls
             _suggestDebounce.Stop();
             if (string.IsNullOrEmpty(text))
             {
-                HideSuggestions();
+                ShowHistory();
                 return;
             }
             _pendingQuery = text;
             _suggestDebounce.Start();
+        }
+
+        /// <summary>The last few searches, as the suggestion list (the search bar was tapped with nothing typed). Nothing to show = nothing shown.</summary>
+        public void ShowHistory()
+        {
+            _suggestDebounce.Stop();
+            List<SuggestItem> history = SearchHistoryStore.Load();
+            if (history.Count == 0) { HideSuggestions(); return; }
+            ShowSuggestions(history);
         }
 
         private void SuggestDebounce_Tick(object sender, object e)
@@ -196,12 +205,14 @@ namespace MapyCzWpClientRT.Controls
             _suggestDebounce.Stop();
             HideSuggestions();
             if (string.IsNullOrEmpty(text)) return;
+            SearchHistoryStore.Add(new SuggestItem { Text = text.Trim() });
             RunFullSearch(text);
         }
 
         /// <summary>The TopBar's clear ("x") button - back to state 1 entirely.</summary>
         public void Clear()
         {
+            _lookupId++;
             _suggestDebounce.Stop();
             HideSuggestions();
             ReturnToIdle();
@@ -367,6 +378,7 @@ namespace MapyCzWpClientRT.Controls
         private void HandleSuggestionTapped(SuggestItem item)
         {
             HideSuggestions();
+            SearchHistoryStore.Add(item);
 
             if (item.HasPosition)
                 _bus.Publish(new CenterMapRequested { Latitude = item.Lat, Longitude = item.Lon });
@@ -395,12 +407,60 @@ namespace MapyCzWpClientRT.Controls
                 return;
             }
 
-            if (!item.HasPosition)
+            if (item.HasPosition)
             {
-                // Neither a place nor a position - only usable as query text.
-                QueryTextShouldChange?.Invoke(item.Text);
-                SubmitSearch(item.Text);
+                // A position but no place (a locality, a street): it still gets a pin and a card at once, from what the suggestion says. The
+                // search is then asked for the same name near that spot, and when it finds the real place the card is replaced by it - that one
+                // has an id, so its detail can be opened.
+                _results = new List<SearchResultItem>
+                {
+                    new SearchResultItem { Title = item.Text, SecondRow = item.Subtitle, Lat = item.Lat, Lon = item.Lon },
+                };
+                _bus.Publish(new SearchResultsChanged { Results = _results });
+                _cameFromDrawer = false;
+                _lastQuery = item.Text ?? "";
+                ShowCard(0);
+                LookUpPlaceAt(item);
+                return;
             }
+
+            // Neither a place nor a position - only usable as query text.
+            QueryTextShouldChange?.Invoke(item.Text);
+            SubmitSearch(item.Text);
+        }
+
+        private long _lookupId;
+
+        /// <summary>Finds the place a position-only suggestion stands for (same name, within ~400 m) and swaps it into the open card.</summary>
+        private void LookUpPlaceAt(SuggestItem item)
+        {
+            long lookup = ++_lookupId;
+            MapViewState view = _view.Current;
+            BoundingBox box = BoundingBox.FromCenter(item.Lon, item.Lat, 16, Math.Max(view.ViewportWidth, 600), Math.Max(view.ViewportHeight, 800));
+            _background.Run("Suggestion place " + item.Text, () =>
+            {
+                List<SearchResultItem> items = SearchClient.SearchFinal(item.Text, box, 16);
+                SearchResultItem best = null;
+                double bestDistance = 400.0;
+                foreach (SearchResultItem r in items ?? new List<SearchResultItem>())
+                {
+                    if (r.Id == 0 || string.IsNullOrEmpty(r.Source)) continue;
+                    if (r.Title == null || r.Title.IndexOf(item.Text ?? "", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    double dy = (r.Lat - item.Lat) * 111320.0;
+                    double dx = (r.Lon - item.Lon) * 111320.0 * Math.Cos(item.Lat * Math.PI / 180.0);
+                    double d = Math.Sqrt(dx * dx + dy * dy);
+                    if (d < bestDistance) { bestDistance = d; best = r; }
+                }
+                if (best == null) return;
+                _ui.RunOnUiThread(() =>
+                {
+                    // The user has moved on (another card, a new search, closed it): leave it be.
+                    if (lookup != _lookupId || CardPanel.Visibility != Visibility.Visible || _results.Count != 1) return;
+                    _results = new List<SearchResultItem> { best };
+                    _bus.Publish(new SearchResultsChanged { Results = _results });
+                    ShowCard(0);
+                });
+            }, ex => { });
         }
 
         // ----- full search (state 3) -----
@@ -523,6 +583,7 @@ namespace MapyCzWpClientRT.Controls
             Grid row = BuildResultRow(item, out iconImage);
             CardRowHost.Children.Add(row);
 
+            CardDetailButton.Visibility = item.Id != 0 && !string.IsNullOrEmpty(item.Source) ? Visibility.Visible : Visibility.Collapsed;
             DrawerPanel.Visibility = Visibility.Collapsed;
             CardPanel.Visibility = Visibility.Visible;
             PublishSelection(index);

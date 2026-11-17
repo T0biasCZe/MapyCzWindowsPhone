@@ -180,7 +180,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
         {
             if (_quads == 0) return;
             DeviceContext ctx = gpu.Context;
-            ctx.OutputMerger.SetDepthStencilState(gpu.DepthOff, 0);
+            ctx.OutputMerger.SetDepthStencilState(gpu.TextMasked, 1);       // not over a 3D model (stencil 1)
             ctx.OutputMerger.SetBlendState(gpu.PremultipliedBlend);
             ctx.InputAssembler.InputLayout = _layout;
             ctx.VertexShader.Set(_vs);

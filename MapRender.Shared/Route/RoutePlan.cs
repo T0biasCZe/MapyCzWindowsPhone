@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace MapRender.Route
 {
@@ -28,6 +28,9 @@ namespace MapRender.Route
     /// but not exhaustive - RawFields is the escape hatch everywhere, matching PoiPhoto/SuggestItem.</summary>
     public sealed class RoutePlan
     {
+        /// <summary>The FRPC response this plan was parsed from (so a plan can be stored and parsed again later).</summary>
+        public byte[] RawResponse;
+
         /// <summary>**200 on success** - an HTTP-style integer code, NOT a string. (It was modeled
         /// as a string once; the response's own `statusMessage` is the string "OK" and `status` is
         /// Int64 200, so a string read silently yielded null and made every successful plan look

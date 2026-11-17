@@ -6,32 +6,41 @@
 
     <!--
     The "change map" control, top-left: a button showing the current style, opening a panel with the 3D switch and the list of
-    map styles (like mapy.cz's own "Zmenit mapu" / "3D pohled"). App-level UI: it only raises StyleSelected / Mode3DChanged;
-    the page decides what that means for the renderer.
+    map styles. App-level UI: it only raises StyleSelected / Mode3DChanged; the page decides what that means for the renderer.
+    Same look as the rest of the map's chrome (top bar, menu, zoom buttons): flat, no rounded corners, translucent black with white text,
+    menu-sized rows and the same wash while a finger is down.
     -->
     <StackPanel>
-        <Border x:Name="OpenButton" Background="White" CornerRadius="6" Padding="12,8" HorizontalAlignment="Left"
-                Tapped="OpenButton_Tapped">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#x25A4;" FontSize="22" Foreground="#FF1B9A00" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBlock x:Name="CurrentName" FontSize="18" Foreground="#FF1B9A00" VerticalAlignment="Center"/>
+        <Grid x:Name="OpenButton" Background="#CC000000" Height="48" HorizontalAlignment="Left" Tapped="OpenButton_Tapped"
+              PointerPressed="Press_Pressed" PointerReleased="Press_Released"
+              PointerExited="Press_Released" PointerCanceled="Press_Released" PointerCaptureLost="Press_Released">
+            <StackPanel Orientation="Horizontal" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <!-- The colour 3D icon, only while the 3D view is on. -->
+                <Image x:Name="Button3DIcon" Width="28" Height="28" Margin="0,0,10,0" Visibility="Collapsed"
+                       Source="ms-appx:///Assets/icons/3d_icon.png"/>
+                <!-- Two stacked layers, drawn from primitives like the hamburger and the search icon. -->
+                <Canvas Width="24" Height="20" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Polygon Points="12,1 23,7 12,13 1,7" Fill="White"/>
+                    <Polyline Points="1,11 12,17 23,11" Stroke="White" StrokeThickness="2"/>
+                </Canvas>
+                <TextBlock x:Name="CurrentName" FontSize="16" Foreground="White" VerticalAlignment="Center"/>
             </StackPanel>
-        </Border>
+        </Grid>
 
-        <Border x:Name="Panel" Visibility="Collapsed" Background="White" CornerRadius="8" Margin="0,6,0,0" Padding="12" Width="300"
-                RequestedTheme="Light">
+        <Border x:Name="Panel" Visibility="Collapsed" Background="#CC000000" Margin="0,4,0,0" Width="300">
             <StackPanel>
-                <Grid Margin="0,0,0,8">
+                <Grid Height="56" Margin="14,0,8,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Image x:Name="Icon3D" Width="36" Height="36" Margin="0,0,10,0" Source="ms-appx:///Assets/icons/3d_icon_off.png"/>
-                        <TextBlock x:Name="Label3D" FontSize="18" Foreground="#FF202020" VerticalAlignment="Center"/>
+                        <Image x:Name="Icon3D" Width="32" Height="32" Margin="0,0,12,0" Source="ms-appx:///Assets/icons/3d_icon_off.png"/>
+                        <TextBlock x:Name="Label3D" FontSize="16" Foreground="White" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="Toggle3D" Grid.Column="1" Toggled="Toggle3D_Toggled" MinWidth="0" Padding="0"/>
+                    <ToggleSwitch x:Name="Toggle3D" Grid.Column="1" Toggled="Toggle3D_Toggled" MinWidth="0" Padding="0" VerticalAlignment="Center"/>
                 </Grid>
+                <Rectangle Height="1" Fill="#33FFFFFF"/>
                 <StackPanel x:Name="StyleList"/>
             </StackPanel>
         </Border>

@@ -80,7 +80,7 @@ namespace MapyCzWpClientRT.Modules.Renderer
         /// Old files aren't recognisable as v1 (their first byte is just an RLE header byte,
         /// which can be anything), so version checking is necessarily "is it exactly the
         /// current version?" - anything else is a miss.</summary>
-        private const byte FormatVersion = 4;     // 3: route offsets/dy now count bool and ulong attributes (old tiles have them baked in wrong)
+        private const byte FormatVersion = 6;     // 3: route offsets/dy now count bool and ulong attributes (old tiles have them baked in wrong)
 
         /// <summary>version byte + int32 rleByteCount.</summary>
         private const int HeaderBytes = 1 + 4;
@@ -345,6 +345,17 @@ namespace MapyCzWpClientRT.Modules.Renderer
         /// still tolerate a null-with-pixels result rather than assuming otherwise, so that a
         /// truncated or half-written file degrades to the old pixels-only behaviour instead of
         /// silently dropping every label on that tile.</summary>
+        /// <summary>Whether the tile is cached (the in-memory index only, no file access) - so its source data need not be downloaded ahead.</summary>
+        public static bool Contains(int z, int x, int y, double scale, string styleSuffix = null)
+        {
+            string key = Key(z, x, y, scale, styleSuffix);
+            lock (_lock)
+            {
+                EnsureIndexLoadedLocked();
+                return _index.ContainsKey(key);
+            }
+        }
+
         public static int[] TryLoad(int z, int x, int y, double scale, int expectedTileSize,
                                     out List<LabelCandidate> labels, string styleSuffix = null)
         {

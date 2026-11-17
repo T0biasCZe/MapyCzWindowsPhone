@@ -22,17 +22,34 @@ namespace MapRender.Style
             return null;
         }
 
-        /// <summary>Parses a MarkersSymbolizer's raw transform string, e.g. "scale(0.52)" ->
-        /// 0.52. Returns 1 (no scaling) for null/empty/anything not matching that one observed
-        /// shape - every real transform value in map_tourist.xml is exactly "scale(N)", no
-        /// other transform function was seen.</summary>
+        /// <summary>The scale of a MarkersSymbolizer's transform string: "scale(0.52)" -> 0.52, "scale(0.65 0.55)" -> 0.65 (the horizontal factor; markers are
+        /// scaled uniformly), "scale(0.7) rotate(180)" -> 0.7. 1 (no scaling) when there is none.</summary>
         public static float ParseScale(string transform)
         {
-            if (string.IsNullOrEmpty(transform)) return 1f;
-            const string prefix = "scale(";
-            if (!transform.StartsWith(prefix) || !transform.EndsWith(")")) return 1f;
-            string inner = transform.Substring(prefix.Length, transform.Length - prefix.Length - 1);
-            return float.TryParse(inner, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 1f;
+            float[] v = Numbers(transform, "scale(");
+            return v != null && v.Length > 0 ? v[0] : 1f;
+        }
+
+        /// <summary>The rotation in degrees of a transform string ("rotate(180)" -> 180), clockwise as in SVG; 0 when there is none.</summary>
+        public static float ParseRotateDegrees(string transform)
+        {
+            float[] v = Numbers(transform, "rotate(");
+            return v != null && v.Length > 0 ? v[0] : 0f;
+        }
+
+        private static float[] Numbers(string transform, string function)
+        {
+            if (string.IsNullOrEmpty(transform)) return null;
+            int at = transform.IndexOf(function, System.StringComparison.Ordinal);
+            if (at < 0) return null;
+            int start = at + function.Length;
+            int end = transform.IndexOf(')', start);
+            if (end < 0) return null;
+            string[] parts = transform.Substring(start, end - start).Split(new[] { ' ', ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            var result = new float[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                if (!float.TryParse(parts[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out result[i])) return null;
+            return result;
         }
     }
 }

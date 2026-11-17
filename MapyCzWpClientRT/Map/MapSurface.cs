@@ -292,6 +292,7 @@ namespace MapyCzWpClientRT.Map
             if (_idleMode || _destroyed || _host == null) return;
             // Never throttle during the first load (the scene is still filling in); a 60 s cap in case loading never
             // finishes (network down) so the map cannot stay at full rate forever.
+            if (Overlays.AnimationActive) _lastActivity = _clock.Elapsed.TotalSeconds;      // a playing animation is activity
             double idleFor = _clock.Elapsed.TotalSeconds - _lastActivity;
             if (idleFor >= IdleSlowSeconds && (_firstLoadDone || idleFor >= 60.0)) EnterIdle();
         }

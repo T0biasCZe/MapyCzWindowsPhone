@@ -40,7 +40,7 @@
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{76F1466A-8B6D-4E39-A767-685A06062A39};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
-    <AppxBundlePlatforms>neutral</AppxBundlePlatforms>
+    <AppxBundlePlatforms>arm</AppxBundlePlatforms>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -57,7 +57,7 @@
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
@@ -74,7 +74,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|ARM'">
     <OutputPath>bin\ARM\Release\</OutputPath>
-    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
     <Optimize>true</Optimize>
     <NoWarn>;2008</NoWarn>
     <DebugType>pdbonly</DebugType>
@@ -96,7 +96,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
     <OutputPath>bin\x86\Release\</OutputPath>
-    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_PHONE_APP</DefineConstants>
     <Optimize>true</Optimize>
     <NoWarn>;2008</NoWarn>
     <DebugType>pdbonly</DebugType>
@@ -146,6 +146,12 @@
       <HintPath>..\packages\SharpDX.Direct2D1.4.2.0\lib\net45\SharpDX.Direct2D1.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <!-- BouncyCastle: the app's own TLS 1.2 client for vectmap.mapy.cz (Platform/BuiltInTls.cs), which the phone's schannel cannot reach. The portable build
+         explicitly lists wpa81 among its targets. -->
+    <Reference Include="BouncyCastle.Crypto">
+      <HintPath>..\packages\Portable.BouncyCastle.1.8.1.3\lib\portable-net40+sl5+win8+wp8+wpa81\BouncyCastle.Crypto.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App.xaml.cs">
@@ -166,6 +172,8 @@
     <Compile Include="Core\TileScaleSettings.cs" />
     <Compile Include="Core\CacheSizeSettings.cs" />
     <Compile Include="Platform\CrashLog.cs" />
+    <Compile Include="Platform\Breadcrumbs.cs" />
+    <Compile Include="Platform\BuiltInTls.cs" />
     <Compile Include="Terrain3D\TerrainQuadtree.cs" />
     <Compile Include="Terrain3D\MapTileStreamer.cs" />
     <Compile Include="Terrain3D\PoiStreamer.cs" />
@@ -192,11 +200,47 @@
     <Compile Include="Terrain3D\Layers\PoiLayer.cs" />
     <Compile Include="Terrain3D\Layers\PolylineLayer.cs" />
     <Compile Include="Terrain3D\Layers\MarkerLayer.cs" />
+    <Compile Include="Terrain3D\Layers\ModelLayer.cs" />
+    <Compile Include="Terrain3D\Gpu\Shaders\ModelShaders.cs" />
+    <Compile Include="Platform\AssetModels.cs" />
+    <Compile Include="Platform\ActiveRouteStore.cs" />
+    <Compile Include="Platform\SearchHistoryStore.cs" />
+    <Compile Include="Modules\Vehicle\NavigationVehicleModule.cs" />
+    <Content Include="Assets\3DModels\t3.mdl" />
+    <Content Include="Assets\3DModels\t3_k2.png" />
+    <Content Include="Assets\3DModels\walker.mdl" />
+    <Content Include="Assets\3DModels\walker.png" />
+    <Content Include="Assets\3DModels\bus.mdl" />
+    <Content Include="Assets\3DModels\bus.png" />
+    <Content Include="Assets\3DModels\car.mdl" />
+    <Content Include="Assets\3DModels\car_0.png" />
+    <Content Include="Assets\3DModels\car_1.png" />
+    <Content Include="Assets\3DModels\car_2.png" />
+    <Content Include="Assets\3DModels\car_3.png" />
+    <Content Include="Assets\3DModels\car_4.png" />
+    <Content Include="Assets\3DModels\car_5.png" />
+    <Content Include="Assets\3DModels\car_6.png" />
+    <Content Include="Assets\3DModels\car_7.png" />
+    <Content Include="Assets\3DModels\car_8.png" />
+    <Content Include="Assets\3DModels\train.mdl" />
+    <Content Include="Assets\3DModels\train_0.png" />
+    <Content Include="Assets\3DModels\train_1.png" />
+    <Content Include="Assets\3DModels\train_2.png" />
+    <Content Include="Assets\3DModels\train_3.png" />
+    <Content Include="Assets\3DModels\train_4.png" />
+    <Content Include="Assets\3DModels\train_5.png" />
+    <Content Include="Assets\3DModels\train_6.png" />
+    <Content Include="Assets\3DModels\train_7.png" />
+    <Content Include="Assets\3DModels\train_8.png" />
+    <Content Include="Assets\3DModels\train_9.png" />
+    <Content Include="Assets\3DModels\train_10.png" />
+    <Content Include="Assets\3DModels\train_11.png" />
     <Compile Include="Terrain3D\Overlays\OverlayModel.cs" />
     <Compile Include="Terrain3D\Layers\PeakLabelLayer.cs" />
     <Compile Include="Core\MapStyleSettings.cs" />
     <Compile Include="Core\ViewStateSettings.cs" />
-    <Compile Include="Core\HillshadeSettings.cs" />
+    <Compile Include="Core\HillshadeSettings.cs" />
+    <Compile Include="Core\TileLoadingSettings.cs" />
     <Compile Include="Core\GpsSmoothingSettings.cs" />
     <Compile Include="Core\BackpackStore.cs" />
     <Compile Include="Modules\Compass\CompassModule.cs" />
@@ -319,6 +363,11 @@
     <Content Include="Assets\backdrop.png" />
     <Content Include="Assets\gpsglyph\GpsPoint.png" />
     <Content Include="Assets\gpsglyph\GpsPointGray.png" />
+    <Content Include="Assets\gpsglyph\GpsPointRed.png" />
+    <Content Include="Assets\gpsglyph\GpsPointPurple.png" />
+    <Content Include="Assets\compass\calibrate_figure8.png" />
+    <Content Include="Assets\compass\calibrate_tilt.png" />
+    <Compile Include="Modules\Compass\CompassCalibrationModule.cs" />
     <Content Include="Assets\gpsglyph\GpsPointNoCompass.png" />
     <Content Include="Assets\gpsglyph\GpsPointGrayNoCompass.png" />
     <Content Include="Assets\Baloons\BalloonRedNormal.png" />

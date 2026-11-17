@@ -42,14 +42,46 @@ namespace MapyCzWpClientRT
             this.UnhandledException += (s, e) =>
             {
                 MapyCzWpClientRT.Platform.CrashLog.Write("UnhandledException: " + e.Message, e.Exception);
+                MapyCzWpClientRT.Platform.Breadcrumbs.Add("EXCEPTION " + (e.Exception != null ? e.Exception.GetType().Name : e.Message));
                 e.Handled = true;
+                ShowError(MapyCzWpClientRT.Platform.CrashLog.Describe("UnhandledException: " + e.Message, e.Exception));
             };
             System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) =>
             {
                 MapyCzWpClientRT.Platform.CrashLog.Write("UnobservedTaskException", e.Exception);
                 e.SetObserved();
             };
+            this.Resuming += (s, e) => MapyCzWpClientRT.Platform.Breadcrumbs.Resume();
         }
+
+        private bool _errorDialogOpen;
+
+        /// <summary>Shows an error on screen (one at a time; more arriving while it is open are only in the crash log).</summary>
+        private async void ShowError(string text)
+        {
+            try
+            {
+                if (_errorDialogOpen) return;
+                _errorDialogOpen = true;
+                var dialog = new Windows.UI.Popups.MessageDialog(text, "Chyba / Error");
+                await dialog.ShowAsync();
+            }
+            catch { }
+            finally { _errorDialogOpen = false; }
+        }
+
+        /// <summary>At start: if the previous run left a trail that does not end in a normal suspend, it died without any exception reaching us.</summary>
+        private void ReportPreviousRun()
+        {
+            string report = MapyCzWpClientRT.Platform.Breadcrumbs.TakePreviousRunReport();
+            if (report == null) return;
+            MapyCzWpClientRT.Platform.CrashLog.Write("Previous run ended without a normal exit (native crash / out of memory / killed). Its last steps:", new Exception(report));
+            string[] lines = report.Split('\n');
+            int from = Math.Max(0, lines.Length - 12);
+            ShowError("The previous run ended abnormally. Last steps (time, what, app memory used/limit):\n\n" + string.Join("\n", lines, from, lines.Length - from) + "\n\n(Full trail: Settings > error log)");
+        }
+
+        private Windows.UI.Xaml.DispatcherTimer _breadcrumbTimer;
 
         /// <summary>
         /// Invoked when the application is launched normally by the end user.  Other entry points
@@ -141,6 +173,21 @@ namespace MapyCzWpClientRT
 
             // Ensure the current window is active
             Window.Current.Activate();
+
+            if (_breadcrumbTimer == null)
+            {
+                ReportPreviousRun();
+                MapyCzWpClientRT.Platform.Breadcrumbs.Add("START");
+                rootFrame.Navigated += (s, args) => MapyCzWpClientRT.Platform.Breadcrumbs.Add("page " + args.SourcePageType.Name);
+                Window.Current.VisibilityChanged += (s, args) =>
+                {
+                    if (args.Visible) MapyCzWpClientRT.Platform.Breadcrumbs.Resume();
+                    else MapyCzWpClientRT.Platform.Breadcrumbs.Hidden();
+                };
+                _breadcrumbTimer = new Windows.UI.Xaml.DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+                _breadcrumbTimer.Tick += (s, args) => MapyCzWpClientRT.Platform.Breadcrumbs.Add("tick");
+                _breadcrumbTimer.Start();
+            }
         }
 
         /// <summary>
@@ -257,7 +304,7 @@ namespace MapyCzWpClientRT
         {
             var deferral = e.SuspendingOperation.GetDeferral();
 
-            // TODO: Save application state and stop any background activity
+            MapyCzWpClientRT.Platform.Breadcrumbs.Suspend();
             deferral.Complete();
         }
     }

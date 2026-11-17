@@ -40,6 +40,11 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
         /// <summary>Where the markers come from; set by the renderer.</summary>
         public OverlayModel Model;
 
+        /// <summary>The model layer, whose models hide the markers that ask for it (<see cref="MapMarker.HideUnderModel"/>).</summary>
+        public ModelLayer Models;
+
+        private const float UnderModelMeters = 10f;
+
         public MarkerLayer(GpuContext gpu, BillboardPipeline billboards, PickingService picking)
         {
             _gpu = gpu;
@@ -89,6 +94,7 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
                     if (total >= MaxQuads) break;
                     GpuSprite sprite = m.Texture != null ? GetSprite(m.Texture) : null;
                     if (sprite == null) continue;
+                    if (m.HideUnderModel && Models != null && IsUnderModel(m)) continue;
                     List<KeyValuePair<string, MapMarker>> list;
                     if (!_byTexture.TryGetValue(sprite, out list)) { list = new List<KeyValuePair<string, MapMarker>>(); _byTexture[sprite] = list; }
                     list.Add(new KeyValuePair<string, MapMarker>(set.Key, m));
@@ -144,6 +150,20 @@ namespace MapyCzWpClientRT.Terrain3D.Layers
             }
             _gpu.WriteDynamic(_vb, _verts, quad * 4 * BillboardPipeline.FloatsPerVertex);
             _quadCount = quad;
+        }
+
+        private bool IsUnderModel(MapMarker m)
+        {
+            IList<float> anchors = Models.Anchors;
+            if (anchors.Count == 0) return false;
+            double x, z;
+            _scene.Field.LatLonToLocal(m.Lat, m.Lon, out x, out z);
+            for (int i = 0; i + 1 < anchors.Count; i += 2)
+            {
+                double dx = anchors[i] - x, dz = anchors[i + 1] - z;
+                if (dx * dx + dz * dz < UnderModelMeters * UnderModelMeters) return true;
+            }
+            return false;
         }
 
         public override void Draw(GpuContext gpu, FrameInfo f)

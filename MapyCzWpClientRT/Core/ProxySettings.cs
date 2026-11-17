@@ -46,6 +46,33 @@ namespace MapyCzWpClientRT.Core
             }
         }
 
+        // ---- the built-in TLS switch (proxy vs. BouncyCastle) ----
+        private const string BuiltInTlsKey = "BuiltInTls";
+        private static bool? _builtInTls;
+
+        /// <summary>True = vectmap tiles are fetched directly through the app's own TLS (Platform/BuiltInTls.cs, BouncyCastle) instead of the proxy.
+        /// Off by default.</summary>
+        public static bool LoadBuiltInTls()
+        {
+            lock (_lock)
+            {
+                if (_builtInTls.HasValue) return _builtInTls.Value;
+                object stored;
+                // On unless the user switched it off: the phone cannot reach vectmap.mapy.cz without it (or a proxy).
+                _builtInTls = !(ApplicationData.Current.LocalSettings.Values.TryGetValue(BuiltInTlsKey, out stored) && stored is bool && !(bool)stored);
+                return _builtInTls.Value;
+            }
+        }
+
+        public static void SaveBuiltInTls(bool on)
+        {
+            lock (_lock)
+            {
+                ApplicationData.Current.LocalSettings.Values[BuiltInTlsKey] = on;
+                _builtInTls = on;
+            }
+        }
+
         public static void Save(string baseUrl)
         {
             string value = (baseUrl ?? "").Trim();

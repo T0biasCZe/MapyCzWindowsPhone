@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using MapRender.Frpc;
@@ -127,7 +127,7 @@ namespace MapRender.Route
                 throw new FrpcParseException("Expected an FRPC Response message, got " + msg.Type);
 
             var root = msg.Value as IDictionary<string, object>;
-            var plan = new RoutePlan();
+            var plan = new RoutePlan { RawResponse = data };
             if (root == null) return plan;
 
             // "status" is Int64 200 and "statusMessage" is the string "OK" - NOT the other way

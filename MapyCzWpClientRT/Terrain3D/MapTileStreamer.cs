@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using MapRender.Label;
 using MapRender.Style;
@@ -23,9 +24,20 @@ namespace MapyCzWpClientRT.Terrain3D
     internal sealed class MapTileStreamer
     {
         public const int MinZoom = 10;      // the always-present coarse underlay; coarser tiles are never rendered
-        public const int MaxZoom = 18;
+        public const int MaxZoom = 17;       // z18 was drawn from the same z16 data as z17: four times the tiles for no new detail
         private const int WorkerCount = 2;
         private const long StaleMs = 1500;  // a queued request nobody has asked for this long is dropped
+
+        // Downloading is separate from rendering: these threads fetch the source data of the queued tiles (most wanted first) into the store's
+        // memory, so a render thread rarely waits on the network and several downloads run side by side while the GPU renders.
+        private const int DownloadWorkerCount = 4;
+
+        // Giving up a half-done render (TileLoadingSettings.AbortFar): the tile has not been wanted for this long, it lies this far from the
+        // camera's target (in camera distances, plus two of its own widths), and less than this much of it is drawn.
+        // (A tile nobody has asked for for AbortUnwantedMs is, by then, outside the widened view, the prefetch ring and the route corridor.)
+        private const long AbortUnwantedMs = 1500;
+        private const double AbortDistanceFactor = 0.8;
+        private const double AbortBeforeProgress = 0.6;
 
         public struct Ready
         {
@@ -41,6 +53,7 @@ namespace MapyCzWpClientRT.Terrain3D
             public int Z, X, Y;
             public double Priority;
             public long LastWantedMs;
+            public int Sources;             // 0 = not downloaded, 1 = downloading, 2 = here (or not needed)
         }
 
         private readonly object _lock = new object();       // queue state only - never held while doing work
@@ -51,8 +64,17 @@ namespace MapyCzWpClientRT.Terrain3D
         private readonly Dictionary<long, long> _failedUntil = new Dictionary<long, long>();
         private readonly ConcurrentQueue<Ready> _ready = new ConcurrentQueue<Ready>();
         private readonly Stopwatch _clock = Stopwatch.StartNew();
-        private int _workers;
+        private int _workers, _downloaders;
+        private readonly Dictionary<long, Req> _rendering = new Dictionary<long, Req>();      // being rendered now (still refreshed by Request)
         private volatile bool _cancelled;
+        public int Aborted;
+
+        // where the camera looks, for giving up far tiles (set every frame by the texture manager)
+        private double _viewX, _viewZ, _viewDistance = 1e9;
+        public void SetView(double targetX, double targetZ, double cameraDistance)
+        {
+            lock (_lock) { _viewX = targetX; _viewZ = targetZ; _viewDistance = cameraDistance; }
+        }
 
         private MapStyle _style;
         private RTTileStore _store;
@@ -88,7 +110,7 @@ namespace MapyCzWpClientRT.Terrain3D
         public int Queued { get { lock (_lock) return _queue.Count; } }
 
         /// <summary>Nothing queued, rendering, or waiting to be uploaded.</summary>
-        public bool Idle { get { lock (_lock) return _queue.Count == 0 && _workers == 0 && _ready.IsEmpty; } }
+        public bool Idle { get { lock (_lock) return _queue.Count == 0 && _workers == 0 && _downloaders == 0 && _ready.IsEmpty; } }
 
         public static long Key(int z, int x, int y) { return ((long)z << 48) | ((long)x << 24) | (long)y; }
 
@@ -111,7 +133,7 @@ namespace MapyCzWpClientRT.Terrain3D
             lock (_lock)
             {
                 Req q;
-                if (_queued.TryGetValue(key, out q))
+                if (_queued.TryGetValue(key, out q) || _rendering.TryGetValue(key, out q))
                 {
                     q.LastWantedMs = now;
                     q.Priority = priority;
@@ -131,10 +153,54 @@ namespace MapyCzWpClientRT.Terrain3D
                 if (_workers < WorkerCount && !_cancelled)
                 {
                     _workers++;
-                    Task.Factory.StartNew(WorkerLoop, TaskCreationOptions.LongRunning);
+                    LowPriorityWork.Run(WorkerLoop);
+                }
+                if (_downloaders < DownloadWorkerCount && !_cancelled)
+                {
+                    _downloaders++;
+                    LowPriorityWork.Run(DownloadLoop);
                 }
             }
         }
+
+        /// <summary>A download thread: takes the most wanted queued tile whose data is not fetched yet and fetches it (the store keeps it in memory
+        /// for the render). A tile already in the rendered-tile cache needs nothing.</summary>
+        private void DownloadLoop()
+        {
+            try { EnsureBackend(); }
+            catch { lock (_lock) _downloaders--; return; }
+            var xs = new List<long>(); var ys = new List<long>();
+            while (!_cancelled)
+            {
+                Req r = null;
+                long now = _clock.ElapsedMilliseconds;
+                lock (_lock)
+                {
+                    foreach (Req q in _queue)
+                        if (q.Sources == 0 && now - q.LastWantedMs <= StaleMs && (r == null || q.Priority < r.Priority)) r = q;
+                    if (r == null) { _downloaders--; return; }
+                    r.Sources = 1;
+                }
+                try
+                {
+                    if (!DiskTileCache.Contains(r.Z, r.X, r.Y, _scale, _store.Style.Suffix))
+                    {
+                        xs.Clear(); ys.Clear();
+                        int dataZ;
+                        if (MapRender.Render.TileRenderer.SourceTilesFor(_style, r.Z, r.X, r.Y, (float)_scale, out dataZ, xs, ys))
+                            for (int i = 0; i < xs.Count && !_cancelled; i++) _store.GetBr4Bytes(dataZ, xs[i], ys[i]);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + ": download ahead failed " + ex.GetType().Name + ": " + ex.Message);
+                }
+                lock (_lock) { r.Sources = 2; Monitor.PulseAll(_lock); }
+            }
+            lock (_lock) _downloaders--;
+        }
+
+        private static readonly Req Waiting = new Req();
 
         private Req TakeNext()
         {
@@ -153,32 +219,59 @@ namespace MapyCzWpClientRT.Terrain3D
                     }
                 }
                 if (_queue.Count == 0) { _workers--; return null; }
-                int best = 0;
-                for (int i = 1; i < _queue.Count; i++)
-                    if (_queue[i].Priority < _queue[best].Priority) best = i;
+                // The most wanted tile whose data is here; else the most wanted one nobody is downloading (the render fetches it itself); else
+                // everything left is being downloaded - wait a moment for one to arrive.
+                int best = -1;
+                for (int pass = 0; pass < 2 && best < 0; pass++)
+                    for (int i = 0; i < _queue.Count; i++)
+                    {
+                        int st = _queue[i].Sources;
+                        if (pass == 0 ? st != 2 : st != 0) continue;
+                        if (best < 0 || _queue[i].Priority < _queue[best].Priority) best = i;
+                    }
+                if (best < 0) { Monitor.Wait(_lock, 100); return Waiting; }
                 Req pick = _queue[best];
                 _queue.RemoveAt(best);
                 _queued.Remove(pick.Key);
+                _rendering[pick.Key] = pick;
                 return pick;
             }
         }
 
         /// <summary>Loads the map style once. Own lock, and the queue lock is NOT held: the UI thread
         /// takes that one every frame and must never wait for the style parse.</summary>
+        // The parsed style, its tile store (which keeps the source tiles read so far in memory) and the image decoder are kept for the life of the app,
+        // per style: every rebuild of the scene (a jump far across the map, back from another page, a style switch and back) makes a new streamer,
+        // and parsing the style again took 3.8-4.1 s each time. All of it is only read afterwards, so streamers may share it.
+        private sealed class Backend { public string StyleId; public MapStyle Style; public RTTileStore Store; public RTImageDecoder Decoder; }
+        private static Backend _sharedBackend;
+        private static readonly object _sharedLock = new object();
+
         private void EnsureBackend()
         {
             lock (_initLock)
             {
                 if (_style != null) return;
                 var sw = Stopwatch.StartNew();
-                var store = new RTTileStore(StyleInfo);
-                MapStyle style;
-                using (var ms = new MemoryStream(store.GetStyleBytes()))
-                    style = StyleReader.Load(ms);
-                _store = store;
-                _decoder = new RTImageDecoder();
-                _style = style;
-                Terrain3DLog.Write("map streamer: style loaded in " + sw.ElapsedMilliseconds + " ms (" + TileSize + "px tiles)");
+                Backend b;
+                bool reused;
+                lock (_sharedLock)
+                {
+                    reused = _sharedBackend != null && _sharedBackend.StyleId == StyleInfo.Id;
+                    if (!reused)
+                    {
+                        var store = new RTTileStore(StyleInfo);
+                        MapStyle style;
+                        using (var ms = new MemoryStream(store.GetStyleBytes()))
+                            style = StyleReader.Load(ms);
+                        _sharedBackend = new Backend { StyleId = StyleInfo.Id, Style = style, Store = store, Decoder = new RTImageDecoder() };
+                    }
+                    b = _sharedBackend;
+                }
+                _store = b.Store;
+                _decoder = b.Decoder;
+                _style = b.Style;
+                Terrain3DLog.Write("map streamer: style " + (reused ? "reused from the previous streamer" : "loaded") + " in " + sw.ElapsedMilliseconds + " ms (" + TileSize + "px tiles)");
             }
         }
 
@@ -257,7 +350,10 @@ namespace MapyCzWpClientRT.Terrain3D
             {
                 Req r = TakeNext();
                 if (r == null) return;
+                if (r == Waiting) continue;
                 var sw = Stopwatch.StartNew();
+                Req current = r;
+                MapRender.Render.TileRenderer.AbortCheck = progress => ShouldAbort(current, progress);
                 try
                 {
                     List<LabelCandidate> labels;
@@ -268,7 +364,14 @@ namespace MapyCzWpClientRT.Terrain3D
                     if (_cancelled) return;
                     _ready.Enqueue(new Ready { Key = r.Key, Texture = tex, Labels = ConvertLabels(labels, r.Z, r.X, r.Y), Lines = ConvertLines(labels, r.Z, r.X, r.Y) });
                     System.Threading.Interlocked.Increment(ref Delivered);
-                    Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + " ready in " + ms + " ms (" + (cached ? "cache" : "rendered") + ")");
+                    Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + " ready in " + ms + " ms (" + (cached ? "cache" : "rendered") + ")" + WastedNote(r));
+                }
+                catch (OperationCanceledException)
+                {
+                    // Given up (the view went far away): it may be asked for again later.
+                    System.Threading.Interlocked.Increment(ref Aborted);
+                    lock (_lock) _known.Remove(r.Key);
+                    Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + " ABORTED after " + sw.ElapsedMilliseconds + " ms (the view moved far away)");
                 }
                 catch (Exception ex)
                 {
@@ -280,8 +383,66 @@ namespace MapyCzWpClientRT.Terrain3D
                     }
                     Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + " EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
                 }
+                finally
+                {
+                    MapRender.Render.TileRenderer.AbortCheck = null;
+                    lock (_lock) _rendering.Remove(r.Key);
+                }
             }
             lock (_lock) _workers--;
+        }
+
+        /// <summary>Whether a render in progress should be given up: the setting is on, the tile is not even half drawn, nobody has asked for it
+        /// for a few seconds, and it lies far from where the camera looks - a small pan never loses a tile that comes straight back into view.</summary>
+        private bool ShouldAbort(Req r, double progress)
+        {
+            if (progress >= AbortBeforeProgress || !TileLoadingSettings.AbortFar) return false;
+            long unwanted; double distance, viewDistance, width;
+            Measure(r, out unwanted, out distance, out viewDistance, out width);
+            if (unwanted < AbortUnwantedMs) return false;
+            return distance > viewDistance * AbortDistanceFactor + width;
+        }
+
+        /// <summary>How long nobody has asked for the tile, how far its centre is from where the camera looks, the camera distance and the tile's width (metres).</summary>
+        private void Measure(Req r, out long unwanted, out double distance, out double viewDistance, out double width)
+        {
+            double vx, vz;
+            lock (_lock) { unwanted = _clock.ElapsedMilliseconds - r.LastWantedMs; vx = _viewX; vz = _viewZ; viewDistance = _viewDistance; }
+            double tx, tz, ex, ez;
+            _field.TileToLocal(r.Z, r.X + 0.5, r.Y + 0.5, out tx, out tz);
+            _field.TileToLocal(r.Z, r.X + 1.5, r.Y + 0.5, out ex, out ez);
+            width = Math.Sqrt((ex - tx) * (ex - tx) + (ez - tz) * (ez - tz));
+            distance = Math.Sqrt((tx - vx) * (tx - vx) + (tz - vz) * (tz - vz));
+        }
+
+        /// <summary>For the log: a finished tile that nobody wanted any more (the work was wasted, or the rule for giving up is too strict) says how far it was.</summary>
+        private string WastedNote(Req r)
+        {
+            long unwanted; double distance, viewDistance, width;
+            Measure(r, out unwanted, out distance, out viewDistance, out width);
+            if (unwanted < AbortUnwantedMs) return "";
+            return " - UNWANTED for " + (unwanted / 1000.0).ToString("F1") + " s, " + distance.ToString("F0") + " m from the view centre = "
+                + (distance / Math.Max(1.0, viewDistance)).ToString("F2") + " camera distances (a tile is given up beyond " + AbortDistanceFactor.ToString("F1")
+                + " + its width; the switch is " + (TileLoadingSettings.AbortFar ? "on" : "OFF") + ")";
+        }
+    }
+
+    /// <summary>Runs a long background loop on a LOW-priority pool thread. The phone has two cores; the tile rendering, the height decoding and
+    /// the label work used to run at normal priority, the same as the thread that draws the frames and handles the finger, so while tiles
+    /// loaded the frame rate fell to 1 fps. At low priority they only get the time the frame loop leaves.</summary>
+    internal static class LowPriorityWork
+    {
+        public static void Run(Action work)
+        {
+            try
+            {
+                var ignored = Windows.System.Threading.ThreadPool.RunAsync(delegate { work(); },
+                    Windows.System.Threading.WorkItemPriority.Low);
+            }
+            catch (Exception)
+            {
+                System.Threading.Tasks.Task.Factory.StartNew(work, System.Threading.Tasks.TaskCreationOptions.LongRunning);
+            }
         }
     }
 }

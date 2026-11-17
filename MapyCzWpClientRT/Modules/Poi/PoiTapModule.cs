@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Windows.Foundation;
@@ -37,10 +37,12 @@ namespace MapyCzWpClientRT.Modules.Poi
         public bool TryHandleTap(MapTapContext tap)
         {
             var hits = new List<TerrainPickInfo>();
+            var seen = new HashSet<long>();
             foreach (TerrainPickInfo info in _context.Scene.PickAll(tap.ScreenX, tap.ScreenY, tap.SlopPixels))
             {
                 if (info.IsPeak) continue;
                 if (info.Source != null && info.Source.StartsWith("marker:")) continue;
+                if (!seen.Add(info.PoiId)) continue;        // a lift is a line plus an icon: both hit, one POI
                 hits.Add(info);
             }
             if (hits.Count == 0) return false;

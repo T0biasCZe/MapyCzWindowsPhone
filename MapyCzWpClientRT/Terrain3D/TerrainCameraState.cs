@@ -15,7 +15,7 @@ namespace MapyCzWpClientRT.Terrain3D
     {
         public const double FovDegrees = 50.0;
         public const double MinPitch = 8.0, MaxPitch = 89.0;
-        public const double MinDistance = 150.0, MaxDistance = 60000.0;
+        public const double MinDistance = 40.0, MaxDistance = 60000.0;
 
         /// <summary>Never let the eye sink closer than this to the terrain under it - orbiting
         /// low next to a ridge would otherwise put the camera inside the mountain.</summary>

@@ -1,7 +1,10 @@
-﻿using Windows.UI.Xaml.Controls;
+﻿using System;
+using Windows.UI.Popups;
+using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
 using MapyCzWpClientRT.Core;
 using MapyCzWpClientRT.Modules.Compass;
+using MapyCzWpClientRT.Modules.Vehicle;
 using MapyCzWpClientRT.Modules.Gps;
 using MapyCzWpClientRT.Modules.Poi;
 using MapyCzWpClientRT.Modules.Route;
@@ -33,13 +36,15 @@ namespace MapyCzWpClientRT.Pages
             var bus = new ModuleBus();
             _bus = bus;
             _perfFlusher = new PerfFlusher(log);
+            // A finished or cancelled route is no longer something to resume.
+            bus.Subscribe<RoutePlanCleared>(_ => { var ignored = ActiveRouteStore.ClearAsync(); });
 
             // The map's picture is MapView's own MapSurface (the 3D renderer); modules only add behaviour and chrome on top
             // of it, talking over the bus.
             var modules = new IMapModule[]
             {
-                new GpsSmoothingModule(), new GpsMarkerModule(), new CompassModule(), new GpsButtonModule(), new SpinnerModule(),
-                new PoiTapModule(), new SearchPinsModule(), new RouteModule(),
+                new GpsSmoothingModule(), new GpsMarkerModule(), new CompassModule(), new CompassCalibrationModule(), new GpsButtonModule(), new SpinnerModule(),
+                new PoiTapModule(), new SearchPinsModule(), new RouteModule(), new NavigationVehicleModule(),
             };
             Map.Initialize(modules, log, background, ui, bus);
 
@@ -53,6 +58,7 @@ namespace MapyCzWpClientRT.Pages
             int startZoom;
             ViewStateSettings.Load(out startLat, out startLon, out startZoom);
             Map.CenterOnGps(startLat, startLon, startZoom);
+            Map.RestoreCamera();
         }
 
         /// <summary>IBackPressOverride - PHONE-SEARCH-UI-PLAN.md's search-panel unwinding (and
@@ -86,7 +92,44 @@ namespace MapyCzWpClientRT.Pages
                 // over. See MapView.ClearSearch's own doc comment.
                 Map.ClearSearch();
 
+                var savedRoute = ActiveRouteStore.SaveAsync(plan, index, criterion);
+                _routeResumeChecked = true;
                 _bus.Publish(new RoutePlanAdopted { Plan = plan, AlternativeIndex = index, Criterion = criterion });
+            }
+            else if (!_routeResumeChecked)
+            {
+                _routeResumeChecked = true;
+                var ignored = OfferRouteResumeAsync();
+            }
+        }
+
+        // Once per app launch: a route saved by the previous run is offered back.
+        private static bool _routeResumeChecked;
+
+        private async System.Threading.Tasks.Task OfferRouteResumeAsync()
+        {
+            ActiveRouteStore.SavedRoute route = await ActiveRouteStore.LoadAsync();
+            if (route == null) return;
+
+            var dialog = new MessageDialog(
+                Loc.S("Route_ResumeText", "Při posledním spuštění jste navigovali. Pokračovat v trase?"),
+                Loc.S("Route_ResumeTitle", "Pokračovat v navigaci"));
+            var yes = new UICommand(Loc.S("Route_ResumeYes", "Pokračovat"));
+            var no = new UICommand(Loc.S("Route_ResumeNo", "Zrušit trasu"));
+            dialog.Commands.Add(yes);
+            dialog.Commands.Add(no);
+            dialog.DefaultCommandIndex = 0;
+            dialog.CancelCommandIndex = 1;
+
+            IUICommand result = await dialog.ShowAsync();
+            if (result == yes)
+            {
+                Map.ClearSearch();
+                _bus.Publish(new RoutePlanAdopted { Plan = route.Plan, AlternativeIndex = route.AlternativeIndex, Criterion = route.Criterion });
+            }
+            else
+            {
+                await ActiveRouteStore.ClearAsync();
             }
         }
     }

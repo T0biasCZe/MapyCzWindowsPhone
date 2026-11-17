@@ -44,38 +44,67 @@ namespace MapyCzWpClientRT.Controls
         {
             string file = Toggle3D.IsOn ? "3d_icon.png" : "3d_icon_off.png";
             Icon3D.Source = new BitmapImage(new Uri("ms-appx:///Assets/icons/" + file));
+            Button3DIcon.Visibility = Toggle3D.IsOn ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        /// <summary>Rebuilds the style list for the current selection and updates the button caption.</summary>
+        private static readonly SolidColorBrush WhiteBrush = new SolidColorBrush(Colors.White);
+        private static readonly SolidColorBrush PressBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
+        private static readonly SolidColorBrush ClearBrush = new SolidColorBrush(Colors.Transparent);
+        private static readonly SolidColorBrush ButtonBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0, 0, 0));
+        private static readonly SolidColorBrush SeparatorBrush = new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
+
+        /// <summary>Rebuilds the style list for the current selection and updates the button caption. Rows are menu-sized (like the hamburger menu's),
+        /// the current style has a white frame on its thumbnail and bold text.</summary>
         public void Refresh()
         {
             _selected = MapStyleSettings.Current;
             CurrentName.Text = _selected.Name;
             StyleList.Children.Clear();
-            foreach (MapStyleInfo style in MapStyleSettings.All)
+            for (int i = 0; i < MapStyleSettings.All.Length; i++)
             {
+                MapStyleInfo style = MapStyleSettings.All[i];
                 bool selected = style.Id == _selected.Id;
-                var row = new Grid { Margin = new Thickness(0, 4, 0, 4), Background = new SolidColorBrush(Colors.Transparent), Tag = style };
+                var row = new Grid { Height = 64, Background = ClearBrush, Tag = style };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var thumb = new Border
                 {
-                    Width = 84, Height = 56, CornerRadius = new CornerRadius(4),
-                    BorderThickness = new Thickness(selected ? 3 : 0), BorderBrush = new SolidColorBrush(Color.FromArgb(255, 27, 154, 0)),
+                    Width = 72, Height = 48, Margin = new Thickness(14, 8, 0, 8),
+                    BorderThickness = new Thickness(selected ? 3 : 0), BorderBrush = WhiteBrush,
                     Child = new Image { Source = new BitmapImage(new Uri(style.ThumbnailUri)), Stretch = Stretch.UniformToFill },
                 };
                 row.Children.Add(thumb);
                 var name = new TextBlock
                 {
-                    Text = style.Name, FontSize = 20, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0),
+                    Text = style.Name, FontSize = 16, Foreground = WhiteBrush, VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(14, 0, 14, 0), IsHitTestVisible = false,
                     FontWeight = selected ? Windows.UI.Text.FontWeights.Bold : Windows.UI.Text.FontWeights.Normal,
-                    Foreground = new SolidColorBrush(selected ? Color.FromArgb(255, 27, 154, 0) : Color.FromArgb(255, 32, 32, 32)),
                 };
                 Grid.SetColumn(name, 1);
                 row.Children.Add(name);
                 row.Tapped += Row_Tapped;
+                row.PointerPressed += Press_Pressed;
+                row.PointerReleased += Press_Released;
+                row.PointerExited += Press_Released;
+                row.PointerCanceled += Press_Released;
+                row.PointerCaptureLost += Press_Released;
                 StyleList.Children.Add(row);
+                if (i + 1 < MapStyleSettings.All.Length) StyleList.Children.Add(new Windows.UI.Xaml.Shapes.Rectangle { Height = 1, Fill = SeparatorBrush });
             }
+        }
+
+        // The same translucent white wash the hamburger menu gives a row while a finger is down.
+        private void Press_Pressed(object sender, PointerRoutedEventArgs e)
+        {
+            var g = sender as Grid;
+            if (g != null) g.Background = PressBrush;
+        }
+
+        private void Press_Released(object sender, PointerRoutedEventArgs e)
+        {
+            var g = sender as Grid;
+            // Back to what the element had before the wash: the open button is translucent black, the rows are transparent.
+            if (g != null) g.Background = ReferenceEquals(g, OpenButton) ? ButtonBrush : ClearBrush;
         }
 
         public void Collapse() { Panel.Visibility = Visibility.Collapsed; }
