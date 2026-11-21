@@ -106,6 +106,9 @@
     <Compile Include="MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="SpikePage.SharedAcl.cs">
+      <DependentUpon>SpikePage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="SpikePage.xaml.cs">
       <DependentUpon>SpikePage.xaml</DependentUpon>
     </Compile>

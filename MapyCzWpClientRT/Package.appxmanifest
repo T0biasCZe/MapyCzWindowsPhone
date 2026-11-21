@@ -35,11 +35,29 @@
             <Task Type="systemEvent" />
           </BackgroundTasks>
         </Extension>
+        <!-- Types of the files the shared tile cache (Documents\MapyCzCache) keeps: a Documents-library app may only create declared types. -->
+        <Extension Category="windows.fileTypeAssociation">
+          <FileTypeAssociation Name="mapyczcache">
+            <DisplayName>Mapy.cz map cache</DisplayName>
+            <SupportedFileTypes>
+              <FileType>.tile</FileType>
+              <FileType>.poi</FileType>
+              <FileType>.mcsrc</FileType>
+              <FileType>.mcicon</FileType>
+              <FileType>.tsv</FileType>
+              <FileType>.frpc</FileType>
+              <FileType>.ini</FileType>
+              <FileType>.mcdb</FileType>
+              <FileType>.mcjournal</FileType>
+            </SupportedFileTypes>
+          </FileTypeAssociation>
+        </Extension>
       </Extensions>
     </Application>
   </Applications>
   <Capabilities>
     <Capability Name="internetClientServer" />
+    <Capability Name="documentsLibrary" />
     <DeviceCapability Name="location" />
   </Capabilities>
 </Package>

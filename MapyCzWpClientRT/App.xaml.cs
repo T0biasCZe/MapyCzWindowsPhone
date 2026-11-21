@@ -113,6 +113,8 @@ namespace MapyCzWpClientRT
             // default fallback (exit the app) fires even when rootFrame.CanGoBack is true -
             // exactly the reported "Settings -> hardware back closes the app instead of
             // returning to the map" bug. Subscribed once, app-wide, here rather than per-page.
+            // Old file-per-tile caches (LocalFolder, interim Documents layout) -> the SQLite databases, in the background (does nothing once imported).
+            MapyCzWpClientRT.Modules.Renderer.CacheMigration.StartInBackground();
             if (!_backHooked) { _backHooked = true; Windows.Phone.UI.Input.HardwareButtons.BackPressed += HardwareButtons_BackPressed; }
 
             Frame rootFrame = Window.Current.Content as Frame;
@@ -337,6 +339,8 @@ namespace MapyCzWpClientRT
             var deferral = e.SuspendingOperation.GetDeferral();
 
             MapyCzWpClientRT.Platform.Breadcrumbs.Suspend();
+            // Commit and close the cache databases: releases the exclusive files so another app can use the shared cache; the next use reopens.
+            try { MapyCzWpClientRT.Modules.Renderer.TileDb.CloseAll(); } catch (System.Exception) { }
             deferral.Complete();
         }
     }

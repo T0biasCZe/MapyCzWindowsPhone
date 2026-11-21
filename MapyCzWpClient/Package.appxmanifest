@@ -47,11 +47,28 @@
           <Task Type="systemEvent" />
           </BackgroundTasks>
         </Extension>
+        <!-- Required for the documentsLibrary capability below (APPX1627: "declares document library access capability without
+             specifying at least one file type association"). Mirrors GpxSkiTracker's Package.appxmanifest, the known-working
+             reference for writing into C:\Data\Users\Public\Documents\... from this same WP8.1 Silverlight-as-appx packaging. -->
+        <Extension Category="windows.fileTypeAssociation">
+          <FileTypeAssociation Name="mapyczwpclient">
+            <SupportedFileTypes>
+              <FileType>.tmp</FileType>
+              <FileType>.tile</FileType>
+            </SupportedFileTypes>
+          </FileTypeAssociation>
+        </Extension>
       </Extensions>
 
     </Application>
   </Applications>
   <Capabilities>
+    <!-- WinRT capabilities of this Silverlight 8.1 app (the generated AppxManifest.xml is built from this file). The Silverlight ID_CAP_*
+         capabilities (ID_CAP_LOCATION, ID_CAP_INTEROPSERVICES, ...) stay in Properties\WMAppManifest.xml - both files are used.
+         documentsLibrary needs the windows.fileTypeAssociation extension above (APPX1627). Same set as GpxSkiTracker. -->
+    <Capability Name="internetClientServer" />
+    <Capability Name="documentsLibrary" />
+    <DeviceCapability Name="location" />
   </Capabilities>
 
   <Extensions>

@@ -48,6 +48,19 @@ namespace MapyCzWpClient
 
         private void Log(string line)
         {
+            // Also to the debugger console (Visual Studio Output window over USB, Debug builds), so a result survives a crash or a scrolled-away page.
+            Debug.WriteLine("[spike] " + line);
+            Debugger.Log(0, "spike", "[spike] " + line + "\n");
+            // And to a file, readable over USB without any debugger: Documents\spike_log.txt (best effort; the Documents folder needs the interop capability).
+            try
+            {
+                using (var fs = new FileStream(@"C:\Data\Users\Public\Documents\spike_log.txt", FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+                {
+                    byte[] bytes = Encoding.UTF8.GetBytes(DateTime.Now.ToString("HH:mm:ss.fff") + "  " + line + "\r\n");
+                    fs.Write(bytes, 0, bytes.Length);
+                }
+            }
+            catch (Exception) { }
             _log.Append(_clock.Elapsed.ToString("mm\\:ss\\.fff")).Append("  ").Append(line).Append("\n");
             LogText.Text = _log.ToString();
             LogScroller.UpdateLayout();
@@ -101,6 +114,7 @@ namespace MapyCzWpClient
         private async void S5Button_Click(object sender, RoutedEventArgs e) { SetButtonsEnabled(false); await RunGuarded("S5", S5_Memory); SetButtonsEnabled(true); }
         private void S6Button_Click(object sender, RoutedEventArgs e) { RunGuarded_Sync("S6/S7", S6_SharpDxNote); }
         private async void S8Button_Click(object sender, RoutedEventArgs e) { SetButtonsEnabled(false); await RunGuarded("S8", S8_CheapChecks); SetButtonsEnabled(true); }
+        private async void S9Button_Click(object sender, RoutedEventArgs e) { SetButtonsEnabled(false); await RunGuarded("S9", S9_SharedAcl); SetButtonsEnabled(true); }
 
         private void ClearButton_Click(object sender, RoutedEventArgs e)
         {

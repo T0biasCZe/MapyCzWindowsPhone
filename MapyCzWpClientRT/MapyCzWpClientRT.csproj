@@ -282,7 +282,9 @@
     </Compile>
     <Compile Include="Modules\Renderer\DiskTileCache.cs" />
     <Compile Include="Modules\Renderer\SourceTileDiskCache.cs" />
-    <Compile Include="Modules\Renderer\CacheSizeLedger.cs" />
+    <Compile Include="Modules\Renderer\CacheRoot.cs" />
+    <Compile Include="Modules\Renderer\TileDb.cs" />
+    <Compile Include="Modules\Renderer\CacheMigration.cs" />
     <Compile Include="Modules\Poi\PoiGridCache.cs" />
     <Compile Include="Modules\Poi\PoiIconCache.cs" />
     <Compile Include="Modules\Poi\PoiPhotosClient.cs" />
@@ -502,6 +504,11 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <!-- SQLite + a custom VFS as a native WinRT component (MapyCzWpSqliteSpike: TileStore): the disk cache databases, see Modules/Renderer/TileDb.cs. -->
+    <ProjectReference Include="..\MapyCzWpSqliteSpike\MapyCzWpSqliteSpike.vcxproj">
+      <Project>{6C1B7A52-3B0F-4E7B-9E57-5A0D1D6F2A91}</Project>
+      <Name>MapyCzWpSqliteSpike</Name>
+    </ProjectReference>
     <!-- Windows Runtime Component with the background task (own process at run time). -->
     <ProjectReference Include="..\MapyCzWpClientRT.Background\MapyCzWpClientRT.Background.csproj">
       <Project>{5C2B7A64-1D3E-4F0A-9B6E-7A3D2C1E8F40}</Project>

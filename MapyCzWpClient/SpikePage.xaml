@@ -41,6 +41,7 @@
                 <Button x:Name="S5Button" Content="S5  memory ceiling" Click="S5Button_Click"/>
                 <Button x:Name="S6Button" Content="S6/S7  SharpDX (see note)" Click="S6Button_Click"/>
                 <Button x:Name="S8Button" Content="S8  cheap checks" Click="S8Button_Click"/>
+                <Button x:Name="S9Button" Content="S9  shared folder ACL (All App Packages)" Click="S9Button_Click"/>
                 <Button x:Name="ClearButton" Content="clear log" Click="ClearButton_Click"/>
             </StackPanel>
         </ScrollViewer>
