@@ -44,7 +44,7 @@ namespace MapyCzWpClientRT.Pages
             var modules = new IMapModule[]
             {
                 new GpsSmoothingModule(), new GpsMarkerModule(), new CompassModule(), new CompassCalibrationModule(), new GpsButtonModule(), new SpinnerModule(),
-                new PoiTapModule(), new SearchPinsModule(), new RouteModule(), new NavigationVehicleModule(),
+                new PoiTapModule(), new SearchPinsModule(), new RouteModule(), new NavigationVehicleModule(), new MapyCzWpClientRT.Modules.Sharing.SharingModule(),
             };
             Map.Initialize(modules, log, background, ui, bus);
 

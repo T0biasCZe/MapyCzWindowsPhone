@@ -44,6 +44,12 @@ namespace MapRender.Render
             ScanlineRasterizer.Fill(path, FillRule.NonZero, color, opacity, _buffer);
         }
 
+        public void StrokePolylines(List<List<Vec2>> lines, List<float> offsets, float strokeWidth, bool roundCap, bool roundJoin, uint color, float opacity, float[] dashArray)
+        {
+            for (int i = 0; i < lines.Count; i++)
+                StrokePolyline(lines[i], strokeWidth, roundCap, roundJoin, offsets[i], color, opacity, dashArray);
+        }
+
         public int[] Finish(int outputSize) => _buffer.CropCenter(outputSize, outputSize);
     }
 }

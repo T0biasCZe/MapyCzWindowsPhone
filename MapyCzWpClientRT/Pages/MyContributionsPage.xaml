@@ -1,0 +1,31 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.MyContributionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White">
+
+    <!--
+    Moje Mapy > Hodnocení a fotografie: the account's reviews (All / Rejected) and the photos it uploaded on their own. Lists are built in code-behind.
+    Protocol: br4-research/PHONE-REVIEWS-AND-PHOTOS-FORMAT.md section 10.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Height="52" Background="#FF4DA621">
+            <TextBlock x:Name="HeaderText" Foreground="White" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,16,0"/>
+        </Grid>
+
+        <Grid Grid.Row="1" x:Name="TabBar" Background="#FFF2F2F2"/>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ListPanel" Margin="16,8,16,24"/>
+        </ScrollViewer>
+    </Grid>
+</Page>

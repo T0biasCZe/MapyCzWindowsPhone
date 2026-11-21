@@ -642,4 +642,475 @@ Bouncy Castle C# 1.8.1 (MIT) - built-in TLS</value>
   <data name="Route_ResumeNo" xml:space="preserve">
     <value>Cancel route</value>
   </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="MapView_MenuMyMaps" xml:space="preserve">
+    <value>My Maps</value>
+  </data>
+  <data name="MyMaps_Accept" xml:space="preserve">
+    <value>Accept invitation</value>
+  </data>
+  <data name="MyMaps_AcceptFailed" xml:space="preserve">
+    <value>Could not accept the invitation</value>
+  </data>
+  <data name="MyMaps_Accepted" xml:space="preserve">
+    <value>Invitation accepted. You will see the position as soon as the other person sends it.</value>
+  </data>
+  <data name="MyMaps_AccountHint" xml:space="preserve">
+    <value>Seznam account (sign out in Settings)</value>
+  </data>
+  <data name="MyMaps_Backpack" xml:space="preserve">
+    <value>Backpack (saved places)</value>
+  </data>
+  <data name="MyMaps_CreateFailed" xml:space="preserve">
+    <value>Could not create the link</value>
+  </data>
+  <data name="MyMaps_CreateLink" xml:space="preserve">
+    <value>Create link</value>
+  </data>
+  <data name="MyMaps_Dur1" xml:space="preserve">
+    <value>1 hour</value>
+  </data>
+  <data name="MyMaps_Dur2" xml:space="preserve">
+    <value>2 hours</value>
+  </data>
+  <data name="MyMaps_Dur8" xml:space="preserve">
+    <value>8 hours</value>
+  </data>
+  <data name="MyMaps_DurInf" xml:space="preserve">
+    <value>no limit</value>
+  </data>
+  <data name="MyMaps_Duration" xml:space="preserve">
+    <value>How long to share</value>
+  </data>
+  <data name="MyMaps_HaveInvite" xml:space="preserve">
+    <value>Got an invitation from a friend?</value>
+  </data>
+  <data name="MyMaps_HideOnMap" xml:space="preserve">
+    <value>Do not keep on the map</value>
+  </data>
+  <data name="MyMaps_IShare" xml:space="preserve">
+    <value>I SHARE</value>
+  </data>
+  <data name="MyMaps_Inactive" xml:space="preserve">
+    <value>inactive</value>
+  </data>
+  <data name="MyMaps_LinkShare" xml:space="preserve">
+    <value>Sharing with people (link)</value>
+  </data>
+  <data name="MyMaps_LoadFailed" xml:space="preserve">
+    <value>Could not load</value>
+  </data>
+  <data name="MyMaps_Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="MyMaps_Mutual" xml:space="preserve">
+    <value>Also ask for the other person's location</value>
+  </data>
+  <data name="MyMaps_NavShare" xml:space="preserve">
+    <value>Navigation sharing (link)</value>
+  </data>
+  <data name="MyMaps_NeedAccount" xml:space="preserve">
+    <value>needs sign-in</value>
+  </data>
+  <data name="MyMaps_NoGps" xml:space="preserve">
+    <value>Could not get your location. Turn on GPS and try again.</value>
+  </data>
+  <data name="MyMaps_NoPosition" xml:space="preserve">
+    <value>no position yet</value>
+  </data>
+  <data name="MyMaps_NobodySharing" xml:space="preserve">
+    <value>nobody shares with you yet</value>
+  </data>
+  <data name="MyMaps_NobodySharingLong" xml:space="preserve">
+    <value>Nobody shares their location with you yet. Ask a friend for a sharing link and paste it into the box above.</value>
+  </data>
+  <data name="MyMaps_NotSignedIn" xml:space="preserve">
+    <value>Not signed in</value>
+  </data>
+  <data name="MyMaps_Open" xml:space="preserve">
+    <value>My Maps</value>
+  </data>
+  <data name="MyMaps_PastePlaceholder" xml:space="preserve">
+    <value>Paste the link from the invitation</value>
+  </data>
+  <data name="MyMaps_Ratings" xml:space="preserve">
+    <value>Ratings and photos</value>
+  </data>
+  <data name="MyMaps_SendAgain" xml:space="preserve">
+    <value>Send the link again</value>
+  </data>
+  <data name="MyMaps_ShareButton" xml:space="preserve">
+    <value>Share location...</value>
+  </data>
+  <data name="MyMaps_ShareMessage" xml:space="preserve">
+    <value>Follow where I am on Mapy.com:</value>
+  </data>
+  <data name="MyMaps_ShareSubject" xml:space="preserve">
+    <value>My location on Mapy.com</value>
+  </data>
+  <data name="MyMaps_ShareText" xml:space="preserve">
+    <value>A link is created that you send by Messaging, Messenger or e-mail. Whoever opens it in Mapy.com with a Seznam account will see your location.</value>
+  </data>
+  <data name="MyMaps_ShareTitle" xml:space="preserve">
+    <value>Share location</value>
+  </data>
+  <data name="MyMaps_SharedWithMe" xml:space="preserve">
+    <value>SHARED WITH ME</value>
+  </data>
+  <data name="MyMaps_Sharing" xml:space="preserve">
+    <value>Location sharing</value>
+  </data>
+  <data name="MyMaps_SharingWithMe" xml:space="preserve">
+    <value>sharing with you</value>
+  </data>
+  <data name="MyMaps_ShowOnMap" xml:space="preserve">
+    <value>Keep on the map</value>
+  </data>
+  <data name="MyMaps_SignInFirst" xml:space="preserve">
+    <value>Sign in with your Seznam account in Settings &gt; Account. Then you will see the people who share their location with you and can share yours.</value>
+  </data>
+  <data name="MyMaps_SignInHint" xml:space="preserve">
+    <value>Sign in in Settings &gt; Account</value>
+  </data>
+  <data name="MyMaps_Soon" xml:space="preserve">
+    <value>coming soon</value>
+  </data>
+  <data name="MyMaps_StopSharing" xml:space="preserve">
+    <value>Stop sharing</value>
+  </data>
+  <data name="MyMaps_ThisAccountDevice" xml:space="preserve">
+    <value>my device</value>
+  </data>
+  <data name="MyMaps_Title" xml:space="preserve">
+    <value>My Maps</value>
+  </data>
+  <data name="MyMaps_Unfollow" xml:space="preserve">
+    <value>Stop following</value>
+  </data>
+  <data name="MyMaps_Unlimited" xml:space="preserve">
+    <value>no limit</value>
+  </data>
+  <data name="MyMaps_Until" xml:space="preserve">
+    <value>valid until</value>
+  </data>
+  <data name="MyMaps_Updated" xml:space="preserve">
+    <value>updated</value>
+  </data>
+  <data name="MyMaps_WillEnable" xml:space="preserve">
+    <value>This also switches on sending this phone's location (Settings &gt; Account).</value>
+  </data>
+  <data name="Settings_SectionAccount" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Share_AccountHeading" xml:space="preserve">
+    <value>Seznam account</value>
+  </data>
+  <data name="Share_Ago_Day" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="Share_Ago_Hour" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="Share_Ago_Min" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="Share_Ago_Now" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="Share_Background" xml:space="preserve">
+    <value>Background task</value>
+  </data>
+  <data name="Share_BgDenied" xml:space="preserve">
+    <value>The background task could not be registered</value>
+  </data>
+  <data name="Share_BgDeniedHint" xml:space="preserve">
+    <value>The location will only be sent while the app is open. Allow the app to run in the background in the phone settings (Battery Saver).</value>
+  </data>
+  <data name="Share_BgOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Share_BgOn" xml:space="preserve">
+    <value>on, every</value>
+  </data>
+  <data name="Share_Consent" xml:space="preserve">
+    <value>This phone will send its location to the Mapy.com (Seznam.cz) servers for the account {0}, in the app and in the background. You will see it on mapy.com, and so will the people you send a sharing link to. Continue?</value>
+  </data>
+  <data name="Share_ConsentTitle" xml:space="preserve">
+    <value>Location sharing</value>
+  </data>
+  <data name="Share_ConsentYes" xml:space="preserve">
+    <value>Switch on</value>
+  </data>
+  <data name="Share_ErrBad" xml:space="preserve">
+    <value>Wrong e-mail or password.</value>
+  </data>
+  <data name="Share_ErrNetwork" xml:space="preserve">
+    <value>Could not reach the Seznam.cz server.</value>
+  </data>
+  <data name="Share_ErrServer" xml:space="preserve">
+    <value>The Seznam.cz server refused the sign-in.</value>
+  </data>
+  <data name="Share_ErrUnsupported" xml:space="preserve">
+    <value>This account cannot be signed in from the app (e.g. two-step verification or a required password change). Sign in once on mapy.com in a browser.</value>
+  </data>
+  <data name="Share_FillBoth" xml:space="preserve">
+    <value>Fill in both e-mail and password.</value>
+  </data>
+  <data name="Share_ForegroundHint" xml:space="preserve">
+    <value>While the map is open and has GPS, the location is sent at most once every 2 minutes.</value>
+  </data>
+  <data name="Share_ForegroundToggle" xml:space="preserve">
+    <value>More often while the app is open</value>
+  </data>
+  <data name="Share_Hint" xml:space="preserve">
+    <value>The location is sent to Mapy.com for your account: you will see the phone on mapy.com and in the app, and the people you send a link to will see your location.</value>
+  </data>
+  <data name="Share_Interval120" xml:space="preserve">
+    <value>2 hours</value>
+  </data>
+  <data name="Share_Interval240" xml:space="preserve">
+    <value>4 hours</value>
+  </data>
+  <data name="Share_Interval30" xml:space="preserve">
+    <value>30 minutes</value>
+  </data>
+  <data name="Share_Interval60" xml:space="preserve">
+    <value>1 hour</value>
+  </data>
+  <data name="Share_IntervalHeading" xml:space="preserve">
+    <value>How often in the background</value>
+  </data>
+  <data name="Share_IntervalHint" xml:space="preserve">
+    <value>The phone runs the background task at most once every 30 minutes.</value>
+  </data>
+  <data name="Share_LastResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Share_LastUpload" xml:space="preserve">
+    <value>Last upload</value>
+  </data>
+  <data name="Share_NeedEnable" xml:space="preserve">
+    <value>Switch on location sharing first.</value>
+  </data>
+  <data name="Share_NeedSignIn" xml:space="preserve">
+    <value>Sign in with your Seznam.cz account first.</value>
+  </data>
+  <data name="Share_Never" xml:space="preserve">
+    <value>never yet</value>
+  </data>
+  <data name="Share_NotSignedIn" xml:space="preserve">
+    <value>Not signed in. Sign in with a Seznam.cz account.</value>
+  </data>
+  <data name="Share_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Share_Privacy" xml:space="preserve">
+    <value>Sent: location, accuracy, heading, battery level and the phone name. The password is not stored in the app, only the sign-in tokens (in the secure Windows Phone storage). Sharing can be switched off at any time; signing out stops the upload.</value>
+  </data>
+  <data name="Share_SendNow" xml:space="preserve">
+    <value>Send location now</value>
+  </data>
+  <data name="Share_Sending" xml:space="preserve">
+    <value>Sending...</value>
+  </data>
+  <data name="Share_SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Share_SignInHint" xml:space="preserve">
+    <value>Feel free to use a separate account just for this app. The password is not stored.</value>
+  </data>
+  <data name="Share_SignInTitle" xml:space="preserve">
+    <value>Seznam sign-in</value>
+  </data>
+  <data name="Share_SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Share_SignOutQuestion" xml:space="preserve">
+    <value>Sign out? Location sharing stops and your active sharings are cancelled.</value>
+  </data>
+  <data name="Share_SignedInAs" xml:space="preserve">
+    <value>Signed in as</value>
+  </data>
+  <data name="Share_SigningIn" xml:space="preserve">
+    <value>Signing in...</value>
+  </data>
+  <data name="Share_StatusHeading" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Share_Toggle" xml:space="preserve">
+    <value>Share this phone's location (Find phone)</value>
+  </data>
+  <data name="MyMaps_UploadSwitch" xml:space="preserve">
+    <value>Send my location</value>
+  </data>
+  <data name="MyMaps_UploadOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="MyMaps_UploadOff" xml:space="preserve">
+    <value>paused (sharing stays)</value>
+  </data>
+  <data name="Share_Paused" xml:space="preserve">
+    <value>Sending is temporarily paused (My Maps &gt; Location sharing).</value>
+  </data>
+  <data name="Contrib_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Contrib_DeletePhoto" xml:space="preserve">
+    <value>Delete photo</value>
+  </data>
+  <data name="Contrib_DeletePhotoAsk" xml:space="preserve">
+    <value>Really delete this photo?</value>
+  </data>
+  <data name="Contrib_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Contrib_LoadFailed" xml:space="preserve">
+    <value>Could not load.</value>
+  </data>
+  <data name="Contrib_More" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="Contrib_NoPhotos" xml:space="preserve">
+    <value>No photos yet.</value>
+  </data>
+  <data name="Contrib_NoRejected" xml:space="preserve">
+    <value>No rejected reviews.</value>
+  </data>
+  <data name="Contrib_NoReviews" xml:space="preserve">
+    <value>You have not rated anything yet. Write a review on a place page with the Rate button.</value>
+  </data>
+  <data name="Contrib_Photos" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="Contrib_PhotosHint" xml:space="preserve">
+    <value>These are photos uploaded to places on their own. Photos of a review are shown with that review.</value>
+  </data>
+  <data name="Contrib_PhotosWord" xml:space="preserve">
+    <value>photos</value>
+  </data>
+  <data name="Contrib_RejectedOnly" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Contrib_Reviews" xml:space="preserve">
+    <value>Reviews</value>
+  </data>
+  <data name="Contrib_Views" xml:space="preserve">
+    <value>views</value>
+  </data>
+  <data name="MyMaps_PhotosCount" xml:space="preserve">
+    <value>photos</value>
+  </data>
+  <data name="MyMaps_RatingsCount" xml:space="preserve">
+    <value>reviews</value>
+  </data>
+  <data name="Place_RateButton" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="Review_AddPhotos" xml:space="preserve">
+    <value>Add photos…</value>
+  </data>
+  <data name="Review_BadType" xml:space="preserve">
+    <value>JPEG or PNG only</value>
+  </data>
+  <data name="Review_Consent" xml:space="preserve">
+    <value>By submitting you agree to the Mapy.com terms. Reviews and photos are public and are checked by moderation before they are published.</value>
+  </data>
+  <data name="Review_Delete" xml:space="preserve">
+    <value>Delete review</value>
+  </data>
+  <data name="Review_DeleteAsk" xml:space="preserve">
+    <value>Really delete this review including its photos?</value>
+  </data>
+  <data name="Review_DeleteFailed" xml:space="preserve">
+    <value>Could not delete</value>
+  </data>
+  <data name="Review_DeleteYes" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Review_Deleting" xml:space="preserve">
+    <value>Deleting…</value>
+  </data>
+  <data name="Review_Duplicate" xml:space="preserve">
+    <value>a photo with the same name is already added</value>
+  </data>
+  <data name="Review_Min" xml:space="preserve">
+    <value>min.</value>
+  </data>
+  <data name="Review_NeedStars" xml:space="preserve">
+    <value>Choose the number of stars first.</value>
+  </data>
+  <data name="Review_NoEdit" xml:space="preserve">
+    <value>This review can no longer be edited.</value>
+  </data>
+  <data name="Review_PhotoPending" xml:space="preserve">
+    <value>pending</value>
+  </data>
+  <data name="Review_PhotoRejected" xml:space="preserve">
+    <value>rejected</value>
+  </data>
+  <data name="Review_PhotoRules" xml:space="preserve">
+    <value>JPEG or PNG, at least 800 × 600 px, at most 20 photos. Photos are sent in original quality.</value>
+  </data>
+  <data name="Review_PhotoUploaded" xml:space="preserve">
+    <value>uploaded</value>
+  </data>
+  <data name="Review_PhotosLabel" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="Review_PhotosSkipped" xml:space="preserve">
+    <value>Some photos were not added</value>
+  </data>
+  <data name="Review_Rejected422" xml:space="preserve">
+    <value>the server did not accept the review (check the text and the stars)</value>
+  </data>
+  <data name="Review_Save" xml:space="preserve">
+    <value>Save review</value>
+  </data>
+  <data name="Review_SaveFailed" xml:space="preserve">
+    <value>The review could not be saved</value>
+  </data>
+  <data name="Review_Saved" xml:space="preserve">
+    <value>The review is saved. It is published after moderation (until then it shows as pending).</value>
+  </data>
+  <data name="Review_Saving" xml:space="preserve">
+    <value>Saving review…</value>
+  </data>
+  <data name="Review_SignIn" xml:space="preserve">
+    <value>To write reviews sign in with your Seznam account in Settings &gt; Account.</value>
+  </data>
+  <data name="Review_StateHidden" xml:space="preserve">
+    <value>hidden</value>
+  </data>
+  <data name="Review_StateRejected" xml:space="preserve">
+    <value>Rejected by moderation</value>
+  </data>
+  <data name="Review_StateWaiting" xml:space="preserve">
+    <value>Waiting for moderation approval (visible meanwhile).</value>
+  </data>
+  <data name="Review_StateWaitingShort" xml:space="preserve">
+    <value>waiting for approval</value>
+  </data>
+  <data name="Review_TextLabel" xml:space="preserve">
+    <value>Your experience (optional)</value>
+  </data>
+  <data name="Review_Title" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Review_TooMany" xml:space="preserve">
+    <value>At most 20 photos.</value>
+  </data>
+  <data name="Review_TooSmall" xml:space="preserve">
+    <value>too small</value>
+  </data>
+  <data name="Review_Unreadable" xml:space="preserve">
+    <value>the image cannot be read</value>
+  </data>
+  <data name="Review_UploadFailed" xml:space="preserve">
+    <value>The photo could not be uploaded</value>
+  </data>
+  <data name="Review_Uploading" xml:space="preserve">
+    <value>Uploading photo</value>
+  </data>
 </root>

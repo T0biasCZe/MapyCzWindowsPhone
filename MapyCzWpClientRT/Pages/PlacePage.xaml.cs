@@ -31,6 +31,20 @@ namespace MapyCzWpClientRT.Pages
         private bool _starBusy;
         private bool _isFavorite;
         private readonly AppBarButton _backpackButton;
+        private readonly AppBarButton _reviewButton;
+
+        /// <summary>Opens the review editor (stars, text, photos) for this place; hidden until the detail has loaded.</summary>
+        private void ReviewButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_args == null) return;
+            if (!MapyCzWpClientRT.Core.SharingService.SignedIn)
+            {
+                var ignoredMsg = new Windows.UI.Popups.MessageDialog(Loc.S("Review_SignIn", "Pro psaní hodnocení se přihlaste účtem Seznam v Nastavení > Účet."), Loc.S("Place_RateButton", "Ohodnotit")).ShowAsync();
+                return;
+            }
+            var navArgs = new ReviewEditArgs { Source = _args.Source, PoiId = _args.PoiId, Title = _args.Title };
+            var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => Frame.Navigate(typeof(ReviewEditPage), navArgs));
+        }
 
         // Transit (Source == "pubt") state - see ApplyTransitDetail/SelectTransitGroup.
         private long _transitSignId;
@@ -67,6 +81,10 @@ namespace MapyCzWpClientRT.Pages
             // until a real detail response lands, same reasoning as the old star (starring before
             // then would save the "(bez názvu)"/loading placeholder as the title) - see
             // EnableBackpackActions below.
+            // Review button; shown together with the backpack button once the place is loaded.
+            _reviewButton = new AppBarButton { Label = Loc.S("Place_RateButton", "Ohodnotit"), Icon = new SymbolIcon(Symbol.Edit), Visibility = Visibility.Collapsed };
+            _reviewButton.Click += ReviewButton_Click;
+            PlaceAppBar.PrimaryCommands.Add(_reviewButton);
             _backpackButton = new AppBarButton { Visibility = Visibility.Collapsed };
             _backpackButton.Click += BackpackButton_Click;
             PlaceAppBar.PrimaryCommands.Add(_backpackButton);
@@ -127,6 +145,8 @@ namespace MapyCzWpClientRT.Pages
             }
 
             StatusText.Visibility = Visibility.Collapsed;
+            // Opened from "My reviews" there is no map position yet - the route button needs one.
+            if (_args != null && _args.Lat == 0 && _args.Lon == 0) { _args.Lat = detail.Lat; _args.Lon = detail.Lon; }
             EnableBackpackActions(isFavorite);
             ApplyDetail(detail);
 
@@ -727,6 +747,7 @@ namespace MapyCzWpClientRT.Pages
         {
             _isFavorite = isFavorite;
             _backpackButton.Visibility = Visibility.Visible;
+            _reviewButton.Visibility = Visibility.Visible;
             ApplyBackpackButtonState();
         }
 

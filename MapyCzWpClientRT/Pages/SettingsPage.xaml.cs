@@ -6,6 +6,7 @@ using Windows.UI.Xaml.Controls;
 using MapyCzWpClientRT.Core;
 using MapyCzWpClientRT.Modules.Renderer;
 using MapyCzWpClientRT.Platform;
+using MapyCzWpClientRT.Sharing;
 
 namespace MapyCzWpClientRT.Pages
 {
@@ -32,6 +33,7 @@ namespace MapyCzWpClientRT.Pages
             // field until that template is instantiated - see LocalizePanel.
             HeaderBand.Title = Loc.S("Settings_Title", "Nastavení");
             GeneralSection.Header = Loc.S("Settings_SectionMap", "Mapa");
+            AccountSection.Header = Loc.S("Settings_SectionAccount", "Účet");
             DataSection.Header = Loc.S("Settings_SectionData", "Data");
             NetworkSection.Header = Loc.S("Settings_SectionNetwork", "Síť");
             PositionSection.Header = Loc.S("Settings_SectionPosition", "Poloha");
@@ -114,6 +116,21 @@ namespace MapyCzWpClientRT.Pages
             // when this panel has the element - otherwise the next panel would overwrite it with null.
             var crashText = panel.FindName("CrashLogText") as TextBlock;
             if (crashText != null) { _crashLogText = crashText; RefreshCrashLog(); }
+
+            if (panel.FindName("AccountStateText") != null) HookAccountPanel(panel);
+
+            var bgText = panel.FindName("BgTaskText") as TextBlock;
+            if (bgText != null)
+            {
+                _bgTaskText = bgText;
+                _bgHistoryToggle = panel.FindName("BgHistoryUnlimitedToggle") as ToggleSwitch;
+                _syncingFromStorage = true;
+                try { _bgHistoryToggle.IsOn = BgHistory.Unlimited; } finally { _syncingFromStorage = false; }
+                _bgHistoryToggle.Toggled += (s2, e2) => { if (!_syncingFromStorage) BgHistory.Unlimited = _bgHistoryToggle.IsOn; };
+                ((Button)panel.FindName("BgHistoryAllButton")).Click += async (s2, e2) => { _bgHistoryShowAll = true; await RefreshBgHistoryAsync(); };
+                ((Button)panel.FindName("BgHistoryClearButton")).Click += async (s2, e2) => { await BgHistory.ClearAsync(); _bgHistoryShowAll = false; RefreshBgTaskStatus(); };
+                RefreshBgTaskStatus();
+            }
 
             var renderedStats = panel.FindName("RenderedCacheStatsText") as TextBlock;
             if (renderedStats != null)
@@ -288,6 +305,106 @@ namespace MapyCzWpClientRT.Pages
             if (_crashLogText == null) return;
             string log = MapyCzWpClientRT.Platform.CrashLog.ReadAll();
             _crashLogText.Text = log.Length == 0 ? Loc.S("Settings_NoErrors", "(žádné chyby)") : (log.Length > 3000 ? log.Substring(0, 3000) + "\n…" : log);
+        }
+
+        // ---- developer test of the background task (Diagnostika) ----
+
+        private TextBlock _bgTaskText;
+        private ToggleSwitch _bgHistoryToggle;
+        private bool _bgHistoryShowAll;
+        private const int HistoryShown = 60, HistoryShownAll = 1500;
+        private string _bgStatusPart = "";
+
+        /// <summary>Appends the newest runs from the history file (BgHistory) to the status text: 60 lines, or up to 1500 after "show whole history".</summary>
+        private async Task RefreshBgHistoryAsync()
+        {
+            if (_bgTaskText == null) return;
+            Tuple<int, System.Collections.Generic.List<string>> h = await BgHistory.ReadNewestAsync(_bgHistoryShowAll ? HistoryShownAll : HistoryShown);
+            string nl2 = "\n";
+            string head = "Historie spuštění: " + h.Item1 + " v souboru, zobrazeno " + h.Item2.Count + " (nejnovější nahoře)";
+            string body = h.Item2.Count == 0 ? "(zatím žádné)" : string.Join(nl2, h.Item2);
+            _bgTaskText.Text = _bgStatusPart + nl2 + nl2 + head + nl2 + body;
+            // The history (with the error text of each run) also goes to the VS Output window, oldest first, so it can be copied from there.
+            System.Diagnostics.Debug.WriteLine("[BGHIST] " + head);
+            for (int i = h.Item2.Count - 1; i >= 0; i--) System.Diagnostics.Debug.WriteLine("[BGHIST] " + h.Item2[i]);
+        }
+
+        private void RefreshBgTaskStatus()
+        {
+            if (_bgTaskText == null) return;
+            var v = Windows.Storage.ApplicationData.Current.LocalSettings.Values;
+            Func<string, string> get = k => v.ContainsKey(k) && v[k] != null ? v[k].ToString() : "-";
+            _bgTaskText.Text =
+                "Registrováno: " + (SharingBackgroundTask.IsRegistered ? "ano" : "ne") + " (od " + get("BgTask.RegisteredUtc") + ")\n" +
+                "Test (změna pásma): " + (IsTaskRegistered(SharingBackgroundTask.TestTaskName) ? "ano" : "ne") + "\n" +
+                "Počet spuštění: " + get("BgTask.Runs") + " (poslední spouštěč: " + get("BgTask.LastTrigger") + ")\n" +
+                "Verze úlohy: " + get("BgTask.Build") + " (očekávaná: 6: run history)\n" +
+                "Poslední start (UTC): " + get("BgTask.LastStartUtc") + "\n" +
+                "Trvání posledního běhu: " + get("BgTask.LastElapsedMs") + " ms\n" +
+                "CPU čas běhu: " + get("BgTask.LastCpuRunMs") + " ms (celý proces: " + get("BgTask.LastCpuProcessMs") + " ms, kvóta 2000 ms / 15 min)\n" +
+                "Chyba měření CPU: " + get("BgTask.CpuError") + "\n" +
+                "Odeslání: " + get("BgTask.P.Upload") + "\n" +
+                "GPS: " + get("BgTask.P.Gps") + "\n" +
+                "Zrušeno systémem: " + get("BgTask.LastCancelled") + " " + get("BgTask.LastCancelReason") + "\n" +
+                "Chyba: " + get("BgTask.LastError") + "\n\n" +
+                "(historie běhů níže)";
+
+            // Same text to the VS Output window (one line each, tagged), so it can be copied from the log instead of the phone.
+            _bgStatusPart = _bgTaskText.Text;
+            var ignoredHistory = RefreshBgHistoryAsync();
+            foreach (string line in _bgTaskText.Text.Split('\n'))
+                System.Diagnostics.Debug.WriteLine("[BGTASK] " + line);
+        }
+
+        private async void BgTaskRegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                bool ok = await SharingBackgroundTask.RegisterAsync(30);
+                var v = Windows.Storage.ApplicationData.Current.LocalSettings.Values;
+                if (ok)
+                {
+                    v["BgTask.RegisteredUtc"] = DateTimeOffset.UtcNow.ToString("o");
+                    v["BgTask.Runs"] = 0;
+                    v.Remove("BgTask.LastError");
+                }
+                else v["BgTask.LastError"] = "RequestAccessAsync: Denied";
+            }
+            catch (Exception ex)
+            {
+                Windows.Storage.ApplicationData.Current.LocalSettings.Values["BgTask.LastError"] = ex.GetType().Name + ": " + ex.Message;
+            }
+            RefreshBgTaskStatus();
+        }
+
+        private void BgTaskUnregisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            try { SharingBackgroundTask.Unregister(); }
+            catch (Exception ex) { Windows.Storage.ApplicationData.Current.LocalSettings.Values["BgTask.LastError"] = ex.GetType().Name + ": " + ex.Message; }
+            RefreshBgTaskStatus();
+        }
+
+        private void BgTaskRefreshButton_Click(object sender, RoutedEventArgs e) { RefreshBgTaskStatus(); }
+
+        private static bool IsTaskRegistered(string name)
+        {
+            foreach (var kv in Windows.ApplicationModel.Background.BackgroundTaskRegistration.AllTasks)
+                if (kv.Value.Name == name) return true;
+            return false;
+        }
+
+        private async void BgTaskTestButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!await SharingBackgroundTask.RegisterTestTriggerAsync())
+                    Windows.Storage.ApplicationData.Current.LocalSettings.Values["BgTask.LastError"] = "RequestAccessAsync: Denied";
+            }
+            catch (Exception ex)
+            {
+                Windows.Storage.ApplicationData.Current.LocalSettings.Values["BgTask.LastError"] = ex.GetType().Name + ": " + ex.Message;
+            }
+            RefreshBgTaskStatus();
         }
 
         private void ClearCrashLogButton_Click(object sender, RoutedEventArgs e)

@@ -68,6 +68,45 @@
                 </DataTemplate>
             </HubSection>
 
+            <!-- Seznam account + "Find phone" (Sharing/*, br4-research/PHONE-ACCOUNT-SHARING-PLAN.md). Everything is wired in SettingsPage.Account.cs via FindName
+                 (same DataTemplate-namescope reasoning as the other sections). -->
+            <HubSection x:Name="AccountSection" Header="Účet">
+                <DataTemplate>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,24,12,12" Loaded="ScalePanel_Loaded">
+                        <TextBlock x:Name="AccountHeading" Text="Účet Seznam" FontSize="20" Foreground="#FF202020"/>
+                        <TextBlock x:Name="AccountStateText" Text="" FontSize="16" Foreground="#FF202020" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <Button x:Name="AccountButton" Content="Přihlásit" Foreground="#FF202020" HorizontalAlignment="Left"/>
+
+                        <ToggleSwitch x:Name="ShareToggle" Header="Sdílet polohu tohoto telefonu (Najít telefon)"
+                                      Foreground="#FF202020" Margin="0,24,0,0"/>
+                        <TextBlock x:Name="ShareHintText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Poloha se odesílá na Mapy.com k vašemu účtu: uvidíte telefon na mapy.com a v aplikaci a lidé, kterým pošlete odkaz, uvidí vaši polohu."/>
+
+                        <TextBlock x:Name="IntervalHeading" Text="Jak často na pozadí" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
+                        <TextBlock x:Name="IntervalHintText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,8"
+                                   Text="Telefon spouští úlohu na pozadí nejčastěji jednou za 30 minut."/>
+                        <RadioButton x:Name="Interval30Option" Content="30 minut" Foreground="#FF202020" GroupName="ShareInterval" Tag="30"/>
+                        <RadioButton x:Name="Interval60Option" Content="1 hodina" Foreground="#FF202020" GroupName="ShareInterval" Tag="60"/>
+                        <RadioButton x:Name="Interval120Option" Content="2 hodiny" Foreground="#FF202020" GroupName="ShareInterval" Tag="120"/>
+                        <RadioButton x:Name="Interval240Option" Content="4 hodiny" Foreground="#FF202020" GroupName="ShareInterval" Tag="240"/>
+
+                        <ToggleSwitch x:Name="ForegroundToggle" Header="Častěji, když je aplikace otevřená"
+                                      Foreground="#FF202020" Margin="0,24,0,0"/>
+                        <TextBlock x:Name="ForegroundHintText" FontSize="14" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Když je mapa otevřená a má GPS, odešle se poloha nejvýš jednou za 2 minuty."/>
+
+                        <TextBlock x:Name="ShareStatusHeading" Text="Stav" FontSize="20" Foreground="#FF202020" Margin="0,24,0,0"/>
+                        <TextBlock x:Name="ShareStatusText" Text="" FontSize="14" Foreground="#FF202020" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <Button x:Name="ShareNowButton" Content="Odeslat polohu teď" Foreground="#FF202020" HorizontalAlignment="Left"/>
+
+                        <TextBlock x:Name="SharePrivacyText" FontSize="12" Foreground="Gray" TextWrapping="Wrap" Margin="0,24,0,0"
+                                   Text="Odesílá se: poloha, přesnost, směr, stav baterie a název telefonu. Heslo se do aplikace neukládá, jen přihlašovací tokeny (v zabezpečeném úložišti Windows Phone). Sdílení lze kdykoli vypnout; odhlášením se přestane odesílat."/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DataTemplate>
+            </HubSection>
+
             <HubSection x:Name="DataSection" Header="Data">
                 <DataTemplate>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -174,6 +213,28 @@
                                    TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <Button x:Name="ClearCrashLogButton" Content="Vymazat záznam"
                                 Foreground="#FF202020" Click="ClearCrashLogButton_Click"/>
+
+                        <!-- Developer test for the "Find phone" timer background task (MapyCzWpClientRT.Background,
+                             br4-research/PHONE-ACCOUNT-SHARING-PLAN.md). Shows what the task recorded in LocalSettings. -->
+                        <TextBlock x:Name="BgTaskHeading" Text="Úloha na pozadí (test)" FontSize="20"
+                                   Foreground="#FF202020" Margin="0,24,0,0"/>
+                        <TextBlock x:Name="BgTaskText" Text="" FontSize="11" Foreground="Gray"
+                                   TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <Button x:Name="BgTaskRegisterButton" Content="Zaregistrovat (každých 30 min)"
+                                Foreground="#FF202020" Click="BgTaskRegisterButton_Click"/>
+                        <Button x:Name="BgTaskTestButton" Content="Spouštět i změnou časového pásma"
+                                Foreground="#FF202020" Click="BgTaskTestButton_Click"/>
+                        <TextBlock Text="Potom v telefonu změňte časové pásmo (Nastavení > datum a čas) a úloha se spustí hned."
+                                   FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <Button x:Name="BgTaskUnregisterButton" Content="Zrušit registraci"
+                                Foreground="#FF202020" Click="BgTaskUnregisterButton_Click"/>
+                        <ToggleSwitch x:Name="BgHistoryUnlimitedToggle" Header="Historie běhů: ukládat neomezeně" Foreground="#FF202020" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="BgHistoryHintText" FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,4"
+                                   Text="Vypnuto = posledních 480 běhů (10 dnů po 30 minutách). Soubor: místní složka aplikace, bgtask-history.log."/>
+                        <Button x:Name="BgHistoryAllButton" Content="Zobrazit celou historii" Foreground="#FF202020"/>
+                        <Button x:Name="BgHistoryClearButton" Content="Smazat historii" Foreground="#FF202020"/>
+                        <Button x:Name="BgTaskRefreshButton" Content="Obnovit stav"
+                                Foreground="#FF202020" Click="BgTaskRefreshButton_Click"/>
                     </StackPanel>
                     </ScrollViewer>
                 </DataTemplate>

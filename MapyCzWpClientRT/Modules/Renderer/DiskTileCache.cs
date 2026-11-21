@@ -501,15 +501,14 @@ namespace MapyCzWpClientRT.Modules.Renderer
             {
                 // 32bpp -> 24bpp (drop the always-255 alpha byte) -> RLE. Same packing S10/S11's
                 // spike helper used, kept in sync deliberately - see this class's own doc comment.
-                var bgra = new byte[pixels.Length * 4];
-                Buffer.BlockCopy(pixels, 0, bgra, 0, bgra.Length);
-
+                // One pass: B, G, R are the low three bytes of each 0xAARRGGBB int (what the old BlockCopy + byte-shuffle produced).
                 var rgb = new byte[pixels.Length * 3];
-                for (int i = 0; i < pixels.Length; i++)
+                for (int i = 0, o = 0; i < pixels.Length; i++, o += 3)
                 {
-                    rgb[i * 3] = bgra[i * 4];
-                    rgb[i * 3 + 1] = bgra[i * 4 + 1];
-                    rgb[i * 3 + 2] = bgra[i * 4 + 2];
+                    int p = pixels[i];
+                    rgb[o] = (byte)p;
+                    rgb[o + 1] = (byte)(p >> 8);
+                    rgb[o + 2] = (byte)(p >> 16);
                 }
 
                 byte[] encoded = SimpleRlePixelCodec.Encode(rgb, pixels.Length);

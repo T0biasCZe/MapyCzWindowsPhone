@@ -162,6 +162,20 @@
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Core\SharingBackgroundTask.cs" />
+    <Compile Include="Core\SharingService.cs" />
+    <Compile Include="Pages\SettingsPage.Account.cs" />
+    <Compile Include="Modules\Sharing\SharingModels.cs" />
+    <Compile Include="Modules\Sharing\ShareSprites.cs" />
+    <Compile Include="Modules\Sharing\SharingModule.cs" />
+    <Compile Include="Sharing\SharingSettings.cs" />
+    <Compile Include="Sharing\AccountStore.cs" />
+    <Compile Include="Sharing\SznAuth.cs" />
+    <Compile Include="Sharing\SharePositionApi.cs" />
+    <Compile Include="Sharing\PositionUploader.cs" />
+    <Compile Include="Sharing\BgHistory.cs" />
+    <Compile Include="Reviews\ReviewsApi.cs" />
+    <Compile Include="Reviews\ReviewDraft.cs" />
     <Compile Include="Core\IMapModule.cs" />
     <Compile Include="Core\IMapTapTarget.cs" />
     <Compile Include="Core\ModuleHost.cs" />
@@ -239,7 +253,7 @@
     <Compile Include="Terrain3D\Layers\PeakLabelLayer.cs" />
     <Compile Include="Core\MapStyleSettings.cs" />
     <Compile Include="Core\ViewStateSettings.cs" />
-    <Compile Include="Core\HillshadeSettings.cs" />
+    <Compile Include="Core\HillshadeSettings.cs" />
     <Compile Include="Core\TileLoadingSettings.cs" />
     <Compile Include="Core\GpsSmoothingSettings.cs" />
     <Compile Include="Core\BackpackStore.cs" />
@@ -251,6 +265,7 @@
     <Compile Include="Platform\PhoneServices.cs" />
     <Compile Include="Platform\DirectWriteGlyphRasterizer.cs" />
     <Compile Include="Platform\PerfFlusher.cs" />
+    <Compile Include="Platform\CachingImageDecoder.cs" />
     <Compile Include="Platform\RTImageDecoder.cs" />
     <Compile Include="Platform\RTTileStore.cs" />
     <Compile Include="Platform\MapyHttpClient.cs" />
@@ -292,6 +307,9 @@
     <Compile Include="Controls\MapLayersControl.xaml.cs">
       <DependentUpon>MapLayersControl.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\MyMapsPanel.xaml.cs">
+      <DependentUpon>MyMapsPanel.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\NavigationPanel.xaml.cs">
       <DependentUpon>NavigationPanel.xaml</DependentUpon>
     </Compile>
@@ -313,6 +331,12 @@
       <DependentUpon>BackpackPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PlaceNavigationArgs.cs" />
+    <Compile Include="Pages\ReviewEditPage.xaml.cs">
+      <DependentUpon>ReviewEditPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\MyContributionsPage.xaml.cs">
+      <DependentUpon>MyContributionsPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\PlacePage.xaml.cs">
       <DependentUpon>PlacePage.xaml</DependentUpon>
     </Compile>
@@ -432,6 +456,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Controls\MyMapsPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Controls\NavigationPanel.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -441,6 +469,14 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\BackpackPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\ReviewEditPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\MyContributionsPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -464,6 +500,13 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Windows Runtime Component with the background task (own process at run time). -->
+    <ProjectReference Include="..\MapyCzWpClientRT.Background\MapyCzWpClientRT.Background.csproj">
+      <Project>{5C2B7A64-1D3E-4F0A-9B6E-7A3D2C1E8F40}</Project>
+      <Name>MapyCzWpClientRT.Background</Name>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '12.0' ">
     <VisualStudioVersion>12.0</VisualStudioVersion>

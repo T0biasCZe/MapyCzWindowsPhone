@@ -1,0 +1,28 @@
+<Page
+    x:Class="MapyCzWpClientRT.Pages.ReviewEditPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White">
+
+    <!--
+    Write / edit / delete the account's review of one place (stars, text, photos). Built in code-behind (the photo strip and the states change at runtime).
+    Protocol: br4-research/PHONE-REVIEWS-AND-PHOTOS-FORMAT.md. The photo picker leaves the app (WP8.1 "continuation"), see Reviews/ReviewDraft.cs.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Height="52" Background="#FF4DA621">
+            <TextBlock x:Name="HeaderText" Foreground="White" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,16,0" TextTrimming="CharacterEllipsis"/>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Root" Margin="16,12,16,24"/>
+        </ScrollViewer>
+    </Grid>
+</Page>

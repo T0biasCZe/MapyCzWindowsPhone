@@ -51,6 +51,11 @@ namespace MapRender.Render
         /// polyline.</summary>
         void StrokePolyline(List<Vec2> points, float strokeWidth, bool roundCap, bool roundJoin, float offset, uint color, float opacity, float[] dashArray);
 
+        /// <summary>Strokes many polylines that share every stroke parameter (one symbolizer in one data tile); <paramref name="offsets"/>[i] is the
+        /// sideways offset of <paramref name="lines"/>[i]. Equivalent to calling <see cref="StrokePolyline"/> for each in order - a sink may merge them
+        /// into one draw when that cannot change the result (a GPU sink: one geometry with many figures instead of one geometry per line).</summary>
+        void StrokePolylines(List<List<Vec2>> lines, List<float> offsets, float strokeWidth, bool roundCap, bool roundJoin, uint color, float opacity, float[] dashArray);
+
         /// <summary>Raw pixel-buffer escape hatch for the draw paths not yet routed through a
         /// primitive above - see interface doc comment for which ones and why. A future
         /// GPU-backed sink either keeps a CPU-side PixelBuffer around for these (composited in

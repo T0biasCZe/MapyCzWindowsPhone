@@ -50,6 +50,20 @@ namespace MapRender.D3D.Tiles
             return geom;
         }
 
+        /// <summary>ONE PathGeometry with every polyline of <paramref name="lines"/>[from..to) as its own open figure - one stroke draw for the lot.
+        /// Each figure keeps its own caps, joins and dash phase, exactly as if drawn alone.</summary>
+        public static PathGeometry BuildStrokeGeometry(Factory1 factory, List<List<Vec2>> lines, int from, int to)
+        {
+            var geom = new PathGeometry(factory);
+            using (var sink = geom.Open())
+            {
+                for (int i = from; i < to; i++)
+                    if (lines[i].Count >= 2) AddOpenFigure(sink, lines[i]);
+                sink.Close();
+            }
+            return geom;
+        }
+
         /// <summary>One AddLines COM call for the whole contour tail, not one AddLine call per
         /// vertex - real tiles push 500-1400+ geometries each with several vertices, and the
         /// per-vertex version was measured as a real, uninstrumented cost (Tile/Raster/Fill and

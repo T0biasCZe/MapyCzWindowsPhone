@@ -39,7 +39,7 @@ namespace MapyCzWpClientRT.Terrain3D
 
         /// <summary>Disk cache first; otherwise render with the GPU sink when available and store the result so later visits benefit. A pixels-only cache
         /// entry is re-rendered, because the labels are wanted too.</summary>
-        internal static int[] GetTile(int zoom, MapStyle style, RTTileStore store, RTImageDecoder decoder, int x, int y,
+        internal static int[] GetTile(int zoom, MapStyle style, RTTileStore store, MapRender.Platform.IImageDecoder decoder, int x, int y,
             double scale, int ts, out List<LabelCandidate> labels, out bool fromCache)
         {
             int[] cachedPixels = DiskTileCache.TryLoad(zoom, x, y, scale, ts, out labels, store.Style.Suffix);
@@ -62,12 +62,61 @@ namespace MapyCzWpClientRT.Terrain3D
             bool hasData;
             int[] pixels = TileRenderer.Render(style, timing, decoder, zoom, x, y, out hasData, out labels, sinkFactory, (float)scale);
             long renderMs = total.ElapsedMilliseconds;
-            if (hasData) DiskTileCache.Save(zoom, x, y, scale, pixels, labels, store.Style.Suffix);
+            if (hasData) SaveLater(zoom, x, y, scale, pixels, labels, store.Style.Suffix);
             Terrain3DLog.Write("map tile z" + zoom + "/" + x + "/" + y + ": render " + renderMs + " ms = source data " + timing.StoreMs +
                                " ms (" + timing.StoreCalls + " fetches, " + timing.StoreKb + " KB) + other " + (renderMs - timing.StoreMs) +
-                               " ms; save " + (total.ElapsedMilliseconds - renderMs) + " ms" +
-                               (sink != null ? "; gpu " + sink.Metrics : "; CPU rasteriser"));
+                               " ms; save " + (total.ElapsedMilliseconds - renderMs) + " ms (hand-off)" +
+                               (sink != null ? "; gpu " + sink.Metrics : "; CPU rasteriser") +
+                               (TileRenderer.LastTimings != null ? "; " + TileRenderer.LastTimings : ""));
             return pixels;
+        }
+
+        // ---- deferred cache writes ---------------------------------------------------------
+
+        private sealed class PendingSave
+        {
+            public int Z, X, Y;
+            public double Scale;
+            public int[] Pixels;
+            public List<LabelCandidate> Labels;
+            public string Suffix;
+        }
+
+        private const int MaxPendingSaves = 8;      // each holds a tile's pixels (~0.6 MB); beyond this the render thread writes itself (back-pressure)
+        private static readonly Queue<PendingSave> _saves = new Queue<PendingSave>();
+        private static bool _saveRunning;
+
+        /// <summary>Writing a tile to the disk cache (RLE + file) took ~100 ms on the render thread, delaying the tile and the next render. A single
+        /// low-priority thread does it instead. The pixels and labels are only read after the render (the texture build and label conversion read
+        /// them too), so sharing the arrays is safe. A full queue falls back to writing in place so memory cannot grow without bound.</summary>
+        private static void SaveLater(int zoom, int x, int y, double scale, int[] pixels, List<LabelCandidate> labels, string suffix)
+        {
+            bool inline = false, start = false;
+            lock (_saves)
+            {
+                if (_saves.Count >= MaxPendingSaves) inline = true;
+                else
+                {
+                    _saves.Enqueue(new PendingSave { Z = zoom, X = x, Y = y, Scale = scale, Pixels = pixels, Labels = labels, Suffix = suffix });
+                    if (!_saveRunning) { _saveRunning = true; start = true; }
+                }
+            }
+            if (inline) DiskTileCache.Save(zoom, x, y, scale, pixels, labels, suffix);
+            else if (start) LowPriorityWork.Run(SavePump);
+        }
+
+        private static void SavePump()
+        {
+            while (true)
+            {
+                PendingSave p;
+                lock (_saves)
+                {
+                    if (_saves.Count == 0) { _saveRunning = false; return; }
+                    p = _saves.Dequeue();
+                }
+                DiskTileCache.Save(p.Z, p.X, p.Y, p.Scale, p.Pixels, p.Labels, p.Suffix);   // catches its own failures
+            }
         }
 
         /// <summary>Decorator that times the source-data fetches of one tile render (RTTileStore's

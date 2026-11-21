@@ -130,7 +130,7 @@
              Button style's own touch-target minimums otherwise override an explicit
              Width/Height smaller than them, which is why these rendered as a rectangle (56
              wide, 76+ tall) instead of the square they were actually set to. -->
-        <StackPanel x:Name="ZoomButtonsPanel" Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12,68,12,12">
+        <StackPanel x:Name="ZoomButtonsPanel" Tapped="ZoomButtonsPanel_Tapped" Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12,68,12,12">
             <Button x:Name="ZoomInButton" Content="+" Width="64" Height="64" MinWidth="0" MinHeight="0"
                     Padding="0" BorderThickness="0" Background="#66000000" Foreground="White"
                     FontSize="28" Click="ZoomInButton_Click"/>
@@ -167,6 +167,24 @@
 
                 <Border Grid.Column="1" Background="#CC000000">
                     <StackPanel>
+                        <!-- Moje Mapy: opens the location-sharing overlay (Controls/MyMapsPanel), not a page. Icon: a person drawn from two shapes. -->
+                        <Grid Height="56" Background="Transparent" Tapped="MenuMyMaps_Tapped"
+                              PointerPressed="Press_Pressed" PointerReleased="Press_Released"
+                              PointerExited="Press_Released" PointerCanceled="Press_Released" PointerCaptureLost="Press_Released">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="56"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <Ellipse Width="12" Height="12" Fill="White" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                                <Border Width="22" Height="11" CornerRadius="11,11,0,0" Background="White" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                            </Grid>
+                            <TextBlock Grid.Column="1" x:Name="MenuMyMapsText" Text="Moje Mapy"
+                                       Foreground="White" FontSize="16"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                        <Rectangle Height="1" Fill="#33FFFFFF"/>
+
                         <!-- Baťůžek - NOT wired yet, per explicit request. -->
                         <Grid Height="56" Background="Transparent" Tapped="MenuBackpack_Tapped"
                               PointerPressed="Press_Pressed" PointerReleased="Press_Released"
@@ -219,5 +237,8 @@
              Last child (topmost) - see NavigationPanel.xaml's own comment for why it goes after
              SearchPanel. -->
         <controls:NavigationPanel x:Name="NavigationPanel"/>
+
+        <!-- Location sharing overlay (PHONE-ACCOUNT-SHARING-PLAN.md 1.2). -->
+        <controls:MyMapsPanel x:Name="MyMapsPanel"/>
     </Grid>
 </UserControl>

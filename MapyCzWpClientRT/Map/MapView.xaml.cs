@@ -124,6 +124,7 @@ namespace MapyCzWpClientRT.Map
             // ARE the Czech UI) and swaps in English otherwise - see Platform/Loc.cs for why this
             // is done here rather than with x:Uid.
             Platform.Loc.ApplyText(SearchHintText, "MapView_SearchHint");
+            MenuMyMapsText.Text = Platform.Loc.S("MapView_MenuMyMaps", "Moje Mapy");
             Platform.Loc.ApplyText(MenuBackpackText, "MapView_MenuBackpack");
             Platform.Loc.ApplyText(MenuSettingsText, "MapView_MenuSettings");
 
@@ -588,6 +589,7 @@ namespace MapyCzWpClientRT.Map
             // PHONE-ROUTE-UI-PLAN.md screen 3b - same non-module wiring shape as SearchPanel
             // above (no map-space content of its own, driven entirely over the bus).
             NavigationPanel.Initialize(bus);
+            MyMapsPanel.Initialize(bus, type => TryNavigate(type));
 
             SearchPanel.QueryTextShouldChange += text =>
             {
@@ -625,6 +627,7 @@ namespace MapyCzWpClientRT.Map
         /// itself takes priority over falling through to App's normal GoBack()-or-do-nothing.</summary>
         public bool TryHandleBackPress()
         {
+            if (MyMapsPanel.TryHandleBackPress()) return true;
             if (SearchPanel.TryHandleBackPress()) return true;
             if (MenuOverlay.Visibility == Visibility.Visible)
             {
@@ -741,6 +744,7 @@ namespace MapyCzWpClientRT.Map
             if (_surface != null) _surface.MarkActive();
             if (Layers.IsOpen) { Layers.Collapse(); return; }
             if (_tapTargets.Count == 0) return;
+            if (IsOverlayTap(e.OriginalSource as DependencyObject)) return;   // a tap on chrome / a sheet must not also hit the POI under it
 
             Point pos = e.GetPosition(RootGrid);
             var context = new MapTapContext
@@ -755,6 +759,23 @@ namespace MapyCzWpClientRT.Map
             {
                 if (target.TryHandleTap(context)) return;
             }
+        }
+
+        private static readonly System.Collections.Generic.HashSet<string> OverlayNames = new System.Collections.Generic.HashSet<string>
+        {
+            "TopBar", "ZoomButtonsPanel", "Layers", "MenuOverlay", "DrawerPanel", "CardPanel", "NavRoot", "SheetRoot", "CardRoot",
+        };
+
+        /// <summary>True when the tapped element is inside the top bar, zoom buttons, layers control, menu or one of the bottom sheets (these are drawn over the map, and a
+        /// Tapped event bubbles to RootGrid even when a button inside already handled it).</summary>
+        private bool IsOverlayTap(DependencyObject source)
+        {
+            for (DependencyObject d = source; d != null && d != RootGrid; d = VisualTreeHelper.GetParent(d))
+            {
+                var fe = d as FrameworkElement;
+                if (fe != null && !string.IsNullOrEmpty(fe.Name) && OverlayNames.Contains(fe.Name)) return true;
+            }
+            return false;
         }
 
         /// <summary>~9mm of touch slop in raw device pixels, per PHONE-APP-PLAN.md's own "Tap
@@ -842,6 +863,9 @@ namespace MapyCzWpClientRT.Map
 
             NotifyViewChanged();
         }
+
+        /// <summary>A Button's Click does not stop its Tapped from bubbling to RootGrid_Tapped, so tapping + / - also hit the POI under the button (opened its page).</summary>
+        private void ZoomButtonsPanel_Tapped(object sender, TappedRoutedEventArgs e) { e.Handled = true; }
 
         private void ZoomInButton_Click(object sender, RoutedEventArgs e)
         {
@@ -959,6 +983,13 @@ namespace MapyCzWpClientRT.Map
         {
             MenuOverlay.Visibility = Visibility.Collapsed;
             e.Handled = true;
+        }
+
+        private void MenuMyMaps_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            MenuOverlay.Visibility = Visibility.Collapsed;
+            e.Handled = true;
+            MyMapsPanel.Open();
         }
 
         private void MenuBackpack_Tapped(object sender, TappedRoutedEventArgs e)

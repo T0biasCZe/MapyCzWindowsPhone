@@ -54,6 +54,7 @@ namespace MapyCzWpClientRT.Terrain3D
             public double Priority;
             public long LastWantedMs;
             public int Sources;             // 0 = not downloaded, 1 = downloading, 2 = here (or not needed)
+            public volatile bool Cancelled; // the camera jumped away while this was being rendered: give it up at the next chance, whatever its progress
         }
 
         private readonly object _lock = new object();       // queue state only - never held while doing work
@@ -69,16 +70,46 @@ namespace MapyCzWpClientRT.Terrain3D
         private volatile bool _cancelled;
         public int Aborted;
 
+        // A camera target that moves further than this between two frames (search result, jump to a place, GPS fix far away) is a teleport, not a pan:
+        // everything queued or half-rendered for the old place is now useless and would otherwise keep both render threads busy for seconds.
+        private const double JumpMinMetres = 5000.0;
+        private const double JumpCameraDistances = 4.0;
+
         // where the camera looks, for giving up far tiles (set every frame by the texture manager)
         private double _viewX, _viewZ, _viewDistance = 1e9;
+        private bool _viewSet;
         public void SetView(double targetX, double targetZ, double cameraDistance)
         {
-            lock (_lock) { _viewX = targetX; _viewZ = targetZ; _viewDistance = cameraDistance; }
+            int dropped = 0, cancelled = 0;
+            double moved = 0;
+            bool jumped = false;
+            lock (_lock)
+            {
+                if (_viewSet)
+                {
+                    double dx = targetX - _viewX, dz = targetZ - _viewZ;
+                    moved = Math.Sqrt(dx * dx + dz * dz);
+                    jumped = moved > Math.Max(JumpMinMetres, JumpCameraDistances * cameraDistance);
+                }
+                _viewX = targetX; _viewZ = targetZ; _viewDistance = cameraDistance; _viewSet = true;
+                if (jumped)
+                {
+                    // Queued requests are simply dropped (the renderer asks again, every frame, for what it needs now); a download of a dropped one
+                    // stops after the file it is on.
+                    foreach (Req q in _queue) { _queued.Remove(q.Key); _known.Remove(q.Key); q.Cancelled = true; dropped++; }
+                    _queue.Clear();
+                    // Renders in progress stop at their next check (no progress limit); the setting that switches giving up far tiles off keeps them.
+                    if (TileLoadingSettings.AbortFar)
+                        foreach (Req q in _rendering.Values) { q.Cancelled = true; cancelled++; }
+                }
+            }
+            if (jumped)
+                Terrain3DLog.Write("map streamer: camera jumped " + (moved / 1000.0).ToString("F1") + " km - dropped " + dropped + " queued tiles, cancelling " + cancelled + " in progress");
         }
 
         private MapStyle _style;
         private RTTileStore _store;
-        private RTImageDecoder _decoder;
+        private MapRender.Platform.IImageDecoder _decoder;
         private readonly double _scale;
 
         /// <summary>Pixels per tile side (256 x the user's tile scale setting).</summary>
@@ -188,7 +219,7 @@ namespace MapyCzWpClientRT.Terrain3D
                         xs.Clear(); ys.Clear();
                         int dataZ;
                         if (MapRender.Render.TileRenderer.SourceTilesFor(_style, r.Z, r.X, r.Y, (float)_scale, out dataZ, xs, ys))
-                            for (int i = 0; i < xs.Count && !_cancelled; i++) _store.GetBr4Bytes(dataZ, xs[i], ys[i]);
+                            for (int i = 0; i < xs.Count && !_cancelled && !r.Cancelled; i++) _store.GetBr4Bytes(dataZ, xs[i], ys[i]);
                     }
                 }
                 catch (Exception ex)
@@ -243,7 +274,7 @@ namespace MapyCzWpClientRT.Terrain3D
         // The parsed style, its tile store (which keeps the source tiles read so far in memory) and the image decoder are kept for the life of the app,
         // per style: every rebuild of the scene (a jump far across the map, back from another page, a style switch and back) makes a new streamer,
         // and parsing the style again took 3.8-4.1 s each time. All of it is only read afterwards, so streamers may share it.
-        private sealed class Backend { public string StyleId; public MapStyle Style; public RTTileStore Store; public RTImageDecoder Decoder; }
+        private sealed class Backend { public string StyleId; public MapStyle Style; public RTTileStore Store; public MapRender.Platform.IImageDecoder Decoder; }
         private static Backend _sharedBackend;
         private static readonly object _sharedLock = new object();
 
@@ -264,7 +295,7 @@ namespace MapyCzWpClientRT.Terrain3D
                         MapStyle style;
                         using (var ms = new MemoryStream(store.GetStyleBytes()))
                             style = StyleReader.Load(ms);
-                        _sharedBackend = new Backend { StyleId = StyleInfo.Id, Style = style, Store = store, Decoder = new RTImageDecoder() };
+                        _sharedBackend = new Backend { StyleId = StyleInfo.Id, Style = style, Store = store, Decoder = new CachingImageDecoder(new RTImageDecoder(), 6000000L, 400) };
                     }
                     b = _sharedBackend;
                 }
@@ -358,13 +389,22 @@ namespace MapyCzWpClientRT.Terrain3D
                 {
                     List<LabelCandidate> labels;
                     bool cached;
+                    int gc0 = GC.CollectionCount(0), gc1 = GC.CollectionCount(1), gc2 = GC.CollectionCount(2);
                     int[] px = MapTileRaster.GetTile(r.Z, _style, _store, _decoder, r.X, r.Y, _scale, TileSize, out labels, out cached);
+                    long tileMs = sw.ElapsedMilliseconds;
+                    if (current.Cancelled) throw new OperationCanceledException("the camera jumped away");     // finished too late to matter (still cached on disk)
                     TerrainTexture tex = MapTileRaster.BuildTexture(px, TileSize);
                     long ms = sw.ElapsedMilliseconds;
                     if (_cancelled) return;
-                    _ready.Enqueue(new Ready { Key = r.Key, Texture = tex, Labels = ConvertLabels(labels, r.Z, r.X, r.Y), Lines = ConvertLines(labels, r.Z, r.X, r.Y) });
+                    var ready = new Ready { Key = r.Key, Texture = tex, Labels = ConvertLabels(labels, r.Z, r.X, r.Y), Lines = ConvertLines(labels, r.Z, r.X, r.Y) };
+                    long convertedMs = sw.ElapsedMilliseconds;
+                    _ready.Enqueue(ready);
                     System.Threading.Interlocked.Increment(ref Delivered);
-                    Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + " ready in " + ms + " ms (" + (cached ? "cache" : "rendered") + ")" + WastedNote(r));
+                    // Where a tile's time went: getting the pixels, the mip chain, converting the labels - and the garbage collections that ran meanwhile
+                    // (a collection stops every thread, so a long gap with nothing else in it points at one).
+                    Terrain3DLog.Write("map tile z" + r.Z + "/" + r.X + "/" + r.Y + " ready in " + ms + " ms (" + (cached ? "cache" : "rendered") + ")" + WastedNote(r) +
+                                       " [pixels " + tileMs + " + texture " + (ms - tileMs) + " + labels " + (convertedMs - ms) + " ms; GC +" +
+                                       (GC.CollectionCount(0) - gc0) + "/" + (GC.CollectionCount(1) - gc1) + "/" + (GC.CollectionCount(2) - gc2) + "]");
                 }
                 catch (OperationCanceledException)
                 {
@@ -396,6 +436,7 @@ namespace MapyCzWpClientRT.Terrain3D
         /// for a few seconds, and it lies far from where the camera looks - a small pan never loses a tile that comes straight back into view.</summary>
         private bool ShouldAbort(Req r, double progress)
         {
+            if (_cancelled || r.Cancelled) return true;     // the scene was replaced, or the camera jumped away
             if (progress >= AbortBeforeProgress || !TileLoadingSettings.AbortFar) return false;
             long unwanted; double distance, viewDistance, width;
             Measure(r, out unwanted, out distance, out viewDistance, out width);

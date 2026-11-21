@@ -26,6 +26,16 @@
           <m3:Rotation Preference="landscapeFlipped" />
         </m3:InitialRotationPreference>
       </m3:VisualElements>
+      <Extensions>
+        <!-- "Find phone" timer task, lives in the MapyCzWpClientRT.Background WinRT component. -->
+        <Extension Category="windows.backgroundTasks" EntryPoint="MapyCzWpClientRT.Background.SharePositionTask">
+          <BackgroundTasks>
+            <Task Type="timer" />
+            <!-- systemEvent: developer test trigger (time zone change) to fire the task on demand. -->
+            <Task Type="systemEvent" />
+          </BackgroundTasks>
+        </Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities>

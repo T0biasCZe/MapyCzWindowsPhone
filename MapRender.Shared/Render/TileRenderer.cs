@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Br4Decoder;
 using MapRender.Label;
 using MapRender.Perf;
@@ -17,9 +18,80 @@ namespace MapRender.Render
     /// shields are still not handled at all (Phase 6b+). Ties together the Br4 decoder,
     /// StyleReader's MapStyle, and the Phase 2 raster core into one 256x256 tile.
     /// </summary>
+    /// <summary>Where one tile render spent its time (CPU side), filled by TileRenderer on the rendering thread and read by the caller right after
+    /// Render returns (<see cref="TileRenderer.LastTimings"/>). Buckets are per symbolizer kind; on the GPU path a draw bucket also contains the
+    /// Direct2D work and any CPU/GPU hand-over its entries force.</summary>
+    public sealed class RenderTimings
+    {
+        public long SetupTicks, ParseTicks, GroupTicks, BackgroundTicks, FinishTicks, DecodeTicks;
+        public int DecodeCount, DataTiles, Features, CachedParses;
+        public readonly long[] Draw = new long[7];      // 0 labels, 1 sprite markers, 2 pattern, 3 stroke, 4 circle, 5 fill, 6 other
+
+        private static string Ms(long ticks) { return (ticks * 1000.0 / Stopwatch.Frequency).ToString("F0"); }
+
+        public override string ToString()
+        {
+            return "cpu: setup " + Ms(SetupTicks) + " parse " + Ms(ParseTicks) + " group " + Ms(GroupTicks) + " (" + DataTiles + " data tiles, " + CachedParses + " from cache, " + Features + " features)" +
+                   " | background " + Ms(BackgroundTicks) + " | decode " + Ms(DecodeTicks) + " (x" + DecodeCount + ")" +
+                   " | fill " + Ms(Draw[5]) + " stroke " + Ms(Draw[3]) + " circle " + Ms(Draw[4]) + " sprite " + Ms(Draw[1]) + " pattern " + Ms(Draw[2]) +
+                   " labels " + Ms(Draw[0]) + " other " + Ms(Draw[6]) + " | finish " + Ms(FinishTicks);
+        }
+    }
+
+    /// <summary>
+    /// Decoded data tiles, kept between renders. Decoding a .br4 (Br4Tile.Load + grouping by type) was ~16% of all render time, and each display tile
+    /// decodes four data tiles of which neighbouring display tiles share most. Keyed by the REFERENCE of the encoded bytes (the platform store hands out the
+    /// same array while it caches it; a store that returns a new array every time just never hits) plus the zoom it was decoded for. Small LRU: the
+    /// decoded features are objects, far bigger than the bytes. The cached dictionaries and lists are only ever READ by the renderer, so two render threads
+    /// may use one entry at once.
+    /// </summary>
+    internal static class ParsedTiles
+    {
+        private sealed class Entry
+        {
+            public byte[] Bytes; public int DataZ; public Dictionary<long, List<DecodedFeature>> ByType; public int Count;
+        }
+
+        private const int MaxEntries = 12;
+        private static readonly object _lock = new object();
+        private static readonly LinkedList<Entry> _lru = new LinkedList<Entry>();      // first = most recently used
+
+        public static bool TryGet(byte[] bytes, int dataZ, out Dictionary<long, List<DecodedFeature>> byType, out int count)
+        {
+            lock (_lock)
+            {
+                for (var n = _lru.First; n != null; n = n.Next)
+                {
+                    if (!ReferenceEquals(n.Value.Bytes, bytes) || n.Value.DataZ != dataZ) continue;
+                    _lru.Remove(n);
+                    _lru.AddFirst(n);
+                    byType = n.Value.ByType;
+                    count = n.Value.Count;
+                    return true;
+                }
+            }
+            byType = null; count = 0;
+            return false;
+        }
+
+        public static void Put(byte[] bytes, int dataZ, Dictionary<long, List<DecodedFeature>> byType, int count)
+        {
+            lock (_lock)
+            {
+                for (var n = _lru.First; n != null; n = n.Next)
+                    if (ReferenceEquals(n.Value.Bytes, bytes) && n.Value.DataZ == dataZ) return;      // the other thread got there first
+                _lru.AddFirst(new Entry { Bytes = bytes, DataZ = dataZ, ByType = byType, Count = count });
+                while (_lru.Count > MaxEntries) _lru.RemoveLast();
+            }
+        }
+    }
+
     public static class TileRenderer
     {
         public const int OutputSize = 256;
+
+        /// <summary>Timings of the last <see cref="Render(MapStyle, ITileStore, IImageDecoder, int, int, int, float)"/> that ran on THIS thread.</summary>
+        [ThreadStatic] public static RenderTimings LastTimings;
 
         /// <summary>Half the largest real stroke-width seen in map_tourist.xml (80px) plus
         /// headroom for round-join/cap radius overshoot - see the plan's Phase 2 section.</summary>
@@ -126,11 +198,15 @@ namespace MapRender.Render
             // resolution - see the plan's Design #1 for the enumerated list this mirrors.
             int outputSize = (int)Math.Round(OutputSize * scale);
             float margin = Margin * scale;
+            var tm = new RenderTimings();
+            LastTimings = tm;
+            long tSetup = Stopwatch.GetTimestamp();
 
             var sprites = new Dictionary<string, SpriteImage>(); // per-call cache - see the plan's Phase 5 note on real cross-call caching being a hosting concern, not this method's
             int bufSize = outputSize + (int)(2 * margin);
             var buffer = new PixelBuffer(bufSize, bufSize) { OriginX = (int)margin, OriginY = (int)margin };
             buffer.Clear(style.BackgroundColor);
+            tm.SetupTicks = Stopwatch.GetTimestamp() - tSetup;
             // Stage 1 of PHONE-GPU-RENDERER-PLAN.md: all Fill/Stroke calls below go through
             // this seam instead of ScanlineRasterizer/Stroker directly. PixelBufferSink (CPU) is
             // the default - see its doc comment - so passing sinkFactory:null is a behaviour
@@ -159,27 +235,48 @@ namespace MapRender.Render
                     bytes = tileStore.GetBr4Bytes(dataZ, idx.X, idx.Y);
                 if (bytes == null) continue;
 
-                List<BarrelBlock> blocks;
-                using (PerfCounters.Time("Tile/Parse", onUiThread: false))
+                // A data tile serves a 2x2 block of display tiles and is fetched by their neighbours for the margin too, so the same one is decoded
+                // by many renders in a row: the decoded result is kept (see ParsedTiles).
+                Dictionary<long, List<DecodedFeature>> byType;
+                int featureCount;
+                if (ParsedTiles.TryGet(bytes, dataZ, out byType, out featureCount))
                 {
-                    try { blocks = Br4Tile.Load(bytes, dataZ); }
-                    catch { continue; } // whole-file decode failure - skip this data tile, not the whole render
+                    tm.Features += featureCount;
+                    tm.CachedParses++;
                 }
-
-                var byType = new Dictionary<long, List<DecodedFeature>>();
-                foreach (var block in blocks)
+                else
                 {
-                    foreach (var f in block.Features)
+                    List<BarrelBlock> blocks;
+                    long tParse = Stopwatch.GetTimestamp();
+                    using (PerfCounters.Time("Tile/Parse", onUiThread: false))
                     {
-                        if (!byType.TryGetValue(f.TypeId, out var list))
-                        {
-                            list = new List<DecodedFeature>();
-                            byType[f.TypeId] = list;
-                        }
-                        list.Add(f);
+                        try { blocks = Br4Tile.Load(bytes, dataZ); }
+                        catch { continue; } // whole-file decode failure - skip this data tile, not the whole render
                     }
+                    tm.ParseTicks += Stopwatch.GetTimestamp() - tParse;
+
+                    long tGroup = Stopwatch.GetTimestamp();
+                    byType = new Dictionary<long, List<DecodedFeature>>();
+                    featureCount = 0;
+                    foreach (var block in blocks)
+                    {
+                        foreach (var f in block.Features)
+                        {
+                            if (!byType.TryGetValue(f.TypeId, out var list))
+                            {
+                                list = new List<DecodedFeature>();
+                                byType[f.TypeId] = list;
+                            }
+                            list.Add(f);
+                            featureCount++;
+                        }
+                    }
+                    tm.Features += featureCount;
+                    tm.GroupTicks += Stopwatch.GetTimestamp() - tGroup;
+                    ParsedTiles.Put(bytes, dataZ, byType, featureCount);
                 }
                 if (byType.Count == 0) continue;
+                tm.DataTiles++;
 
                 dataTiles.Add(new DataTileContext
                 {
@@ -207,15 +304,18 @@ namespace MapRender.Render
                 }
                 if (entry is RasterLayerDrawEntry rlEntry)
                 {
+                    long tBg = Stopwatch.GetTimestamp();
                     using (PerfCounters.Time("Tile/Raster/Background", onUiThread: false))
                         if (DrawRasterLayer(rlEntry, style, tileStore, imageDecoder, displayZ, displayX, displayY, buffer, outputSize))
                             rasterDrawn = true;
+                    tm.BackgroundTicks += Stopwatch.GetTimestamp() - tBg;
                     entryIndex++;
                     continue;
                 }
                 if (!(entry is SymbolizerDrawEntry symEntry)) { entryIndex++; continue; }
                 long typeId = symEntry.TypeId;
                 string bucket = SymbolizerBucket(symEntry.Symbolizer);
+                long tDraw = Stopwatch.GetTimestamp();
                 using (PerfCounters.Time(bucket, onUiThread: false))
                 {
                     foreach (var dt in dataTiles)
@@ -224,6 +324,7 @@ namespace MapRender.Render
                         DrawFeatures(feats, symEntry.Symbolizer, dt.Transform, sink, tileStore, imageDecoder, sprites, labels, markerPlacements, entryIndex, displayX, displayY, outputSize, margin, scale);
                     }
                 }
+                tm.Draw[DrawBucketIndex(symEntry.Symbolizer)] += Stopwatch.GetTimestamp() - tDraw;
                 entryIndex++;
             }
 
@@ -233,8 +334,24 @@ namespace MapRender.Render
             // fallback logic the way a pure-background-colour result should be.
             hasData = dataTiles.Count > 0 || rasterDrawn;
 
+            long tFinish = Stopwatch.GetTimestamp();
             using (PerfCounters.Time("Tile/Crop", onUiThread: false))
-                return sink.Finish(outputSize);
+            {
+                int[] result = sink.Finish(outputSize);
+                tm.FinishTicks = Stopwatch.GetTimestamp() - tFinish;
+                return result;
+            }
+        }
+
+        private static int DrawBucketIndex(Symbolizer sym)
+        {
+            if (sym is TextSymbolizer) return 0;
+            if (sym is MarkersSymbolizer) return 1;
+            if (sym is PolygonPatternSymbolizer) return 2;
+            if (sym is LineSymbolizer) return 3;
+            if (sym is CircleSymbolizer) return 4;
+            if (sym is PolygonSymbolizer || sym is BuildingSymbolizer) return 5;
+            return 6;
         }
 
         /// <summary>Every data tile at dataZ overlapping this display tile's pixel footprint
@@ -302,29 +419,38 @@ namespace MapRender.Render
             ITileStore tileStore, IImageDecoder imageDecoder, Dictionary<string, SpriteImage> sprites, List<LabelCandidate> labels, List<MarkerPlacement> markerPlacements,
             int drawOrderIndex, int displayX, int displayY, int outputSize, float margin, float scale)
         {
+            // A data tile is usually coarser than the display tile (dataGrid = z-1: one data tile spans 2x2 display tiles) and the neighbouring data
+            // tiles are fetched only for the margin, so most of their features lie entirely outside this buffer. Every draw below is skipped when its
+            // transformed bounding box (plus what the stroke / shadow can add) cannot touch the buffer - the result is pixel-identical, and each
+            // skipped feature saves a Direct2D geometry (several COM calls) on the GPU path or a whole rasterised path on the CPU one.
+            float bufSize = outputSize + 2f * margin;
             if (sym is PolygonSymbolizer poly)
             {
                 foreach (var f in feats)
                     if (f.Geometry is PolygonGeometry pg)
-                        DrawPolygon(pg, poly.Fill, poly.FillOpacity, xform, sink);
+                        DrawPolygon(pg, poly.Fill, poly.FillOpacity, xform, sink, bufSize);
             }
             else if (sym is BuildingSymbolizer bld)
             {
                 foreach (var f in feats)
                     if (f.Geometry is PolygonGeometry pg)
-                        DrawBuilding(pg, bld, xform, sink, scale);
+                        DrawBuilding(pg, bld, xform, sink, scale, bufSize);
             }
             else if (sym is LineSymbolizer line)
             {
+                // Every visible line of this symbolizer in this data tile goes to the sink in ONE call, so a GPU sink can stroke them as one geometry.
+                var lines = new List<List<Vec2>>();
+                var offsets = new List<float>();
                 foreach (var f in feats)
                     if (f.Geometry is MultiLineGeometry ml)
-                        DrawLine(ml, line, line.OffsetExpr.Evaluate(f.Attributes) * scale, xform, sink, scale);
+                        CollectLines(ml, line, line.OffsetExpr.Evaluate(f.Attributes) * scale, xform, scale, bufSize, lines, offsets);
+                if (lines.Count > 0) DrawLines(lines, offsets, line, sink, scale);
             }
             else if (sym is CircleSymbolizer circle)
             {
                 foreach (var f in feats)
                     if (f.Geometry is PointGeometry pt)
-                        DrawCircle(pt, circle, xform, sink, scale);
+                        DrawCircle(pt, circle, xform, sink, scale, bufSize);
             }
             else if (sym is MarkersSymbolizer markers)
             {
@@ -364,8 +490,8 @@ namespace MapRender.Render
                 foreach (var f in feats)
                 {
                     if (!(f.Geometry is PolygonGeometry pg)) continue;
-                    var path = new PathBuilder();
-                    foreach (var ring in pg.Rings) AddRingContour(path, ring, xform);
+                    PathBuilder path = BuildPolygonPath(pg, xform, bufSize, 0f);
+                    if (path == null) continue;
                     PatternFiller.Fill(path, FillRule.EvenOdd, sprite, pattern.Width * scale, pattern.Height * scale, sink.Buffer);
                 }
             }
@@ -577,8 +703,10 @@ namespace MapRender.Render
             if (bytes == null) return false;
 
             SpriteImage img;
+            long tDec = Stopwatch.GetTimestamp();
             try { img = imageDecoder.Decode(bytes); }
             catch { return false; }
+            NoteDecode(tDec);
             if (img == null || img.Width <= 0 || img.Height <= 0) return false;
 
             BlitRasterBackground(buffer, img, (int)subX, (int)subY, n, outputSize);
@@ -616,6 +744,14 @@ namespace MapRender.Render
             }
         }
 
+        private static void NoteDecode(long startTicks)
+        {
+            RenderTimings tm = LastTimings;
+            if (tm == null) return;
+            tm.DecodeTicks += Stopwatch.GetTimestamp() - startTicks;
+            tm.DecodeCount++;
+        }
+
         private static int Clamp(int v, int lo, int hi) => v < lo ? lo : (v > hi ? hi : v);
 
         /// <summary>Fetch+decode+cache a sprite by a symbolizer's raw imgSrc. Returns null
@@ -634,17 +770,19 @@ namespace MapRender.Render
             byte[] bytes = tileStore.GetSpriteBytes(key);
             if (bytes != null)
             {
+                long tDec = Stopwatch.GetTimestamp();
                 try { sprite = imageDecoder.Decode(bytes); }
                 catch { sprite = null; }
+                NoteDecode(tDec);
             }
             cache[key] = sprite;
             return sprite;
         }
 
-        private static void DrawPolygon(PolygonGeometry pg, uint fill, float opacity, TileTransform xform, ITileDrawSink sink)
+        private static void DrawPolygon(PolygonGeometry pg, uint fill, float opacity, TileTransform xform, ITileDrawSink sink, float bufSize)
         {
-            var path = new PathBuilder();
-            foreach (var ring in pg.Rings) AddRingContour(path, ring, xform);
+            PathBuilder path = BuildPolygonPath(pg, xform, bufSize, 0f);
+            if (path == null) return;
             // Even-odd, not non-zero: ring winding convention (CW exterior/CCW hole, or the
             // reverse) was never confirmed - BR4-FORMAT-SPEC.md section 6.9/10. Even-odd gets
             // holes right regardless of which convention the real encoder used.
@@ -657,23 +795,24 @@ namespace MapRender.Render
         /// real convention was never confirmed against an actual render, and this symbolizer
         /// is rare enough (3 of 11698 total) that it wasn't worth blocking on. Revisit once
         /// there's a real screenshot to compare against.</summary>
-        private static void DrawBuilding(PolygonGeometry pg, BuildingSymbolizer sym, TileTransform xform, ITileDrawSink sink, float scale)
+        private static void DrawBuilding(PolygonGeometry pg, BuildingSymbolizer sym, TileTransform xform, ITileDrawSink sink, float scale, float bufSize)
         {
             double angleRad = sym.ShadowAngleDegrees * Math.PI / 180.0;
             float shadowLength = sym.ShadowLength * scale;
             var shadowOffset = new Vec2((float)Math.Sin(angleRad) * shadowLength, -(float)Math.Cos(angleRad) * shadowLength);
 
+            // The fill and its shadow are the same outline shifted by shadowLength, so one bounding box (padded by that) decides both.
+            PathBuilder path = BuildPolygonPath(pg, xform, bufSize, shadowLength + 1f);
+            if (path == null) return;
+
             var shadowPath = new PathBuilder();
-            foreach (var ring in pg.Rings)
+            foreach (var contour in path.Contours)
             {
-                var contour = new List<Vec2>(ring.Count);
-                foreach (var p in ring) contour.Add(xform.Apply(p) + shadowOffset);
-                shadowPath.AddContour(contour);
+                var shifted = new List<Vec2>(contour.Count);
+                foreach (var p in contour) shifted.Add(p + shadowOffset);
+                shadowPath.AddContour(shifted);
             }
             sink.FillPath(shadowPath, FillRule.EvenOdd, 0xFF000000u, sym.FillOpacity * 0.5f);
-
-            var path = new PathBuilder();
-            foreach (var ring in pg.Rings) AddRingContour(path, ring, xform);
             sink.FillPath(path, FillRule.EvenOdd, sym.Fill, sym.FillOpacity);
         }
 
@@ -681,7 +820,7 @@ namespace MapRender.Render
         /// through - see ITileDrawSink's doc comment for why dashing moved behind the sink
         /// instead of happening here (a GPU sink dashes natively, one geometry per line rather
         /// than one per dash segment).</summary>
-        private static void DrawLine(MultiLineGeometry ml, LineSymbolizer sym, float offset, TileTransform xform, ITileDrawSink sink, float scale)
+        private static void DrawLines(List<List<Vec2>> lines, List<float> offsets, LineSymbolizer sym, ITileDrawSink sink, float scale)
         {
             // sym is shared/cached across every tile render at every zoom - never mutated here;
             // scale is applied to fresh local copies only (PHONE-TILE-SCALE-PLAN.md Design #1).
@@ -692,12 +831,32 @@ namespace MapRender.Render
                 for (int i = 0; i < dashArray.Length; i++) scaledDash[i] = dashArray[i] * scale;
                 dashArray = scaledDash;
             }
+            sink.StrokePolylines(lines, offsets, sym.StrokeWidth * scale, sym.RoundCap, sym.RoundJoin, sym.Stroke, sym.StrokeOpacity, dashArray);
+        }
+
+        /// <summary>Transforms one feature's lines into buffer pixels and appends those that can reach the buffer (with their sideways offset).</summary>
+        private static void CollectLines(MultiLineGeometry ml, LineSymbolizer sym, float offset, TileTransform xform, float scale, float bufSize,
+            List<List<Vec2>> outLines, List<float> outOffsets)
+        {
+            // Room a stroke can reach beyond its centre line: half the width (x2 for miter spikes and caps), the sideways offset, a pixel of AA.
+            float pad = sym.StrokeWidth * scale * 2f + Math.Abs(offset) + 2f;
             foreach (var line in ml.Lines)
             {
                 if (line.Count < 2) continue;
                 var pts = new List<Vec2>(line.Count);
-                foreach (var p in line) pts.Add(xform.Apply(p));
-                sink.StrokePolyline(pts, sym.StrokeWidth * scale, sym.RoundCap, sym.RoundJoin, offset, sym.Stroke, sym.StrokeOpacity, dashArray);
+                float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+                foreach (var p in line)
+                {
+                    Vec2 v = xform.Apply(p);
+                    pts.Add(v);
+                    if (v.X < minX) minX = v.X;
+                    if (v.X > maxX) maxX = v.X;
+                    if (v.Y < minY) minY = v.Y;
+                    if (v.Y > maxY) maxY = v.Y;
+                }
+                if (OutsideBuffer(minX, minY, maxX, maxY, bufSize, pad)) continue;
+                outLines.Add(pts);
+                outOffsets.Add(offset);
             }
         }
 
@@ -705,10 +864,12 @@ namespace MapRender.Render
         /// annulus via two fills) rather than a true closed-loop stroke - CircleSymbolizer is
         /// used only 103 times and building a closed-loop-aware Stroker path just for this
         /// wasn't worth it yet; revisit if a real render shows this looking wrong.</summary>
-        private static void DrawCircle(PointGeometry pt, CircleSymbolizer sym, TileTransform xform, ITileDrawSink sink, float scale)
+        private static void DrawCircle(PointGeometry pt, CircleSymbolizer sym, TileTransform xform, ITileDrawSink sink, float scale, float bufSize)
         {
             Vec2 center = xform.Apply(pt.Point);
             float radius = sym.Radius * scale;
+            float reach = radius + sym.OutlineWidth * scale + 1f;
+            if (OutsideBuffer(center.X, center.Y, center.X, center.Y, bufSize, reach)) return;
             if (sym.OutlineColor.HasValue && sym.OutlineWidth > 0f)
             {
                 var outline = new PathBuilder();
@@ -718,6 +879,37 @@ namespace MapRender.Render
             var fill = new PathBuilder();
             fill.AddCircle(center, radius);
             sink.FillPath(fill, FillRule.NonZero, sym.Color, 1f);
+        }
+
+        /// <summary>True when a box cannot touch the [0, bufSize) buffer even after growing by <paramref name="pad"/>. NaN coordinates compare false, so a
+        /// degenerate feature is drawn as before rather than silently dropped.</summary>
+        private static bool OutsideBuffer(float minX, float minY, float maxX, float maxY, float bufSize, float pad)
+        {
+            return maxX < -pad || maxY < -pad || minX > bufSize + pad || minY > bufSize + pad;
+        }
+
+        /// <summary>All rings of a polygon as one path in buffer pixels, or null when the polygon lies entirely outside the buffer (its holes can only
+        /// remove area from it, so a polygon whose outline is outside draws nothing inside).</summary>
+        private static PathBuilder BuildPolygonPath(PolygonGeometry pg, TileTransform xform, float bufSize, float pad)
+        {
+            var path = new PathBuilder();
+            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+            foreach (var ring in pg.Rings)
+            {
+                var contour = new List<Vec2>(ring.Count);
+                foreach (var p in ring)
+                {
+                    Vec2 v = xform.Apply(p);
+                    contour.Add(v);
+                    if (v.X < minX) minX = v.X;
+                    if (v.X > maxX) maxX = v.X;
+                    if (v.Y < minY) minY = v.Y;
+                    if (v.Y > maxY) maxY = v.Y;
+                }
+                path.AddContour(contour);
+            }
+            if (path.Contours.Count > 0 && OutsideBuffer(minX, minY, maxX, maxY, bufSize, pad)) return null;
+            return path;
         }
 
         private static void AddRingContour(PathBuilder path, List<LocalPoint> ring, TileTransform xform)

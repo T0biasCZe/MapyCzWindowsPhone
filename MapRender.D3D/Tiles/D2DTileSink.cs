@@ -59,6 +59,7 @@ namespace MapRender.D3D.Tiles
         private int _uploadCount;
         private long _readbackTicks;
         private int _readbackCount;
+        private long _copyTicks;        // the part of upload/readback spent moving pixels between int[] and the GPU's memory (the rest is GPU waiting)
         private int _fillCallCount;
         private int _strokeCallCount;
         public GpuTileMetrics Metrics;
@@ -142,11 +143,58 @@ namespace MapRender.D3D.Tiles
             catch { ReleaseGate(); throw; }
         }
 
+        private const int MaxLinesPerGeometry = 400;     // keeps one geometry (and the time the GPU lock is held for it) bounded
+
+        /// <summary>Opaque lines (the usual case) are merged into one geometry and one DrawGeometry per chunk. A line that is not fully opaque is drawn
+        /// one by one: where two translucent lines cross, separate draws blend twice, a merged geometry once - the batch must not change the picture.</summary>
+        public void StrokePolylines(List<List<Vec2>> lines, List<float> offsets, float strokeWidth, bool roundCap, bool roundJoin, uint color, float opacity, float[] dashArray)
+        {
+            bool opaque = (color >> 24) == 255 && opacity >= 1f;
+            if (!opaque || lines.Count < 2)
+            {
+                for (int i = 0; i < lines.Count; i++) StrokePolyline(lines[i], strokeWidth, roundCap, roundJoin, offsets[i], color, opacity, dashArray);
+                return;
+            }
+            try
+            {
+                if (strokeWidth <= 0f) return;
+                var prepared = new List<List<Vec2>>(lines.Count);
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    var pts = lines[i];
+                    if (pts.Count < 2) continue;
+                    prepared.Add(offsets[i] == 0f ? pts : Stroker.ApplyOffset(pts, offsets[i]));
+                }
+                if (prepared.Count == 0) return;
+                EnsureGpuSessionReady();
+                var brush = _host.ResourceCache.GetBrush(color, opacity);
+                var strokeStyle = _host.ResourceCache.GetStrokeStyle(roundCap, roundJoin, strokeWidth, dashArray);
+                for (int from = 0; from < prepared.Count; from += MaxLinesPerGeometry)
+                {
+                    int to = Math.Min(prepared.Count, from + MaxLinesPerGeometry);
+                    using (var geom = D2DGeometryFactory.BuildStrokeGeometry(_host.Factory, prepared, from, to))
+                    using (PerfCounters.Time("Gpu/StrokeCall", onUiThread: false))
+                        _host.Context.DrawGeometry(geom, brush, strokeWidth, strokeStyle);
+                    _strokeCallCount++;
+                }
+            }
+            catch { ReleaseGate(); throw; }
+        }
+
         public int[] Finish(int outputSize)
         {
             try
             {
-                EnsureCpuAuthoritative();
+                int[] result = null;
+                if (_gpuSessionOpen)
+                {
+                    // The GPU holds the newest pixels and nothing is drawn after this: read just the centre (outputSize^2 of the margin-padded
+                    // buffer) straight into the result, instead of all of it into the CPU buffer and then cropping a second copy out of that.
+                    _host.Context.EndDraw();
+                    _gpuSessionOpen = false;
+                    result = new int[outputSize * outputSize];
+                    ReadbackRegion(result, outputSize, _cpu.OriginX, _cpu.OriginY, outputSize, outputSize);
+                }
                 double freq = Stopwatch.Frequency;
                 Metrics = new GpuTileMetrics
                 {
@@ -155,10 +203,11 @@ namespace MapRender.D3D.Tiles
                     UploadCount = _uploadCount,
                     ReadbackMs = _readbackTicks * 1000.0 / freq,
                     ReadbackCount = _readbackCount,
+                    CopyMs = _copyTicks * 1000.0 / freq,
                     FillCallCount = _fillCallCount,
                     StrokeCallCount = _strokeCallCount,
                 };
-                return _cpu.CropCenter(outputSize, outputSize);
+                return result ?? _cpu.CropCenter(outputSize, outputSize);
             }
             finally { ReleaseGate(); }
         }
@@ -199,10 +248,12 @@ namespace MapRender.D3D.Tiles
         private void UploadCpuBufferToGpuTarget()
         {
             long start = Stopwatch.GetTimestamp();
-            byte[] bgra = ArgbIntToBgraBytes(_cpu.Pixels);
-            using (var stream = new DataStream(bgra.Length, true, true))
+            int[] src = _cpu.Pixels;
+            using (var stream = new DataStream(src.Length * 4, true, true))
             {
-                stream.Write(bgra, 0, bgra.Length);
+                long copyStart = Stopwatch.GetTimestamp();
+                Marshal.Copy(src, 0, stream.DataPointer, src.Length);     // same bytes as B,G,R,A per pixel on a little-endian CPU - no per-pixel conversion
+                _copyTicks += Stopwatch.GetTimestamp() - copyStart;
                 stream.Position = 0;
                 var props = new BitmapProperties(new PixelFormat(SharpDX.DXGI.Format.B8G8R8A8_UNorm, AlphaMode.Premultiplied));
                 using (var srcBitmap = new Bitmap(_host.Context, new Size2(_cpu.Width, _cpu.Height), stream, _cpu.Width * 4, props))
@@ -223,26 +274,26 @@ namespace MapRender.D3D.Tiles
 
         private void ReadbackGpuTargetIntoCpuBuffer()
         {
+            ReadbackRegion(_cpu.Pixels, _cpu.Width, 0, 0, _cpu.Width, _cpu.Height);
+        }
+
+        /// <summary>Copies a w x h rectangle (top-left srcX, srcY) of the GPU target into <paramref name="dest"/> (rows dest-stride apart). The target is
+        /// B8G8R8A8 premultiplied, and a little-endian int of those bytes is exactly the 0xAARRGGBB the CPU buffer uses, so each row is one block copy.</summary>
+        private void ReadbackRegion(int[] dest, int destStride, int srcX, int srcY, int w, int h)
+        {
             long start = Stopwatch.GetTimestamp();
             _host.Device.ImmediateContext.CopyResource(_host.RenderTargetTexture, _host.StagingTexture);
             var box = _host.Device.ImmediateContext.MapSubresource(_host.StagingTexture, 0, MapMode.Read, MapFlags.None);
             try
             {
-                int w = _cpu.Width, h = _cpu.Height;
-                var rowBytes = new byte[w * 4];
-                IntPtr rowPtr = box.DataPointer;
+                long copyStart = Stopwatch.GetTimestamp();
+                IntPtr rowPtr = IntPtr.Add(box.DataPointer, srcY * box.RowPitch + srcX * 4);
                 for (int y = 0; y < h; y++)
                 {
-                    Marshal.Copy(rowPtr, rowBytes, 0, rowBytes.Length);
-                    int rowBase = y * w;
-                    for (int x = 0; x < w; x++)
-                    {
-                        int o = x * 4;
-                        byte b = rowBytes[o + 0], g = rowBytes[o + 1], r = rowBytes[o + 2], a = rowBytes[o + 3];
-                        _cpu.Pixels[rowBase + x] = (a << 24) | (r << 16) | (g << 8) | b;
-                    }
+                    Marshal.Copy(rowPtr, dest, y * destStride, w);
                     rowPtr = IntPtr.Add(rowPtr, box.RowPitch);
                 }
+                _copyTicks += Stopwatch.GetTimestamp() - copyStart;
             }
             finally
             {
@@ -252,21 +303,6 @@ namespace MapRender.D3D.Tiles
             _readbackTicks += elapsed;
             _readbackCount++;
             PerfCounters.Record("Gpu/Readback", elapsed, onUiThread: false);
-        }
-
-        private static byte[] ArgbIntToBgraBytes(int[] argb)
-        {
-            var bytes = new byte[argb.Length * 4];
-            for (int i = 0; i < argb.Length; i++)
-            {
-                int p = argb[i];
-                int o = i * 4;
-                bytes[o + 0] = (byte)p;         // B
-                bytes[o + 1] = (byte)(p >> 8);  // G
-                bytes[o + 2] = (byte)(p >> 16); // R
-                bytes[o + 3] = (byte)(p >> 24); // A
-            }
-            return bytes;
         }
 
         private void ReleaseGate()
@@ -289,6 +325,7 @@ namespace MapRender.D3D.Tiles
         public int UploadCount;
         public double ReadbackMs;
         public int ReadbackCount;
+        public double CopyMs;
         public int FillCallCount;
         public int StrokeCallCount;
 
@@ -296,6 +333,7 @@ namespace MapRender.D3D.Tiles
             "gateWait=" + GateWaitMs.ToString("F1") + "ms" +
             " upload=" + UploadMs.ToString("F1") + "ms(x" + UploadCount + ")" +
             " readback=" + ReadbackMs.ToString("F1") + "ms(x" + ReadbackCount + ")" +
+            " pixelCopy=" + CopyMs.ToString("F1") + "ms" +
             " fillCalls=" + FillCallCount + " strokeCalls=" + StrokeCallCount;
     }
 }

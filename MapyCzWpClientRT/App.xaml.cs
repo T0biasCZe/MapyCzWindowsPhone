@@ -113,7 +113,7 @@ namespace MapyCzWpClientRT
             // default fallback (exit the app) fires even when rootFrame.CanGoBack is true -
             // exactly the reported "Settings -> hardware back closes the app instead of
             // returning to the map" bug. Subscribed once, app-wide, here rather than per-page.
-            Windows.Phone.UI.Input.HardwareButtons.BackPressed += HardwareButtons_BackPressed;
+            if (!_backHooked) { _backHooked = true; Windows.Phone.UI.Input.HardwareButtons.BackPressed += HardwareButtons_BackPressed; }
 
             Frame rootFrame = Window.Current.Content as Frame;
 
@@ -188,6 +188,38 @@ namespace MapyCzWpClientRT
                 _breadcrumbTimer.Tick += (s, args) => MapyCzWpClientRT.Platform.Breadcrumbs.Add("tick");
                 _breadcrumbTimer.Start();
             }
+        }
+
+        private bool _backHooked;
+
+        /// <summary>
+        /// The photo chooser (FileOpenPicker.PickMultipleFilesAndContinue, used by the review editor) returns here, possibly into a freshly started process
+        /// (the app may have been terminated while the chooser was open): build the frame when needed and show the review editor, which restores its draft.
+        /// </summary>
+        protected override void OnActivated(IActivatedEventArgs args)
+        {
+            base.OnActivated(args);
+            var pick = args as FileOpenPickerContinuationEventArgs;
+            if (pick == null) return;
+
+            MapyCzWpClientRT.Reviews.ReviewDraft.PendingPicked = pick.Files;
+
+            Frame rootFrame = Window.Current.Content as Frame;
+            if (rootFrame == null)
+            {
+                rootFrame = new Frame();
+                rootFrame.CacheSize = 1;
+                rootFrame.Language = Windows.Globalization.ApplicationLanguages.Languages[0];
+                rootFrame.Navigated += (s, a2) => { _backNavigationPending = false; };
+                Window.Current.Content = rootFrame;
+                if (!_backHooked) { _backHooked = true; Windows.Phone.UI.Input.HardwareButtons.BackPressed += HardwareButtons_BackPressed; }
+                rootFrame.Navigate(typeof(MapyCzWpClientRT.Pages.MapPage), null);
+            }
+
+            var editor = rootFrame.Content as MapyCzWpClientRT.Pages.ReviewEditPage;
+            if (editor != null) editor.OnPicked();
+            else rootFrame.Navigate(typeof(MapyCzWpClientRT.Pages.ReviewEditPage), null);
+            Window.Current.Activate();
         }
 
         /// <summary>
