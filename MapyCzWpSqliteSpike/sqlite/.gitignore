@@ -1,2 +1,0 @@
-# The amalgamation is 9.5 MB; fetch it again with fetch_sqlite.sh instead of committing it.
-sqlite3.c

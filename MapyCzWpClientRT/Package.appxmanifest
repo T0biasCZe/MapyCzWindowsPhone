@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/2010/manifest" xmlns:m2="http://schemas.microsoft.com/appx/2013/manifest" xmlns:m3="http://schemas.microsoft.com/appx/2014/manifest" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest">
-  <Identity Name="d866b986-f4fb-4cd5-9afa-50cf1f40e17d" Publisher="CN=user" Version="1.2.0.10" />
+  <Identity Name="d866b986-f4fb-4cd5-9afa-50cf1f40e17d" Publisher="CN=user" Version="1.2.1.11" />
   <mp:PhoneIdentity PhoneProductId="d866b986-f4fb-4cd5-9afa-50cf1f40e17d" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
   <Properties>
     <DisplayName>MapyCzWpClientRT</DisplayName>
@@ -27,15 +27,16 @@
         </m3:InitialRotationPreference>
       </m3:VisualElements>
       <Extensions>
-        <!-- "Find phone" timer task, lives in the MapyCzWpClientRT.Background WinRT component. -->
         <Extension Category="windows.backgroundTasks" EntryPoint="MapyCzWpClientRT.Background.SharePositionTask">
           <BackgroundTasks>
-            <Task Type="timer" />
-            <!-- systemEvent: developer test trigger (time zone change) to fire the task on demand. -->
             <Task Type="systemEvent" />
+            <Task Type="timer" />
           </BackgroundTasks>
         </Extension>
-        <!-- Types of the files the shared tile cache (Documents\MapyCzCache) keeps: a Documents-library app may only create declared types. -->
+        <!-- mapyczrt:place?id=..&source=..&title=..&lat=..&lon=.. opens a place page, mapyczrt:map?lat=..&lon=..&zoom=.. the map (see MapyCzLink); other apps launch these with Launcher.LaunchUriAsync. -->
+        <Extension Category="windows.protocol">
+          <Protocol Name="mapyczrt" />
+        </Extension>
         <Extension Category="windows.fileTypeAssociation">
           <FileTypeAssociation Name="mapyczcache">
             <DisplayName>Mapy.cz map cache</DisplayName>
@@ -52,6 +53,8 @@
             </SupportedFileTypes>
           </FileTypeAssociation>
         </Extension>
+        <!-- "Find phone" timer task, lives in the MapyCzWpClientRT.Background WinRT component. -->
+        <!-- Types of the files the shared tile cache (Documents\MapyCzCache) keeps: a Documents-library app may only create declared types. -->
       </Extensions>
     </Application>
   </Applications>

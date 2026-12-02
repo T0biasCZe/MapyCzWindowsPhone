@@ -1,0 +1,8 @@
+ARM/
+Win32/
+x64/
+Generated Files/
+*.user
+*.pdb
+Debug/
+Release/

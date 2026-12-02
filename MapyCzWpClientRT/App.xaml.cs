@@ -91,6 +91,12 @@ namespace MapyCzWpClientRT
         /// <param name="e">Details about the launch request and process.</param>
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
+            LaunchCore(e.Arguments);
+        }
+
+        /// <summary>The normal start-up (status bar, back button, cache migration, root frame and the map page). Shared by OnLaunched and by a link that starts the app.</summary>
+        private void LaunchCore(string arguments)
+        {
 #if DEBUG
             if (System.Diagnostics.Debugger.IsAttached)
             {
@@ -115,6 +121,8 @@ namespace MapyCzWpClientRT
             // returning to the map" bug. Subscribed once, app-wide, here rather than per-page.
             // Old file-per-tile caches (LocalFolder, interim Documents layout) -> the SQLite databases, in the background (does nothing once imported).
             MapyCzWpClientRT.Modules.Renderer.CacheMigration.StartInBackground();
+            // Tell the other apps that use the shared map folder that Mapy.cz is here and which links it opens (see AppRegistry).
+            var registered = MapyCzWpClientRT.Platform.AppRegistry.RegisterAsync(MapyCzWpClientRT.Platform.MapyCzLink.Scheme, "Mapy.cz");
             if (!_backHooked) { _backHooked = true; Windows.Phone.UI.Input.HardwareButtons.BackPressed += HardwareButtons_BackPressed; }
 
             Frame rootFrame = Window.Current.Content as Frame;
@@ -131,11 +139,6 @@ namespace MapyCzWpClientRT
 
                 // Set the default language
                 rootFrame.Language = Windows.Globalization.ApplicationLanguages.Languages[0];
-
-                if (e.PreviousExecutionState == ApplicationExecutionState.Terminated)
-                {
-                    // TODO: Load state from previously suspended application
-                }
 
                 // Place the frame in the current Window
                 Window.Current.Content = rootFrame;
@@ -167,7 +170,7 @@ namespace MapyCzWpClientRT
                 // configuring the new page by passing required information as a navigation
                 // parameter
                 // Real entry page - see br4-research/PHONE-APP-PLAN.md's staging table.
-                if (!rootFrame.Navigate(typeof(MapyCzWpClientRT.Pages.MapPage), e.Arguments))
+                if (!rootFrame.Navigate(typeof(MapyCzWpClientRT.Pages.MapPage), arguments))
                 {
                     throw new Exception("Failed to create initial page");
                 }
@@ -201,6 +204,8 @@ namespace MapyCzWpClientRT
         protected override void OnActivated(IActivatedEventArgs args)
         {
             base.OnActivated(args);
+            var link = args as ProtocolActivatedEventArgs;
+            if (link != null) { HandleLink(link.Uri); return; }
             var pick = args as FileOpenPickerContinuationEventArgs;
             if (pick == null) return;
 
@@ -222,6 +227,39 @@ namespace MapyCzWpClientRT
             if (editor != null) editor.OnPicked();
             else rootFrame.Navigate(typeof(MapyCzWpClientRT.Pages.ReviewEditPage), null);
             Window.Current.Activate();
+        }
+
+        /// <summary>
+        /// A <c>mapyczrt:</c> link from another app (see MapyCzLink): starts the app normally when it is not running (map page underneath, so Back lands on the map), then
+        /// opens the place page or centres the map. The navigation is posted to a fresh dispatcher turn (Frame.Navigate straight out of an activation / input callback crashed
+        /// natively before). An unusable link just brings the app up.
+        /// </summary>
+        private void HandleLink(Uri uri)
+        {
+            if (Window.Current.Content == null) LaunchCore("");
+            Window.Current.Activate();
+
+            MapyCzWpClientRT.Platform.MapyCzLinkRequest request = MapyCzWpClientRT.Platform.MapyCzLink.TryParse(uri);
+            MapyCzWpClientRT.Platform.Breadcrumbs.Add("link " + (request != null ? request.Action : "ignored"));
+            var frame = Window.Current.Content as Frame;
+            if (request == null || frame == null) return;
+
+            var ignored = Window.Current.Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
+            {
+                if (request.Action == "place")
+                {
+                    frame.Navigate(typeof(MapyCzWpClientRT.Pages.PlacePage), new MapyCzWpClientRT.Pages.PlaceNavigationArgs
+                    {
+                        PoiId = request.PoiId, Source = request.Source, Title = request.Title, Lat = request.Lat, Lon = request.Lon,
+                    });
+                }
+                else if (request.Action == "map")
+                {
+                    var page = frame.Content as MapyCzWpClientRT.Pages.MapPage;
+                    if (page == null && frame.Navigate(typeof(MapyCzWpClientRT.Pages.MapPage))) page = frame.Content as MapyCzWpClientRT.Pages.MapPage;
+                    if (page != null) page.CenterOn(request.Lat, request.Lon, request.Zoom);
+                }
+            });
         }
 
         /// <summary>

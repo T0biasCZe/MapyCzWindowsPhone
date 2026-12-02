@@ -21,12 +21,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MapyCzWpClientRT.Background
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MapyCzWpSqliteSpike", "MapyCzWpSqliteSpike\MapyCzWpSqliteSpike.vcxproj", "{6C1B7A52-3B0F-4E7B-9E57-5A0D1D6F2A91}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MapyCzWpSilverlight", "MapyCzWpSilverlight\MapyCzWpSilverlight.csproj", "{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MapyCzWpSilverlight.Native", "MapyCzWpSilverlight.Native\MapyCzWpSilverlight.Native.vcxproj", "{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}"
+EndProject
 Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
-		MapRender.Shared\MapRender.Shared.projitems*{39f96ded-ff39-4823-9c6a-9037b1a832b9}*SharedItemsImports = 4
 		MapRender.D3D\MapRender.D3D.projitems*{3b1e1d2a-6f1d-4e31-9a2b-1c6d9b2e4f10}*SharedItemsImports = 4
 		MapRender.Shared\MapRender.Shared.projitems*{3b1e1d2a-6f1d-4e31-9a2b-1c6d9b2e4f10}*SharedItemsImports = 4
+		MapRender.Engine\MapRender.Engine.projitems*{5b8e2f41-6c0d-4a97-8e13-7f2a4d9c1b60}*SharedItemsImports = 4
+		MapRender.Shared\MapRender.Shared.projitems*{5b8e2f41-6c0d-4a97-8e13-7f2a4d9c1b60}*SharedItemsImports = 4
 		MapRender.D3D\MapRender.D3D.projitems*{94f9efa0-e70b-4b39-888d-10b66abcd126}*SharedItemsImports = 4
+		MapRender.Engine\MapRender.Engine.projitems*{94f9efa0-e70b-4b39-888d-10b66abcd126}*SharedItemsImports = 4
 		MapRender.Shared\MapRender.Shared.projitems*{94f9efa0-e70b-4b39-888d-10b66abcd126}*SharedItemsImports = 4
 		MapRender.D3D\MapRender.D3D.projitems*{9c6c6c34-6b0b-4b6e-9c7d-4e7b7a0b7c21}*SharedItemsImports = 4
 		MapRender.Shared\MapRender.Shared.projitems*{9c6c6c34-6b0b-4b6e-9c7d-4e7b7a0b7c21}*SharedItemsImports = 4
@@ -157,6 +163,30 @@ Global
 		{6C1B7A52-3B0F-4E7B-9E57-5A0D1D6F2A91}.Release|ARM.Build.0 = Release|ARM
 		{6C1B7A52-3B0F-4E7B-9E57-5A0D1D6F2A91}.Release|x86.ActiveCfg = Release|Win32
 		{6C1B7A52-3B0F-4E7B-9E57-5A0D1D6F2A91}.Release|x86.Build.0 = Release|Win32
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Debug|Any CPU.ActiveCfg = Debug|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Debug|Any CPU.Build.0 = Debug|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Debug|ARM.ActiveCfg = Debug|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Debug|ARM.Build.0 = Debug|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Debug|x86.ActiveCfg = Debug|x86
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Debug|x86.Build.0 = Debug|x86
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Release|Any CPU.ActiveCfg = Release|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Release|Any CPU.Build.0 = Release|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Release|ARM.ActiveCfg = Release|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Release|ARM.Build.0 = Release|ARM
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Release|x86.ActiveCfg = Release|x86
+		{5B8E2F41-6C0D-4A97-8E13-7F2A4D9C1B60}.Release|x86.Build.0 = Release|x86
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Debug|Any CPU.ActiveCfg = Debug|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Debug|Any CPU.Build.0 = Debug|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Debug|ARM.ActiveCfg = Debug|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Debug|ARM.Build.0 = Debug|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Debug|x86.ActiveCfg = Debug|Win32
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Debug|x86.Build.0 = Debug|Win32
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Release|Any CPU.ActiveCfg = Release|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Release|Any CPU.Build.0 = Release|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Release|ARM.ActiveCfg = Release|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Release|ARM.Build.0 = Release|ARM
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Release|x86.ActiveCfg = Release|Win32
+		{C3D81A66-47E2-4B0A-A6F5-2E9B0C7D5A13}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

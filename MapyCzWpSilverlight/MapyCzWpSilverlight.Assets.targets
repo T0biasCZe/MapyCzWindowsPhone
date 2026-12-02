@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Package files the map engine reads at run time (ms-appx:///Assets/...): the map style and symbols (Assets\MapData), the label fonts (Assets\Fonts) and the marker
+  balloons (Assets\Baloons) and the location glyphs (Assets\GpsGlyph). A Silverlight 8.1 host app imports this file in its .csproj (before the Microsoft.Silverlight.CSharp.targets import):
+
+      <Import Project="..\MapyCzWpSilverlight\MapyCzWpSilverlight.Assets.targets" />
+
+  They are linked from the WinRT app's Assets folder, so there is one copy in the repository. A host whose repository does not have that folder sets MapAssetsRoot
+  (with a trailing backslash) to wherever it keeps them. The 3D vehicle models (Assets\3DModels, 107 MB) are NOT included: only the navigation vehicles use them.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MapAssetsRoot Condition="'$(MapAssetsRoot)' == ''">$(MSBuildThisFileDirectory)..\MapyCzWpClientRT\Assets\</MapAssetsRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(MapAssetsRoot)MapData\**\*">
+      <Link>Assets\MapData\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(MapAssetsRoot)Fonts\*.ttf">
+      <Link>Assets\Fonts\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(MapAssetsRoot)Baloons\*.png">
+      <Link>Assets\Baloons\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(MapAssetsRoot)GpsGlyph\*.png">
+      <Link>Assets\GpsGlyph\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

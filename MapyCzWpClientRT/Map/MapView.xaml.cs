@@ -137,18 +137,6 @@ namespace MapyCzWpClientRT.Map
             };
             UpdateViewportMetrics();
 
-            // See SaveViewState's doc comment for why persistence is BOTH debounced-on-change
-            // and flushed on suspend. Subscribed for the app's lifetime deliberately, with no
-            // matching unsubscribe: MapPage is NavigationCacheMode="Required" behind a
-            // CacheSize=1 Frame, so exactly one MapView instance exists per app session and it
-            // outlives every navigation away from the map.
-            Application.Current.Suspending += (s, e) =>
-            {
-                var deferral = e.SuspendingOperation.GetDeferral();
-                try { SaveViewState(); }
-                finally { deferral.Complete(); }
-            };
-
             _viewStateSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ViewStateSaveDebounceMs) };
             _viewStateSaveTimer.Tick += (s, e) =>
             {
@@ -172,6 +160,7 @@ namespace MapyCzWpClientRT.Map
         /// what "the saved view" means.</summary>
         private void SaveViewState()
         {
+            if (!PersistViewState) return;
             try
             {
                 double latitude, longitude;
@@ -438,9 +427,26 @@ namespace MapyCzWpClientRT.Map
         /// by MapPage before this control is shown. Not done in the constructor because module
         /// registration needs a fully-built IModuleContext (log/background/dispatcher), which
         /// only exists once this control (and its Dispatcher) is actually in the tree.</summary>
+        /// <summary>Whether this map remembers where it was (the saved view the main map reopens at). On for the main map; a page that shows the map for something else
+        /// (the stop map of a station) sets it false BEFORE <see cref="Initialize"/>, or its view would become the main map's next start position.</summary>
+        public bool PersistViewState { get; set; } = true;
+
         public void Initialize(IEnumerable<IMapModule> modules, ILog log, IBackgroundRunner background, IDispatcher ui, IModuleBus bus)
         {
             _bus = bus;
+
+            // See SaveViewState's doc comment for why persistence is BOTH debounced-on-change and flushed on suspend. Subscribed for the app's lifetime deliberately, with no
+            // matching unsubscribe: MapPage is NavigationCacheMode="Required" behind a CacheSize=1 Frame, so exactly one persisting MapView instance exists per app session and
+            // it outlives every navigation away from the map. A non-persisting view (the stop map) must not subscribe at all - the static event would keep every one of them alive.
+            if (PersistViewState)
+            {
+                Application.Current.Suspending += (s, e) =>
+                {
+                    var deferral = e.SuspendingOperation.GetDeferral();
+                    try { SaveViewState(); }
+                    finally { deferral.Complete(); }
+                };
+            }
             // The map's picture. Created here (not in the constructor) because it needs the bus; it starts drawing in Loaded.
             _surface = new MapSurface(ScenePanel, _transform, Dispatcher, bus);
             var context = new ModuleContext(_surface, _transform, background, ui, log, bus);
@@ -659,7 +665,9 @@ namespace MapyCzWpClientRT.Map
                 if (!value)
                 {
                     MenuOverlay.Visibility = Visibility.Collapsed;
-                    SearchPanel.Clear(); // no search TextBox to drive it once TopBar is hidden
+                    // No search TextBox to drive it once TopBar is hidden. The panel talks over the bus it only gets in Initialize: a page that hides the chrome BEFORE
+                    // initialising the map (StopMapPage) would otherwise throw a NullReferenceException out of its own navigation. A panel never initialised has nothing to clear.
+                    if (_bus != null) SearchPanel.Clear();
                 }
             }
         }
