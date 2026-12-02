@@ -38,6 +38,8 @@ namespace MapyCzWpClientRT.Pages
             // The map itself is MapView's own picture; the only module here is the stop-sign badges.
             var modules = new List<IMapModule> { new StopSignsModule(signs, highlightId) };
 
+            // This map shows one station; it must not become the main map's remembered view (set before Initialize, which decides whether to listen for suspend).
+            Map.PersistViewState = false;
             Map.ChromeVisible = false;
             Map.Initialize(modules, log, background, ui, bus);
 

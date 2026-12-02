@@ -157,16 +157,12 @@
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
-    <Compile Include="IBackPressOverride.cs" />
     <Compile Include="MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Core\SharingBackgroundTask.cs" />
-    <Compile Include="Core\SharingService.cs" />
     <Compile Include="Pages\SettingsPage.Account.cs" />
-    <Compile Include="Modules\Sharing\SharingModels.cs" />
-    <Compile Include="Modules\Sharing\ShareSprites.cs" />
     <Compile Include="Modules\Sharing\SharingModule.cs" />
     <Compile Include="Sharing\SharingSettings.cs" />
     <Compile Include="Sharing\AccountStore.cs" />
@@ -176,50 +172,6 @@
     <Compile Include="Sharing\BgHistory.cs" />
     <Compile Include="Reviews\ReviewsApi.cs" />
     <Compile Include="Reviews\ReviewDraft.cs" />
-    <Compile Include="Core\IMapModule.cs" />
-    <Compile Include="Core\IMapTapTarget.cs" />
-    <Compile Include="Core\ModuleHost.cs" />
-    <Compile Include="Core\ModuleContext.cs" />
-    <Compile Include="Core\ModuleBus.cs" />
-    <Compile Include="Core\Messages.cs" />
-    <Compile Include="Core\ProxySettings.cs" />
-    <Compile Include="Core\TileScaleSettings.cs" />
-    <Compile Include="Core\CacheSizeSettings.cs" />
-    <Compile Include="Platform\CrashLog.cs" />
-    <Compile Include="Platform\Breadcrumbs.cs" />
-    <Compile Include="Platform\BuiltInTls.cs" />
-    <Compile Include="Terrain3D\TerrainQuadtree.cs" />
-    <Compile Include="Terrain3D\MapTileStreamer.cs" />
-    <Compile Include="Terrain3D\PoiStreamer.cs" />
-    <Compile Include="Terrain3D\GlyphAtlas3D.cs" />
-    <Compile Include="Terrain3D\LabelSystem.cs" />
-    <Compile Include="Terrain3D\LabelSystemLines.cs" />
-    <Compile Include="Terrain3D\TerrainMemoryBudget.cs" />
-    <Compile Include="Terrain3D\Gpu\BillboardPipeline.cs" />
-    <Compile Include="Terrain3D\Gpu\FrameConstants.cs" />
-    <Compile Include="Terrain3D\Gpu\GpuContext.cs" />
-    <Compile Include="Terrain3D\Gpu\ShaderLibrary.cs" />
-    <Compile Include="Terrain3D\Gpu\Shaders\CommonShaders.cs" />
-    <Compile Include="Terrain3D\Gpu\Shaders\TerrainShaders.cs" />
-    <Compile Include="Terrain3D\Gpu\Shaders\TextShaders.cs" />
-    <Compile Include="Terrain3D\Gpu\Shaders\LineShaders.cs" />
-    <Compile Include="Terrain3D\Gpu\Shaders\BillboardShaders.cs" />
-    <Compile Include="Terrain3D\Layers\FrameInfo.cs" />
-    <Compile Include="Terrain3D\Layers\IRenderLayer.cs" />
-    <Compile Include="Terrain3D\Layers\PickingService.cs" />
-    <Compile Include="Terrain3D\Layers\MapTextureManager.cs" />
-    <Compile Include="Terrain3D\Layers\TerrainShading.cs" />
-    <Compile Include="Terrain3D\Layers\TerrainLayer.cs" />
-    <Compile Include="Terrain3D\Layers\TextLayer.cs" />
-    <Compile Include="Terrain3D\Layers\PoiLayer.cs" />
-    <Compile Include="Terrain3D\Layers\PolylineLayer.cs" />
-    <Compile Include="Terrain3D\Layers\MarkerLayer.cs" />
-    <Compile Include="Terrain3D\Layers\ModelLayer.cs" />
-    <Compile Include="Terrain3D\Gpu\Shaders\ModelShaders.cs" />
-    <Compile Include="Platform\AssetModels.cs" />
-    <Compile Include="Platform\ActiveRouteStore.cs" />
-    <Compile Include="Platform\SearchHistoryStore.cs" />
-    <Compile Include="Modules\Vehicle\NavigationVehicleModule.cs" />
     <Content Include="Assets\3DModels\t3.mdl" />
     <Content Include="Assets\3DModels\t3_k2.png" />
     <Content Include="Assets\3DModels\walker.mdl" />
@@ -249,54 +201,25 @@
     <Content Include="Assets\3DModels\train_9.png" />
     <Content Include="Assets\3DModels\train_10.png" />
     <Content Include="Assets\3DModels\train_11.png" />
-    <Compile Include="Terrain3D\Overlays\OverlayModel.cs" />
-    <Compile Include="Terrain3D\Layers\PeakLabelLayer.cs" />
-    <Compile Include="Core\MapStyleSettings.cs" />
-    <Compile Include="Core\ViewStateSettings.cs" />
-    <Compile Include="Core\HillshadeSettings.cs" />
-    <Compile Include="Core\TileLoadingSettings.cs" />
-    <Compile Include="Core\GpsSmoothingSettings.cs" />
-    <Compile Include="Core\BackpackStore.cs" />
     <Compile Include="Modules\Compass\CompassModule.cs" />
     <Compile Include="Modules\Gps\GpsButtonModule.cs" />
     <Compile Include="Modules\Gps\GpsMarkerModule.cs" />
     <Compile Include="Modules\Gps\GpsSmoothingModule.cs" />
     <Compile Include="Modules\Spinner\SpinnerModule.cs" />
     <Compile Include="Platform\PhoneServices.cs" />
-    <Compile Include="Platform\DirectWriteGlyphRasterizer.cs" />
     <Compile Include="Platform\PerfFlusher.cs" />
-    <Compile Include="Platform\CachingImageDecoder.cs" />
-    <Compile Include="Platform\RTImageDecoder.cs" />
-    <Compile Include="Platform\RTTileStore.cs" />
-    <Compile Include="Platform\MapyHttpClient.cs" />
-    <Compile Include="Platform\LastKnownGps.cs" />
-    <Compile Include="Platform\PendingRoutePlan.cs" />
     <Compile Include="Platform\Loc.cs" />
-    <Compile Include="Map\MapProjection.cs" />
-    <Compile Include="Map\MapViewTransform.cs" />
     <Compile Include="Map\MapSurface.cs" />
-    <Compile Include="Platform\AssetImages.cs" />
+    <Compile Include="Core\SharingService.cs" />
+    <Compile Include="Modules\Sharing\SharingModels.cs" />
+    <Compile Include="Platform\DirectWriteGlyphRasterizer.cs" />
+    <Compile Include="Terrain3D\LabelTextureFactory.cs" />
+    <Compile Include="Terrain3D\Gpu\PlatformShaderCompiler.cs" />
     <Compile Include="Modules\Poi\PoiTapModule.cs" />
     <Compile Include="Map\MapView.xaml.cs">
       <DependentUpon>MapView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Modules\Renderer\DiskTileCache.cs" />
-    <Compile Include="Modules\Renderer\SourceTileDiskCache.cs" />
-    <Compile Include="Modules\Renderer\CacheRoot.cs" />
-    <Compile Include="Modules\Renderer\TileDb.cs" />
-    <Compile Include="Modules\Renderer\CacheMigration.cs" />
-    <Compile Include="Modules\Poi\PoiGridCache.cs" />
-    <Compile Include="Modules\Poi\PoiIconCache.cs" />
-    <Compile Include="Modules\Poi\PoiPhotosClient.cs" />
-    <Compile Include="Modules\Poi\PoiReviewsClient.cs" />
     <Compile Include="Modules\Poi\StopSignsModule.cs" />
-    <Compile Include="Modules\Poi\StopSignsClient.cs" />
-    <Compile Include="Modules\Search\SearchClient.cs" />
-    <Compile Include="Modules\Search\SearchPinsModule.cs" />
-    <Compile Include="Modules\Search\SearchPhotoClient.cs" />
-    <Compile Include="Modules\Search\SuggestClient.cs" />
-    <Compile Include="Modules\Route\RoutePlannerClient.cs" />
-    <Compile Include="Modules\Route\RouteModule.cs" />
     <Compile Include="Pages\MapPage.xaml.cs">
       <DependentUpon>MapPage.xaml</DependentUpon>
     </Compile>
@@ -318,17 +241,7 @@
     <Compile Include="Pages\SettingsPage.xaml.cs">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Terrain3D\HeightField.cs" />
-    <Compile Include="Terrain3D\TerrainChunk.cs" />
-    <Compile Include="Terrain3D\TerrainScene.cs" />
-    <Compile Include="Terrain3D\TerrainCameraState.cs" />
-    <Compile Include="Terrain3D\TerrainRenderer.cs" />
     <Compile Include="Terrain3D\Terrain3DHost.cs" />
-    <Compile Include="Terrain3D\TerrainPicking.cs" />
-    <Compile Include="Terrain3D\Terrain3DLog.cs" />
-    <Compile Include="Terrain3D\PeakFinder.cs" />
-    <Compile Include="Terrain3D\LabelTextureFactory.cs" />
-    <Compile Include="Terrain3D\MapTileRaster.cs" />
     <Compile Include="Pages\BackpackPage.xaml.cs">
       <DependentUpon>BackpackPage.xaml</DependentUpon>
     </Compile>
@@ -535,6 +448,7 @@
   </Target>
   <Import Project="..\MapRender.Shared\MapRender.Shared.projitems" Label="Shared" Condition="Exists('..\MapRender.Shared\MapRender.Shared.projitems')" />
   <Import Project="..\MapRender.D3D\MapRender.D3D.projitems" Label="Shared" Condition="Exists('..\MapRender.D3D\MapRender.D3D.projitems')" />
+  <Import Project="..\MapRender.Engine\MapRender.Engine.projitems" Label="Shared" Condition="Exists('..\MapRender.Engine\MapRender.Engine.projitems')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

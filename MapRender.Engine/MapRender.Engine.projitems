@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>7d3a5c10-8e2b-4f6a-b1c9-5a0e3d7f2b84</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>MapRender.Engine</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Core\BackpackStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\CacheSizeSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GpsSmoothingSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\HillshadeSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\IMapModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\IMapTapTarget.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\MapStyleSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Messages.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\ModuleBus.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\ModuleContext.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\ModuleHost.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\ProxySettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\TileLoadingSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\TileScaleSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\ViewStateSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)IBackPressOverride.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Map\MapProjection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Map\MapViewTransform.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Poi\PoiGridCache.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Poi\PoiIconCache.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Poi\PoiPhotosClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Poi\PoiReviewsClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Poi\StopSignsClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Renderer\CacheMigration.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Renderer\CacheRoot.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Renderer\DiskTileCache.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Renderer\SourceTileDiskCache.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Renderer\TileDb.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Route\RouteModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Route\RoutePlannerClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Search\SearchClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Search\SearchPhotoClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Search\SearchPinsModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Search\SuggestClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Sharing\ShareSprites.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\Vehicle\NavigationVehicleModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\ActiveRouteStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\AssetImages.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\AssetModels.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\Breadcrumbs.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\BuiltInTls.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\CachingImageDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\CrashLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\LastKnownGps.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\MapyHttpClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\PendingRoutePlan.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\RTImageDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\RTTileStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\SearchHistoryStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\GlyphAtlas3D.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\BillboardPipeline.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\FrameConstants.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\GpuContext.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\ShaderLibrary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\Shaders\BillboardShaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\Shaders\CommonShaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\Shaders\LineShaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\Shaders\ModelShaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\Shaders\TerrainShaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Gpu\Shaders\TextShaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\HeightField.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\LabelSystem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\LabelSystemLines.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\FrameInfo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\IRenderLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\MapTextureManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\MarkerLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\ModelLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\PeakLabelLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\PickingService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\PoiLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\PolylineLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\TerrainLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\TerrainShading.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Layers\TextLayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\MapTileRaster.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\MapTileStreamer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Overlays\OverlayModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\PeakFinder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\AppRegistry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform\MapyCzLink.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\PoiFilter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\PoiStreamer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\Terrain3DLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainCameraState.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainChunk.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainMemoryBudget.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainPicking.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainQuadtree.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainRenderer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Terrain3D\TerrainScene.cs" />
+  </ItemGroup>
+</Project>

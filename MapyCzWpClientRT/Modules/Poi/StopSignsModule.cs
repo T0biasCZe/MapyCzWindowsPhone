@@ -11,21 +11,6 @@ using MapyCzWpClientRT.Map;
 
 namespace MapyCzWpClientRT.Modules.Poi
 {
-    /// <summary>One physical stop pole to render on StopMapPage - id/lat/lon/designation only.
-    /// Designation is resolved BEFORE this module is ever constructed (StopSignsClient's own
-    /// batch "description" fetch, made by PlacePage/ConnectionPage while the user is still
-    /// reading the schedule) - StopSignsModule itself never touches the network, see its own
-    /// doc comment for why that matters.</summary>
-    public sealed class StopSignEntry
-    {
-        public long Id;
-        public double Lat;
-        public double Lon;
-        /// <summary>Already the short, per-pole label ("H1", "4") - StopSignsClient has already
-        /// stripped the station-name prefix and the ♿ marker by the time this reaches here.</summary>
-        public string Designation;
-    }
-
     /// <summary>
     /// TRANSIT-UI-PLAN.md Screen 2 (StopMapPage) - renders a FIXED, already-known list of signs
     /// as upright designation badges. Mirrors PoiModule's own upright-canvas / MapToScreen

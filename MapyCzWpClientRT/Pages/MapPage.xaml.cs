@@ -26,6 +26,12 @@ namespace MapyCzWpClientRT.Pages
         // comment for what it uses this for).
         private IModuleBus _bus;
 
+        /// <summary>Moves the map (a <c>mapyczrt:map</c> link).</summary>
+        public void CenterOn(double latitude, double longitude, int zoom)
+        {
+            Map.CenterOnGps(latitude, longitude, zoom);
+        }
+
         public MapPage()
         {
             InitializeComponent();
